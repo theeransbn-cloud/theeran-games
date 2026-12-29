@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Theeran's Game Arcade! 🎮</title>
+  <title>Theeran's World! 🎮🧠</title>
   <style>
     * {
       box-sizing: border-box;
@@ -17,7 +17,7 @@
       min-height: 100vh;
       background: linear-gradient(135deg, #29b6f6 0%, #7c4dff 50%, #ff4081 100%);
       color: #fff;
-      padding: 20px 14px 36px;
+      padding: 20px 14px 40px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -25,7 +25,9 @@
 
     .header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      width: 100%;
+      max-width: 960px;
     }
 
     .title {
@@ -36,10 +38,18 @@
     }
 
     .subtitle {
-      margin: 6px 0 12px;
-      font-size: 1.2rem;
+      margin: 6px 0 14px;
+      font-size: 1.15rem;
       font-weight: 700;
       color: #fff9c4;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
     }
 
     .gem-bar {
@@ -49,25 +59,159 @@
       background: linear-gradient(135deg, #fff8e1, #ffca28);
       border: 4px solid #fff;
       color: #4e342e;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 900;
       padding: 8px 22px;
       border-radius: 999px;
       box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
     }
 
-    .section-label {
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: #5e35b1;
+      border: 4px solid #ede7f6;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 8px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .back-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .view {
       width: 100%;
       max-width: 960px;
-      font-size: 1.35rem;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: popIn 0.28s ease-out;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .section-label {
+      width: 100%;
+      font-size: 1.45rem;
       font-weight: 900;
-      margin: 18px 0 10px;
+      margin: 10px 0 14px;
+      text-align: center;
       text-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
     }
 
+    /* Two giant portal cards on home screen */
+    .hub-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px;
+      margin-top: 8px;
+    }
+
+    .portal-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.97);
+      color: #1e293b;
+      border: 6px solid #fff;
+      border-radius: 34px;
+      padding: 34px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 14px 0 rgba(0, 0, 0, 0.22);
+      transition: transform 0.16s, box-shadow 0.16s;
+      font-family: inherit;
+    }
+
+    .portal-card:hover {
+      transform: translateY(-7px) scale(1.02);
+      box-shadow: 0 19px 0 rgba(0, 0, 0, 0.24);
+    }
+
+    .portal-card:active {
+      transform: translateY(5px);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .portal-games {
+      background: linear-gradient(180deg, #fff8e1 0%, #ffe0b2 100%);
+    }
+
+    .portal-learn {
+      background: linear-gradient(180deg, #e0f7fa 0%, #e1bee7 100%);
+    }
+
+    .portal-badge {
+      position: absolute;
+      top: -14px;
+      right: 22px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 900;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .portal-games .portal-badge { background: linear-gradient(90deg, #ff7043, #f50057); }
+    .portal-learn .portal-badge { background: linear-gradient(90deg, #00bfa5, #7c4dff); }
+
+    .portal-emoji {
+      font-size: 5rem;
+      line-height: 1.05;
+      filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.12));
+    }
+
+    .portal-title {
+      font-size: clamp(1.65rem, 4vw, 2.15rem);
+      font-weight: 900;
+      color: #1e293b;
+      margin: 4px 0 0;
+    }
+
+    .portal-desc {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #475569;
+      margin: 0;
+      max-width: 340px;
+    }
+
+    .enter-pill {
+      margin-top: 12px;
+      padding: 12px 30px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 900;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .portal-games .enter-pill { background: linear-gradient(180deg, #ff7043, #d84315); }
+    .portal-learn .enter-pill { background: linear-gradient(180deg, #00e676, #00897b); }
+
+    /* Inner cards grid */
     .grid {
       width: 100%;
-      max-width: 960px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 18px;
@@ -87,6 +231,7 @@
       gap: 8px;
       box-shadow: 0 10px 0 rgba(0, 0, 0, 0.2);
       transition: transform 0.14s, box-shadow 0.14s;
+      position: relative;
     }
 
     .card:hover {
@@ -105,21 +250,44 @@
     }
 
     .card-title {
-      font-size: 1.5rem;
+      font-size: 1.48rem;
       font-weight: 900;
       color: #1e293b;
     }
 
     .card-desc {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: #475569;
       margin: 0;
     }
 
+    .subject-tag {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      background: #ede7f6;
+      color: #5e35b1;
+      font-size: 0.8rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .star-badge {
+      margin-top: 4px;
+      background: #fff8e1;
+      border: 2px solid #ffca28;
+      color: #5d4037;
+      font-size: 0.92rem;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
     .play-pill {
       margin-top: 8px;
-      padding: 9px 24px;
+      padding: 10px 26px;
       border-radius: 999px;
       color: #fff;
       font-size: 1.1rem;
@@ -127,65 +295,160 @@
       box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
     }
 
-    .c-snake  .play-pill { background: linear-gradient(180deg, #00e676, #00695c); }
-    .c-math   .play-pill { background: linear-gradient(180deg, #ff7043, #d84315); }
-    .c-word   .play-pill { background: linear-gradient(180deg, #40c4ff, #0277bd); }
-    .c-safari .play-pill { background: linear-gradient(180deg, #66bb6a, #2e7d32); }
-    .c-box    .play-pill { background: linear-gradient(180deg, #ffb74d, #e65100); }
-    .c-pop    .play-pill { background: linear-gradient(180deg, #ff80ab, #d81b60); }
+    .c-snake .play-pill { background: linear-gradient(180deg, #00e676, #00695c); }
+    .c-math  .play-pill { background: linear-gradient(180deg, #ff7043, #d84315); }
+    .c-word  .play-pill { background: linear-gradient(180deg, #40c4ff, #0277bd); }
+    .c-l10   .play-pill { background: linear-gradient(180deg, #7c4dff, #4a148c); }
+
+    .coming-soon {
+      background: rgba(255, 255, 255, 0.22);
+      border: 4px dashed rgba(255, 255, 255, 0.7);
+      border-radius: 28px;
+      padding: 26px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      color: #fff;
+    }
 
     .footer {
-      margin-top: 28px;
-      font-size: 1rem;
+      margin-top: 32px;
+      font-size: 0.98rem;
       font-weight: 700;
-      opacity: 0.92;
+      opacity: 0.94;
       text-align: center;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1 class="title">🎮 Theeran's Game Arcade!</h1>
-    <p class="subtitle">Pick any game below — every game works 100% offline! ✨</p>
-    <div class="gem-bar">💎 Shared Gems: <span id="gemCount">30</span></div>
+    <h1 class="title">🚀 Theeran's World!</h1>
+    <p class="subtitle">Tap a section below — everything works 100% offline! ✨</p>
+    <div class="top-bar">
+      <button id="backBtn" class="back-btn" style="display:none;" onclick="showView('home')">⬅️ Home</button>
+      <div class="gem-bar">💎 Shared Gems: <span id="gemCount">30</span></div>
+    </div>
   </div>
 
-  <div class="section-label">⭐ Theeran's Games (2nd Standard)</div>
-  <div class="grid">
-    <a class="card c-snake" href="snake-boss.html?v=3">
-      <div class="card-emoji">🐍👑</div>
-      <div class="card-title">Boss Snake!</div>
-      <p class="card-desc">Eat small snakes, grab Magnet & Shield powers, become the BOSS, swallow everything, and beat the Giant Dragon Boss!</p>
-      <div class="play-pill">▶️ PLAY</div>
-    </a>
+  <!-- HOME: 2 BIG SECTIONS -->
+  <div id="view-home" class="view active">
+    <div class="hub-grid">
+      <button class="portal-card portal-games" onclick="showView('games')">
+        <span class="portal-badge">3 GAMES</span>
+        <div class="portal-emoji">🎮🏎️</div>
+        <div class="portal-title">Fun Arcade Zone!</div>
+        <p class="portal-desc">Play Boss Snake, Turbo Math Race, and Zoom Word Builder with your friends!</p>
+        <div class="enter-pill">▶️ TAP TO ENTER</div>
+      </button>
 
-    <a class="card c-math" href="math-race.html">
-      <div class="card-emoji">🏎️🐉</div>
-      <div class="card-title">Turbo Math Race!</div>
-      <p class="card-desc">Solve plus & minus fast to beat the Cheeky Dragon Car! Win gems to buy cars, paints, and cool tires in the Garage!</p>
-      <div class="play-pill">▶️ PLAY</div>
-    </a>
+      <button class="portal-card portal-learn" onclick="showView('learn')">
+        <span class="portal-badge">NEW! 🤖</span>
+        <div class="portal-emoji">🧠📏</div>
+        <div class="portal-title">Play & Learn Adventure!</div>
+        <p class="portal-desc">Learn with Robo-Bot first, then beat fun Game Levels 1 to 5 to earn gems!</p>
+        <div class="enter-pill">✨ TAP TO ENTER</div>
+      </button>
+    </div>
+  </div>
 
-    <a class="card c-word" href="word-builder.html">
-      <div class="card-emoji">🌍🔤</div>
-      <div class="card-title">Zoom Word Builder!</div>
-      <p class="card-desc">Beat the clock and build words in a real-world city with weather modes, cars, motorcars, bikes, and motorbikes!</p>
-      <div class="play-pill">▶️ PLAY</div>
-    </a>
+  <!-- SECTION 1: FUN ARCADE ZONE -->
+  <div id="view-games" class="view">
+    <div class="section-label">🎮 Fun Arcade Zone!</div>
+    <div class="grid">
+      <a class="card c-snake" href="snake-boss.html?v=3">
+        <div class="card-emoji">🐍👑</div>
+        <div class="card-title">Boss Snake!</div>
+        <p class="card-desc">Eat small snakes, grab Magnet & Shield powers, become the BOSS, swallow everything, and beat the Giant Dragon Boss!</p>
+        <div class="play-pill">▶️ PLAY</div>
+      </a>
+
+      <a class="card c-math" href="math-race.html">
+        <div class="card-emoji">🏎️🐉</div>
+        <div class="card-title">Turbo Math Race!</div>
+        <p class="card-desc">Solve plus & minus fast to beat the Cheeky Dragon Car! Win gems to buy cars, paints, and cool tires in the Garage!</p>
+        <div class="play-pill">▶️ PLAY</div>
+      </a>
+
+      <a class="card c-word" href="word-builder.html">
+        <div class="card-emoji">🌍🔤</div>
+        <div class="card-title">Zoom Word Builder!</div>
+        <p class="card-desc">Beat the clock and build words in a real-world city with weather modes, cars, motorcars, bikes, and motorbikes!</p>
+        <div class="play-pill">▶️ PLAY</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- SECTION 2: PLAY & LEARN ADVENTURE -->
+  <div id="view-learn" class="view">
+    <div class="section-label">🧠 Play & Learn Adventure!</div>
+    <div class="grid">
+      <a class="card c-l10" href="math-lesson-10.html">
+        <span class="subject-tag">MATH • LESSON 10</span>
+        <div class="card-emoji">🤖📏⚖️</div>
+        <div class="card-title">Measurement!</div>
+        <p class="card-desc">Learn Length (cm, m), Weight (g, kg), Capacity (mL, L) & Distance (km) with Robo-Bot — then beat Levels 1 to 5!</p>
+        <div class="star-badge" id="l10Progress">⭐ 0 / 15 Stars</div>
+        <div class="play-pill">🚀 START ADVENTURE</div>
+      </a>
+
+      <div class="coming-soon">
+        <div style="font-size:3rem;">🌟📚</div>
+        <div style="font-size:1.35rem;font-weight:900;">More Lessons Coming Soon!</div>
+        <p style="margin:0;font-weight:700;opacity:0.95;">Bring your next textbook chapter and we will turn it into a game too!</p>
+      </div>
+    </div>
   </div>
 
   <div class="footer">Made by Theeran 🎮 • Share this link with your friends!</div>
 
   <script>
-    try {
-      const raw = localStorage.getItem("turbo_math_race_save_v1");
-      if (raw) {
-        const data = JSON.parse(raw);
-        if (typeof data.gems === "number") {
-          document.getElementById("gemCount").textContent = data.gems;
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem("turbo_math_race_save_v1");
+        if (raw) {
+          const data = JSON.parse(raw);
+          if (typeof data.gems === "number") {
+            document.getElementById("gemCount").textContent = data.gems;
+          }
         }
+      } catch {}
+
+      try {
+        const rawL10 = localStorage.getItem("theeran_math_l10_v1");
+        if (rawL10) {
+          const d = JSON.parse(rawL10);
+          let totalStars = 0;
+          if (d.stars) {
+            Object.values(d.stars).forEach(s => totalStars += (Number(s) || 0));
+          }
+          document.getElementById("l10Progress").textContent = `⭐ ${totalStars} / 15 Stars`;
+        }
+      } catch {}
+    }
+
+    function showView(name, pushHash = true) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById("view-" + name) || document.getElementById("view-home");
+      target.classList.add("active");
+      document.getElementById("backBtn").style.display = name === "home" ? "none" : "inline-flex";
+      if (pushHash) {
+        location.hash = name === "home" ? "" : name;
       }
-    } catch {}
+      loadStats();
+    }
+
+    window.addEventListener("hashchange", () => {
+      const h = (location.hash || "").replace("#", "");
+      showView(["games", "learn"].includes(h) ? h : "home", false);
+    });
+
+    (function init() {
+      const h = (location.hash || "").replace("#", "");
+      showView(["games", "learn"].includes(h) ? h : "home", false);
+    })();
   </script>
 </body>
 </html>
