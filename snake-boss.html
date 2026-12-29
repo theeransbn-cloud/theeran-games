@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Boss Snake! 🐍👑</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Fredoka", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      background: #0f172a;
+      color: #fff;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* HUD */
+    .hud {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(15, 23, 42, 0.82);
+      border: 3px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fff;
+      backdrop-filter: blur(4px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .pill.gem {
+      background: rgba(255, 248, 225, 0.94);
+      border-color: #ffb300;
+      color: #e65100;
+    }
+
+    .pill.boss {
+      background: linear-gradient(90deg, #ffca28, #ff6f00);
+      border-color: #fff;
+      color: #4e342e;
+      animation: pulse 0.55s infinite alternate;
+    }
+    .pill.power {
+      background: linear-gradient(90deg, #00e5ff, #2979ff);
+      border-color: #fff;
+      color: #fff;
+      animation: pulse 0.55s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to   { transform: scale(1.07); }
+    }
+
+    /* Boss Progress Bar */
+    .boss-bar-wrap {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(360px, 86vw);
+      background: rgba(15, 23, 42, 0.8);
+      border: 3px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      padding: 4px;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .boss-bar-fill {
+      height: 16px;
+      width: 10%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00e676, #ffea00, #ff9100);
+      transition: width 0.2s;
+    }
+    .boss-bar-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 3px rgba(0,0,0,0.8);
+    }
+
+    /* Start / Shop / Game Over Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .overlay.show { display: flex; }
+
+    .modal {
+      background: #1e293b;
+      border: 5px solid #ffca28;
+      border-radius: 30px;
+      padding: 24px 22px;
+      max-width: 580px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal h1 {
+      margin: 0 0 6px;
+      font-size: clamp(2rem, 6vw, 3rem);
+      background: linear-gradient(90deg, #00e676, #ffea00, #ff4081);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .modal p {
+      margin: 4px 0 14px;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .skins-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .skin-card {
+      background: #0f172a;
+      border: 4px solid #334155;
+      border-radius: 20px;
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s;
+    }
+    .skin-card:hover { transform: translateY(-2px); }
+    .skin-card.equipped {
+      border-color: #00e676;
+      background: #052e16;
+    }
+    .skin-preview {
+      width: 68px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.5);
+    }
+    .skin-name { font-size: 0.9rem; font-weight: 900; }
+    .skin-cost {
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #334155;
+      color: #ffea00;
+    }
+    .skin-card.equipped .skin-cost {
+      background: #00c853;
+      color: #fff;
+    }
+
+    .btn-play {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 36px;
+      font-family: inherit;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(180deg, #00e676, #00c853);
+      box-shadow: 0 7px 0 #1b5e20;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+    .btn-play:active { transform: translateY(4px); }
+
+    .controls-hint {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.72);
+      border: 2px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      z-index: 20;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .dash-btn {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 25;
+      border: 4px solid #fff;
+      border-radius: 50%;
+      width: 78px;
+      height: 78px;
+      background: linear-gradient(180deg, #ff9100, #d50000);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #7f0000;
+    }
+    .dash-btn:active { transform: translateY(4px); }
+
+    .boss-banner {
+      position: fixed;
+      top: 26%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
+      font-size: clamp(2.2rem, 8vw, 4.4rem);
+      font-weight: 900;
+      color: #ffea00;
+      text-shadow: 0 6px 0 #e65100, 0 0 30px rgba(255, 234, 0, 0.9);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 40;
+      white-space: nowrap;
+    }
+    .boss-banner.show {
+      animation: bossPop 1.8s ease forwards;
+    }
+    @keyframes bossPop {
+      0%   { opacity: 0; transform: translate(-50%, -40%) scale(0.4); }
+      18%  { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+      75%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -65%) scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div class="hud">
+    <div class="hud-group">
+      <a class="pill" href="index.html">🏎️ Games</a>
+      <div class="pill" id="sizePill">🐍 Size: 10</div>
+      <div class="pill" id="eatenPill">🍽️ Eaten: 0</div>
+      <div class="pill power" id="magnetPill" style="display: none;">🧲 8s</div>
+      <div class="pill power" id="shieldPill" style="display: none;">🛡️ 8s</div>
+    </div>
+    <div class="hud-group">
+      <div class="pill gem">💎 <span id="gemCount">30</span></div>
+      <button class="pill" id="btnMute">🔊</button>
+    </div>
+  </div>
+
+  <div class="boss-bar-wrap">
+    <div class="boss-bar-fill" id="bossFill"></div>
+    <div class="boss-bar-label" id="bossLabel">Grow to 50 to become BOSS SNAKE! 👑</div>
+  </div>
+
+  <div class="boss-banner" id="bossBanner">👑 BOSS SNAKE!! SWALLOW ALL! 👑</div>
+  <div class="controls-hint">⬅️ ⬆️ ⬇️ ➡️ Arrow Keys to Steer • SPACE to Dash!</div>
+  <button class="dash-btn" id="dashBtn">⚡<br/>DASH</button>
+
+  <!-- START / SKINS OVERLAY -->
+  <div class="overlay show" id="startOverlay">
+    <div class="modal">
+      <h1>🐍 Boss Snake! 👑</h1>
+      <p>Eat green-glowing small snakes & food to grow! Reach Size 50 to become the <strong>BOSS SNAKE</strong> and swallow <strong>CARS, HOUSES, TREES, ROCKS & ALL SNAKES!</strong></p>
+      <div class="skins-grid" id="skinsGrid"></div>
+      <button class="btn-play" id="btnPlay">▶️ PLAY NOW!</button>
+      <p id="skinMsg" style="min-height: 22px; color: #ffca28; margin-top: 10px; font-size: 0.95rem;"></p>
+    </div>
+  </div>
+
+  <!-- GAME OVER OVERLAY -->
+  <div class="overlay" id="overOverlay">
+    <div class="modal">
+      <h1 id="overTitle">😮 chomped!</h1>
+      <p id="overStats">Size: 12 • Eaten: 5 • Earned: +10 💎</p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn-play" id="btnRetry">🔄 PLAY AGAIN!</button>
+        <button class="btn-play" id="btnSkins" style="background: linear-gradient(180deg, #ffca28, #f57c00); box-shadow: 0 7px 0 #bf360c;">🎨 SKINS</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // ===========================
+    // SHARED SAVE (GEMS + SKINS)
+    // ===========================
+    const SAVE_KEY = "turbo_math_race_save_v1";
+    const SKINS = [
+      { id: "emerald", name: "Emerald",     cost: 0,  grad: "linear-gradient(90deg, #00e676, #00897b)", colors: ["#00e676", "#00c853", "#00897b"] },
+      { id: "rainbow", name: "Rainbow Neon",cost: 25, grad: "linear-gradient(90deg, #ff1744, #ffea00, #00e676, #00b0ff, #d500f9)", colors: ["#ff1744", "#ff9100", "#ffea00", "#00e676", "#00b0ff", "#d500f9"] },
+      { id: "dragon",  name: "Fire Dragon", cost: 40, grad: "linear-gradient(90deg, #ffea00, #ff5722, #b71c1c)", colors: ["#ffea00", "#ff9100", "#ff3d00", "#d50000"] },
+      { id: "gold",    name: "Golden King", cost: 70, grad: "linear-gradient(90deg, #fff59d, #ffca28, #ff8f00)", colors: ["#fff59d", "#ffea00", "#ffca28", "#ff8f00"] }
+    ];
+
+    let saveData = { gems: 30, muted: false, snakeSkin: "emerald", unlockedSnakeSkins: ["emerald"] };
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) saveData = { ...saveData, ...JSON.parse(raw) };
+        if (!Array.isArray(saveData.unlockedSnakeSkins)) saveData.unlockedSnakeSkins = ["emerald"];
+      } catch {}
+      document.getElementById("gemCount").textContent = saveData.gems;
+      document.getElementById("btnMute").textContent = saveData.muted ? "🔇" : "🔊";
+    }
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch {}
+      document.getElementById("gemCount").textContent = saveData.gems;
+      document.getElementById("btnMute").textContent = saveData.muted ? "🔇" : "🔊";
+    }
+    loadSave();
+
+    // ===========================
+    // AUDIO
+    // ===========================
+    let audioCtx = null;
+    function beep(freq, dur, type = "triangle", vol = 0.14, slide = null) {
+      if (saveData.muted) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, now);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + dur);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + dur);
+      } catch {}
+    }
+
+    const sfx = {
+      eat()  { beep(420, 0.09, "triangle", 0.13, 760); },
+      chomp(){
+        beep(220, 0.08, "sawtooth", 0.16, 110);
+        setTimeout(() => beep(520, 0.14, "triangle", 0.15, 920), 60);
+      },
+      boss() {
+        [392, 523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.22, "triangle", 0.18), i * 95));
+      },
+      over() { beep(240, 0.35, "sawtooth", 0.14, 90); }
+    };
+
+    // ===========================
+    // WORLD CONSTANTS
+    // ===========================
+    const WORLD_W = 2400;
+    const WORLD_H = 1800;
+    const BOSS_SIZE = 50;
+
+    let running = false;
+    let player = null;
+    let bots = [];
+    let foods = [];
+    let props = [];
+    let powerups = [];
+    let dragonBoss = null;
+    let dragonRespawn = 0;
+    let magnetTime = 0;
+    let shieldTime = 0;
+    let particles = [];
+    let floatTexts = [];
+    let eatenCount = 0;
+    let becameBoss = false;
+    let shake = 0;
+    let dashHeld = false;
+    const keys = {};
+
+    function getSkin(id) {
+      return SKINS.find(s => s.id === id) || SKINS[0];
+    }
+
+    function makeSnake(x, y, size, isPlayer = false) {
+      const angle = Math.random() * Math.PI * 2;
+      const segs = [];
+      const segCount = Math.max(8, Math.round(size * 0.75));
+      for (let i = 0; i < segCount; i++) {
+        segs.push({ x: x - Math.cos(angle) * i * 6, y: y - Math.sin(angle) * i * 6 });
+      }
+      const botPalettes = [
+        ["#ff5252", "#c62828"],
+        ["#40c4ff", "#0277bd"],
+        ["#ea80fc", "#7b1fa2"],
+        ["#ffab40", "#e65100"],
+        ["#ff80ab", "#ad1457"],
+        ["#69f0ae", "#00897b"]
+      ];
+      return {
+        x, y, angle,
+        size,
+        isPlayer,
+        isBoss: size >= BOSS_SIZE,
+        segs,
+        colors: isPlayer ? getSkin(saveData.snakeSkin).colors : botPalettes[Math.floor(Math.random() * botPalettes.length)],
+        turnTimer: Math.random() * 2,
+        targetAngle: angle
+      };
+    }
+
+    function spawnWorldProps() {
+      props = [];
+      const types = [
+        { emoji: "🚗", name: "CAR",   r: 24, val: 6 },
+        { emoji: "🏠", name: "HOUSE", r: 30, val: 9 },
+        { emoji: "🌳", name: "TREE",  r: 26, val: 5 },
+        { emoji: "🪨", name: "ROCK",  r: 22, val: 4 },
+        { emoji: "🚌", name: "BUS",   r: 28, val: 7 }
+      ];
+      for (let i = 0; i < 42; i++) {
+        const t = types[Math.floor(Math.random() * types.length)];
+        props.push({
+          ...t,
+          x: 120 + Math.random() * (WORLD_W - 240),
+          y: 120 + Math.random() * (WORLD_H - 240)
+        });
+      }
+    }
+
+    function spawnFoods(count = 130) {
+      const cols = ["#ffea00", "#ff4081", "#00e5ff", "#00e676", "#ff9100", "#ea80fc"];
+      while (foods.length < count) {
+        foods.push({
+          x: 60 + Math.random() * (WORLD_W - 120),
+          y: 60 + Math.random() * (WORLD_H - 120),
+          r: 6 + Math.random() * 5,
+          color: cols[Math.floor(Math.random() * cols.length)],
+          isGem: Math.random() < 0.14
+        });
+      }
+    }
+
+    function spawnBots(count = 18) {
+      while (bots.length < count) {
+        // Mix of small edible snakes and a few bigger ones
+        const base = player ? player.size : 10;
+        const small = Math.random() < 0.65;
+        const size = small
+          ? Math.max(6, Math.round(base * (0.4 + Math.random() * 0.48)))
+          : Math.round(base * (1.05 + Math.random() * 0.55));
+        let bx, by;
+        do {
+          bx = 100 + Math.random() * (WORLD_W - 200);
+          by = 100 + Math.random() * (WORLD_H - 200);
+        } while (player && Math.hypot(bx - player.x, by - player.y) < 320);
+        bots.push(makeSnake(bx, by, size, false));
+      }
+    }
+
+    function burstFX(x, y, color, count = 18) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 2 + Math.random() * 6;
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 4 + Math.random() * 5, c: color, life: 1 });
+      }
+    }
+
+    function addFloat(x, y, text, color = "#ffea00") {
+      floatTexts.push({ x, y, text, color, life: 1 });
+    }
+
+    function spawnPowerups() {
+      while (powerups.length < 5) {
+        const type = Math.random() < 0.5 ? "magnet" : "shield";
+        powerups.push({
+          type,
+          emoji: type === "magnet" ? "🧲" : "🛡️",
+          x: 120 + Math.random() * (WORLD_W - 240),
+          y: 120 + Math.random() * (WORLD_H - 240),
+          r: 22
+        });
+      }
+    }
+
+    function spawnDragonBoss() {
+      const dx = 180 + Math.random() * (WORLD_W - 360);
+      const dy = 180 + Math.random() * (WORLD_H - 360);
+      const d = makeSnake(dx, dy, 62, false);
+      d.isDragon = true;
+      d.isBoss = true;
+      d.colors = ["#7b1fa2", "#d50000", "#ff6f00", "#ffca28"];
+      dragonBoss = d;
+    }
+
+    function startGame() {
+      document.getElementById("startOverlay").classList.remove("show");
+      document.getElementById("overOverlay").classList.remove("show");
+      eatenCount = 0;
+      becameBoss = false;
+      shake = 0;
+      magnetTime = 0;
+      shieldTime = 0;
+      dragonRespawn = 0;
+      foods = [];
+      bots = [];
+      powerups = [];
+      particles = [];
+      floatTexts = [];
+      player = makeSnake(WORLD_W / 2, WORLD_H / 2, 10, true);
+      spawnWorldProps();
+      spawnFoods(140);
+      spawnBots(18);
+      spawnPowerups();
+      spawnDragonBoss();
+      running = true;
+      updateHUD();
+    }
+
+    function endGame() {
+      running = false;
+      sfx.over();
+      const earned = Math.max(5, eatenCount * 3 + (becameBoss ? 15 : 0));
+      saveData.gems += earned;
+      persistSave();
+      document.getElementById("overTitle").textContent = becameBoss ? "👑 LEGENDARY BOSS!" : "😮 CHOMPED!";
+      document.getElementById("overStats").textContent = `Size: ${Math.floor(player.size)} • Swallowed: ${eatenCount} • Earned: +${earned} 💎`;
+      document.getElementById("overOverlay").classList.add("show");
+    }
+
+    function updateHUD() {
+      if (!player) return;
+      const sz = Math.floor(player.size);
+      const pill = document.getElementById("sizePill");
+      pill.textContent = player.isBoss ? `👑 BOSS! ${sz}` : `🐍 Size: ${sz}`;
+      pill.classList.toggle("boss", player.isBoss);
+      document.getElementById("eatenPill").textContent = `🍽️ Eaten: ${eatenCount}`;
+
+      const pct = Math.min(100, (player.size / BOSS_SIZE) * 100);
+      document.getElementById("bossFill").style.width = `${pct}%`;
+      document.getElementById("bossLabel").textContent = player.isBoss
+        ? "👑 BOSS MODE! SWALLOW EVERYTHING! 🚗🏠🌳🐉"
+        : `Grow to ${BOSS_SIZE} to become BOSS SNAKE! (${sz}/${BOSS_SIZE})`;
+
+      const mp = document.getElementById("magnetPill");
+      mp.style.display = magnetTime > 0 ? "inline-flex" : "none";
+      mp.textContent = `🧲 ${Math.ceil(magnetTime)}s`;
+
+      const sp = document.getElementById("shieldPill");
+      sp.style.display = shieldTime > 0 ? "inline-flex" : "none";
+      sp.textContent = `🛡️ ${Math.ceil(shieldTime)}s`;
+    }
+
+    function radiusOf(size) {
+      return Math.min(54, 11 + size * 0.48);
+    }
+
+    function updateSnakeSegments(s, speed) {
+      s.x += Math.cos(s.angle) * speed;
+      s.y += Math.sin(s.angle) * speed;
+      // Wrap smoothly inside arena walls with bounce
+      const pad = 35;
+      if (s.x < pad) { s.x = pad; s.angle = Math.PI - s.angle; }
+      if (s.x > WORLD_W - pad) { s.x = WORLD_W - pad; s.angle = Math.PI - s.angle; }
+      if (s.y < pad) { s.y = pad; s.angle = -s.angle; }
+      if (s.y > WORLD_H - pad) { s.y = WORLD_H - pad; s.angle = -s.angle; }
+
+      const desiredSegs = Math.min(60, Math.max(8, Math.round(s.size * 0.72)));
+      while (s.segs.length < desiredSegs) {
+        const last = s.segs[s.segs.length - 1];
+        s.segs.push({ x: last.x, y: last.y });
+      }
+      const gap = Math.max(5, radiusOf(s.size) * 0.45);
+      s.segs[0].x = s.x;
+      s.segs[0].y = s.y;
+      for (let i = 1; i < s.segs.length; i++) {
+        const prev = s.segs[i - 1];
+        const cur = s.segs[i];
+        const dx = cur.x - prev.x;
+        const dy = cur.y - prev.y;
+        const d = Math.hypot(dx, dy) || 0.001;
+        if (d > gap) {
+          cur.x = prev.x + (dx / d) * gap;
+          cur.y = prev.y + (dy / d) * gap;
+        }
+      }
+    }
+
+    function update() {
+      if (!running || !player) return;
+
+      // Arrow Keys / WASD steering
+      let dx = 0, dy = 0;
+      if (keys["ArrowLeft"] || keys["KeyA"]) dx -= 1;
+      if (keys["ArrowRight"] || keys["KeyD"]) dx += 1;
+      if (keys["ArrowUp"] || keys["KeyW"]) dy -= 1;
+      if (keys["ArrowDown"] || keys["KeyS"]) dy += 1;
+
+      if (dx !== 0 || dy !== 0) {
+        const want = Math.atan2(dy, dx);
+        let diff = want - player.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        player.angle += diff * 0.22;
+      }
+
+      const dashing = dashHeld || keys["Space"];
+      const baseSpeed = 4.1 + (player.isBoss ? 0.6 : 0);
+      const speed = dashing ? baseSpeed * 1.7 : baseSpeed;
+      updateSnakeSegments(player, speed);
+
+      if (dashing && Math.random() < 0.5) {
+        burstFX(player.x - Math.cos(player.angle) * 16, player.y - Math.sin(player.angle) * 16, "#ffea00", 1);
+      }
+
+      const pr = radiusOf(player.size);
+
+      // Power-up timers
+      if (magnetTime > 0) magnetTime = Math.max(0, magnetTime - 0.016);
+      if (shieldTime > 0) shieldTime = Math.max(0, shieldTime - 0.016);
+
+      // Collect Magnet / Shield orbs!
+      for (let i = powerups.length - 1; i >= 0; i--) {
+        const pu = powerups[i];
+        if (Math.hypot(player.x - pu.x, player.y - pu.y) < pr + pu.r + 8) {
+          if (pu.type === "magnet") {
+            magnetTime = 8;
+            addFloat(pu.x, pu.y, "🧲 MAGNET ON!", "#00e5ff");
+          } else {
+            shieldTime = 8;
+            addFloat(pu.x, pu.y, "🛡️ SHIELD ON!", "#40c4ff");
+          }
+          sfx.boss();
+          burstFX(pu.x, pu.y, "#00e5ff", 24);
+          powerups.splice(i, 1);
+        }
+      }
+      spawnPowerups();
+
+      // Eat foods & gems (with MAGNET suction!)
+      for (let i = foods.length - 1; i >= 0; i--) {
+        const f = foods[i];
+        const distF = Math.hypot(player.x - f.x, player.y - f.y);
+        if (magnetTime > 0 && distF < 300) {
+          const pull = 10;
+          f.x += ((player.x - f.x) / (distF || 1)) * pull;
+          f.y += ((player.y - f.y) / (distF || 1)) * pull;
+        }
+        if (Math.hypot(player.x - f.x, player.y - f.y) < pr + f.r + 6) {
+          player.size += f.isGem ? 1.8 : 0.75;
+          if (f.isGem) {
+            saveData.gems += 1;
+            persistSave();
+            addFloat(f.x, f.y, "+1 💎", "#ffea00");
+          }
+          sfx.eat();
+          burstFX(f.x, f.y, f.color, 5);
+          foods.splice(i, 1);
+        }
+      }
+      spawnFoods(135);
+
+      // BOSS MODE TRANSFORMATION!
+      if (!becameBoss && player.size >= BOSS_SIZE) {
+        becameBoss = true;
+        player.isBoss = true;
+        shake = 18;
+        sfx.boss();
+        burstFX(player.x, player.y, "#ffea00", 40);
+        const bb = document.getElementById("bossBanner");
+        bb.classList.remove("show");
+        void bb.offsetWidth;
+        bb.classList.add("show");
+      }
+
+      // Boss swallows EVERYTHING on the map (cars, houses, trees, rocks, buses!)
+      if (player.isBoss) {
+        for (let i = props.length - 1; i >= 0; i--) {
+          const obj = props[i];
+          if (Math.hypot(player.x - obj.x, player.y - obj.y) < pr + obj.r) {
+            player.size += obj.val * 0.45;
+            eatenCount++;
+            shake = 10;
+            sfx.chomp();
+            burstFX(obj.x, obj.y, "#ffca28", 22);
+            addFloat(obj.x, obj.y, `SWALLOWED ${obj.name}!`, "#00e676");
+            props.splice(i, 1);
+          }
+        }
+      }
+
+      // Update opponent snakes
+      for (let i = bots.length - 1; i >= 0; i--) {
+        const b = bots[i];
+        b.turnTimer -= 0.016;
+        if (b.turnTimer <= 0) {
+          b.turnTimer = 0.8 + Math.random() * 1.6;
+          b.targetAngle = Math.random() * Math.PI * 2;
+        }
+        // Small bots try to run away if player is close
+        const distP = Math.hypot(player.x - b.x, player.y - b.y);
+        if (distP < 220 && (player.isBoss || b.size < player.size)) {
+          b.targetAngle = Math.atan2(b.y - player.y, b.x - player.x);
+        }
+        let d = b.targetAngle - b.angle;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        b.angle += d * 0.06;
+        updateSnakeSegments(b, 2.35);
+
+        const br = radiusOf(b.size);
+        if (distP < pr + br - 4) {
+          if (player.isBoss || player.size >= b.size) {
+            // CHOMP smaller snake (or ANY snake in Boss mode!)
+            player.size += Math.max(2.5, b.size * 0.35);
+            eatenCount++;
+            shake = 12;
+            sfx.chomp();
+            burstFX(b.x, b.y, b.colors[0], 26);
+            addFloat(b.x, b.y, "CHOMP!! +SIZE", "#00e676");
+            bots.splice(i, 1);
+          } else if (shieldTime > 0) {
+            // Bounce harmlessly off Shield Bubble!
+            b.targetAngle = Math.atan2(b.y - player.y, b.x - player.x);
+            b.x += Math.cos(b.targetAngle) * 32;
+            b.y += Math.sin(b.targetAngle) * 32;
+            beep(720, 0.1, "sine", 0.12, 980);
+            addFloat(player.x, player.y - pr, "🛡️ BLOCKED!", "#00e5ff");
+          } else {
+            endGame();
+            return;
+          }
+        }
+      }
+      spawnBots(18);
+
+      // GIANT DRAGON BOSS AI!
+      if (dragonBoss) {
+        dragonBoss.turnTimer -= 0.016;
+        if (dragonBoss.turnTimer <= 0) {
+          dragonBoss.turnTimer = 1.2 + Math.random() * 1.4;
+          const distPD = Math.hypot(player.x - dragonBoss.x, player.y - dragonBoss.y);
+          if (player.isBoss && distPD < 360) {
+            // Dragon flees from Boss Snake!
+            dragonBoss.targetAngle = Math.atan2(dragonBoss.y - player.y, dragonBoss.x - player.x);
+          } else if (distPD < 420 && shieldTime <= 0) {
+            dragonBoss.targetAngle = Math.atan2(player.y - dragonBoss.y, player.x - dragonBoss.x);
+          } else {
+            dragonBoss.targetAngle = Math.random() * Math.PI * 2;
+          }
+        }
+        let dd = dragonBoss.targetAngle - dragonBoss.angle;
+        while (dd > Math.PI) dd -= Math.PI * 2;
+        while (dd < -Math.PI) dd += Math.PI * 2;
+        dragonBoss.angle += dd * 0.05;
+        updateSnakeSegments(dragonBoss, 2.75);
+
+        const dr = radiusOf(dragonBoss.size);
+        const distD = Math.hypot(player.x - dragonBoss.x, player.y - dragonBoss.y);
+        if (distD < pr + dr - 6) {
+          if (player.isBoss) {
+            player.size += 12;
+            eatenCount += 3;
+            saveData.gems += 30;
+            persistSave();
+            shake = 22;
+            sfx.boss();
+            burstFX(dragonBoss.x, dragonBoss.y, "#ffea00", 60);
+            addFloat(dragonBoss.x, dragonBoss.y, "🐉 DRAGON DEFEATED! +30 💎", "#ffea00");
+            const bb = document.getElementById("bossBanner");
+            bb.textContent = "🐉 DRAGON DEFEATED!! +30 💎 🎉";
+            bb.classList.remove("show");
+            void bb.offsetWidth;
+            bb.classList.add("show");
+            dragonBoss = null;
+            dragonRespawn = 12;
+          } else if (shieldTime > 0) {
+            dragonBoss.targetAngle = Math.atan2(dragonBoss.y - player.y, dragonBoss.x - player.x);
+            dragonBoss.x += Math.cos(dragonBoss.targetAngle) * 48;
+            dragonBoss.y += Math.sin(dragonBoss.targetAngle) * 48;
+            beep(780, 0.14, "sine", 0.14, 1100);
+            addFloat(player.x, player.y - pr, "🛡️ DRAGON BLOCKED!", "#00e5ff");
+          } else {
+            endGame();
+            return;
+          }
+        }
+      } else {
+        dragonRespawn -= 0.016;
+        if (dragonRespawn <= 0) spawnDragonBoss();
+      }
+
+      // Update particles & floating text
+      particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life -= 0.03; });
+      particles = particles.filter(p => p.life > 0);
+      floatTexts.forEach(t => { t.y -= 1.5; t.life -= 0.02; });
+      floatTexts = floatTexts.filter(t => t.life > 0);
+      shake = Math.max(0, shake * 0.88);
+      updateHUD();
+    }
+
+    function drawSnake(s) {
+      const r = radiusOf(s.size);
+      // Glowing size badge ring for bots!
+      if (!s.isPlayer) {
+        const canEat = player.isBoss || s.size <= player.size;
+        ctx.save();
+        ctx.strokeStyle = canEat ? "#00e676" : "#ff1744";
+        ctx.lineWidth = canEat ? 4 : 3;
+        ctx.globalAlpha = 0.7;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r + 9 + Math.sin(Date.now() * 0.008) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw body segments tail -> head
+      for (let i = s.segs.length - 1; i >= 0; i--) {
+        const seg = s.segs[i];
+        const segR = r * (0.62 + 0.38 * (1 - i / s.segs.length));
+        ctx.fillStyle = s.colors[i % s.colors.length];
+        ctx.beginPath();
+        ctx.arc(seg.x, seg.y, segR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(0,0,0,0.22)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Head eyes & mouth
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.angle);
+
+      // Boss open mouth!
+      if (s.isBoss) {
+        ctx.fillStyle = "#b71c1c";
+        ctx.beginPath();
+        ctx.arc(r * 0.55, 0, r * 0.42, -0.7, 0.7);
+        ctx.lineTo(0, 0);
+        ctx.fill();
+      }
+
+      // Cute eyes
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(r * 0.32, -r * 0.42, r * 0.28, 0, Math.PI * 2);
+      ctx.arc(r * 0.32, r * 0.42, r * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = s.isBoss ? "#ff1744" : "#0f172a";
+      ctx.beginPath();
+      ctx.arc(r * 0.44, -r * 0.42, r * 0.14, 0, Math.PI * 2);
+      ctx.arc(r * 0.44, r * 0.42, r * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Golden Crown when Boss!
+      if (s.isBoss && !s.isDragon) {
+        ctx.font = `${Math.round(r * 1.1)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText("👑", s.x, s.y - r - 6);
+      }
+
+      // Giant Dragon Boss wings & nameplate!
+      if (s.isDragon) {
+        ctx.font = `${Math.round(r * 1.2)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText("🐉", s.x, s.y - r - 12);
+        ctx.font = "900 15px Fredoka, Comic Sans MS, sans-serif";
+        ctx.fillStyle = player.isBoss ? "#00e676" : "#ff5252";
+        ctx.fillText(player.isBoss ? "EAT DRAGON! +30💎" : "DRAGON BOSS!", s.x, s.y - r - 48);
+      }
+
+      // Active Shield Bubble & Magnet aura on player!
+      if (s.isPlayer && magnetTime > 0) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(0, 229, 255, 0.55)";
+        ctx.lineWidth = 4;
+        ctx.setLineDash([12, 10]);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r + 42 + Math.sin(Date.now() * 0.015) * 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (s.isPlayer && shieldTime > 0) {
+        ctx.save();
+        ctx.fillStyle = "rgba(64, 196, 255, 0.22)";
+        ctx.strokeStyle = "#00e5ff";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r + 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function draw() {
+      ctx.fillStyle = "#16213e";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!player) return;
+      const sx = (Math.random() - 0.5) * shake;
+      const sy = (Math.random() - 0.5) * shake;
+      const camX = player.x - canvas.width / 2 + sx;
+      const camY = player.y - canvas.height / 2 + sy;
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      // Arena grass/grid floor
+      ctx.fillStyle = "#1b4332";
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      ctx.strokeStyle = "rgba(255,255,255,0.06)";
+      ctx.lineWidth = 2;
+      for (let x = 0; x <= WORLD_W; x += 80) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke();
+      }
+      for (let y = 0; y <= WORLD_H; y += 80) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
+      }
+      ctx.strokeStyle = "#ffca28";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(10, 10, WORLD_W - 20, WORLD_H - 20);
+
+      // Draw Foods & Gems
+      foods.forEach(f => {
+        if (f.isGem) {
+          ctx.font = "20px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("💎", f.x, f.y + 7);
+        } else {
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // Draw Swallowable World Objects!
+      ctx.textAlign = "center";
+      props.forEach(p => {
+        ctx.font = `${p.r * 2}px sans-serif`;
+        ctx.fillText(p.emoji, p.x, p.y + p.r * 0.65);
+        if (player.isBoss) {
+          ctx.strokeStyle = "#ffea00";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r + 6, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+
+      // Draw Power-up Orbs (Magnet & Shield!)
+      ctx.textAlign = "center";
+      powerups.forEach(pu => {
+        ctx.save();
+        ctx.fillStyle = pu.type === "magnet" ? "rgba(0, 229, 255, 0.28)" : "rgba(64, 196, 255, 0.28)";
+        ctx.strokeStyle = "#00e5ff";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(pu.x, pu.y, pu.r + 6 + Math.sin(Date.now() * 0.009) * 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = "28px sans-serif";
+        ctx.fillText(pu.emoji, pu.x, pu.y + 10);
+        ctx.restore();
+      });
+
+      // Draw Opponent Snakes, Dragon Boss & Player
+      bots.forEach(drawSnake);
+      if (dragonBoss) drawSnake(dragonBoss);
+      drawSnake(player);
+
+      // Particles
+      particles.forEach(p => {
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Floating Text
+      floatTexts.forEach(t => {
+        ctx.globalAlpha = t.life;
+        ctx.font = "900 22px Fredoka, Comic Sans MS, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = t.color;
+        ctx.fillText(t.text, t.x, t.y);
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    // ===========================
+    // SKINS SHOP UI
+    // ===========================
+    function renderSkins() {
+      const grid = document.getElementById("skinsGrid");
+      grid.innerHTML = "";
+      SKINS.forEach(sk => {
+        const owned = saveData.unlockedSnakeSkins.includes(sk.id);
+        const eq = saveData.snakeSkin === sk.id;
+        const card = document.createElement("div");
+        card.className = "skin-card" + (eq ? " equipped" : "");
+        card.innerHTML = `
+          <div class="skin-preview" style="background: ${sk.grad};"></div>
+          <div class="skin-name">${sk.name}</div>
+          <div class="skin-cost">${eq ? "✅ ON" : owned ? "USE" : `💎 ${sk.cost}`}</div>
+        `;
+        card.onclick = () => {
+          const msg = document.getElementById("skinMsg");
+          if (owned) {
+            saveData.snakeSkin = sk.id;
+            persistSave();
+            beep(600, 0.1);
+            msg.textContent = `Equipped ${sk.name}!`;
+            renderSkins();
+          } else if (saveData.gems >= sk.cost) {
+            saveData.gems -= sk.cost;
+            saveData.unlockedSnakeSkins.push(sk.id);
+            saveData.snakeSkin = sk.id;
+            persistSave();
+            sfx.boss();
+            msg.textContent = `Unlocked ${sk.name}! 🎉`;
+            renderSkins();
+          } else {
+            beep(220, 0.15, "sawtooth", 0.1);
+            msg.textContent = `Need ${sk.cost - saveData.gems} more gems!`;
+          }
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    // Controls
+    window.addEventListener("keydown", e => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+        e.preventDefault();
+      }
+      keys[e.code] = true;
+    });
+    window.addEventListener("keyup", e => { keys[e.code] = false; });
+
+    const dashBtn = document.getElementById("dashBtn");
+    dashBtn.onpointerdown = () => dashHeld = true;
+    dashBtn.onpointerup = () => dashHeld = false;
+    dashBtn.onpointerleave = () => dashHeld = false;
+
+    document.getElementById("btnPlay").onclick = startGame;
+    document.getElementById("btnRetry").onclick = startGame;
+    document.getElementById("btnSkins").onclick = () => {
+      document.getElementById("overOverlay").classList.remove("show");
+      renderSkins();
+      document.getElementById("startOverlay").classList.add("show");
+    };
+    document.getElementById("btnMute").onclick = () => {
+      saveData.muted = !saveData.muted;
+      persistSave();
+    };
+
+    renderSkins();
+    loop();
+  </script>
+</body>
+</html>
