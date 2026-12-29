@@ -160,6 +160,10 @@
       background: linear-gradient(180deg, #e0f7fa 0%, #e1bee7 100%);
     }
 
+    .portal-toddler {
+      background: linear-gradient(180deg, #fce4ec 0%, #fff9c4 100%);
+    }
+
     .portal-badge {
       position: absolute;
       top: -14px;
@@ -174,6 +178,7 @@
 
     .portal-games .portal-badge { background: linear-gradient(90deg, #ff7043, #f50057); }
     .portal-learn .portal-badge { background: linear-gradient(90deg, #00bfa5, #7c4dff); }
+    .portal-toddler .portal-badge { background: linear-gradient(90deg, #ff4081, #ffb300); }
 
     .portal-emoji {
       font-size: 5rem;
@@ -208,6 +213,7 @@
 
     .portal-games .enter-pill { background: linear-gradient(180deg, #ff7043, #d84315); }
     .portal-learn .enter-pill { background: linear-gradient(180deg, #00e676, #00897b); }
+    .portal-toddler .enter-pill { background: linear-gradient(180deg, #ff4081, #c2185b); }
 
     /* Inner cards grid */
     .grid {
@@ -299,6 +305,9 @@
     .c-math  .play-pill { background: linear-gradient(180deg, #ff7043, #d84315); }
     .c-word  .play-pill { background: linear-gradient(180deg, #40c4ff, #0277bd); }
     .c-l10   .play-pill { background: linear-gradient(180deg, #7c4dff, #4a148c); }
+    .c-tpop  .play-pill { background: linear-gradient(180deg, #29b6f6, #0277bd); }
+    .c-tani  .play-pill { background: linear-gradient(180deg, #ffca28, #ef6c00); }
+    .c-tmus  .play-pill { background: linear-gradient(180deg, #ff4081, #8e24aa); }
 
     .coming-soon {
       background: rgba(255, 255, 255, 0.22);
@@ -351,6 +360,14 @@
         <p class="portal-desc">Learn with Robo-Bot first, then beat fun Game Levels 1 to 5 to earn gems!</p>
         <div class="enter-pill">✨ TAP TO ENTER</div>
       </button>
+
+      <button class="portal-card portal-toddler" onclick="showView('toddler')">
+        <span class="portal-badge">3 GAMES • AGES 1–4</span>
+        <div class="portal-emoji">🧸🫧</div>
+        <div class="portal-title">Toddlers Fun!</div>
+        <p class="portal-desc">Giant buttons, joyful sounds & zero reading! Pop bubbles, hear animals & play rainbow music!</p>
+        <div class="enter-pill">🌈 TAP TO PLAY</div>
+      </button>
     </div>
   </div>
 
@@ -358,10 +375,10 @@
   <div id="view-games" class="view">
     <div class="section-label">🎮 Fun Arcade Zone!</div>
     <div class="grid">
-      <a class="card c-snake" href="snake-boss.html?v=3">
+      <a class="card c-snake" href="snake-boss.html?v=4">
         <div class="card-emoji">🐍👑</div>
         <div class="card-title">Boss Snake!</div>
-        <p class="card-desc">Eat small snakes, grab Magnet & Shield powers, become the BOSS, swallow everything, and beat the Giant Dragon Boss!</p>
+        <p class="card-desc">Beat 5 hard levels before time runs out! Dodge bombs, saws, poison & lethal walls, reach Boss Size, and slay each Dragon Boss!</p>
         <div class="play-pill">▶️ PLAY</div>
       </a>
 
@@ -399,6 +416,33 @@
         <div style="font-size:1.35rem;font-weight:900;">More Lessons Coming Soon!</div>
         <p style="margin:0;font-weight:700;opacity:0.95;">Bring your next textbook chapter and we will turn it into a game too!</p>
       </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: TODDLERS FUN -->
+  <div id="view-toddler" class="view">
+    <div class="section-label">🧸 Toddlers Fun!</div>
+    <div class="grid">
+      <a class="card c-tpop" href="toddler-pop.html">
+        <div class="card-emoji">🫧🌈</div>
+        <div class="card-title">Bubble Pop & Colors!</div>
+        <p class="card-desc">Tap giant floating bubbles to POP with confetti, cheerful sounds & spoken color names!</p>
+        <div class="play-pill">▶️ POP NOW</div>
+      </a>
+
+      <a class="card c-tani" href="toddler-animals.html">
+        <div class="card-emoji">🦁🐮</div>
+        <div class="card-title">Animal Sound Safari!</div>
+        <p class="card-desc">Tap cute animals to hear their sounds, bounce & giggle — or play "Find the Animal!"</p>
+        <div class="play-pill">▶️ PLAY</div>
+      </a>
+
+      <a class="card c-tmus" href="toddler-piano.html">
+        <div class="card-emoji">🎹🥁</div>
+        <div class="card-title">Rainbow Xylophone!</div>
+        <p class="card-desc">Chunky rainbow bars, bouncy drums & a glowing Twinkle Star song guide!</p>
+        <div class="play-pill">▶️ PLAY</div>
+      </a>
     </div>
   </div>
 
@@ -442,12 +486,12 @@
 
     window.addEventListener("hashchange", () => {
       const h = (location.hash || "").replace("#", "");
-      showView(["games", "learn"].includes(h) ? h : "home", false);
+      showView(["games", "learn", "toddler"].includes(h) ? h : "home", false);
     });
 
     (function init() {
       const h = (location.hash || "").replace("#", "");
-      showView(["games", "learn"].includes(h) ? h : "home", false);
+      showView(["games", "learn", "toddler"].includes(h) ? h : "home", false);
     })();
   </script>
 </body>

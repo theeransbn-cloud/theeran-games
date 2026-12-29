@@ -34,13 +34,13 @@
     /* HUD */
     .hud {
       position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       pointer-events: none;
       z-index: 20;
       flex-wrap: wrap;
@@ -49,25 +49,43 @@
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       pointer-events: auto;
       flex-wrap: wrap;
     }
 
     .pill {
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.85);
       border: 3px solid rgba(255, 255, 255, 0.35);
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 1rem;
+      padding: 5px 12px;
+      font-size: 0.92rem;
       font-weight: 900;
       color: #fff;
       backdrop-filter: blur(4px);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       text-decoration: none;
       cursor: pointer;
+    }
+
+    .pill.level {
+      background: linear-gradient(90deg, #7c4dff, #536dfe);
+      border-color: #fff;
+    }
+
+    .pill.timer {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: #ffca28;
+      color: #ffea00;
+      font-variant-numeric: tabular-nums;
+    }
+    .pill.timer.danger {
+      background: linear-gradient(90deg, #d50000, #ff1744);
+      border-color: #fff;
+      color: #fff;
+      animation: pulse 0.35s infinite alternate;
     }
 
     .pill.gem {
@@ -97,11 +115,11 @@
     /* Boss Progress Bar */
     .boss-bar-wrap {
       position: fixed;
-      top: 64px;
+      top: 58px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(360px, 86vw);
-      background: rgba(15, 23, 42, 0.8);
+      width: min(390px, 88vw);
+      background: rgba(15, 23, 42, 0.85);
       border: 3px solid rgba(255, 255, 255, 0.45);
       border-radius: 999px;
       padding: 4px;
@@ -109,11 +127,14 @@
       pointer-events: none;
     }
     .boss-bar-fill {
-      height: 16px;
+      height: 18px;
       width: 10%;
       border-radius: 999px;
       background: linear-gradient(90deg, #00e676, #ffea00, #ff9100);
       transition: width 0.2s;
+    }
+    .boss-bar-fill.fight {
+      background: linear-gradient(90deg, #ff1744, #ff6f00, #ffea00);
     }
     .boss-bar-label {
       position: absolute;
@@ -124,65 +145,147 @@
       font-size: 0.78rem;
       font-weight: 900;
       color: #fff;
-      text-shadow: 0 2px 3px rgba(0,0,0,0.8);
+      text-shadow: 0 2px 3px rgba(0,0,0,0.9);
+      padding: 0 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Start / Shop / Game Over Overlay */
+    /* Start / Shop / Game Over / Level Clear Overlay */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 50;
-      padding: 16px;
+      padding: 14px;
+      overflow-y: auto;
     }
     .overlay.show { display: flex; }
 
     .modal {
       background: #1e293b;
       border: 5px solid #ffca28;
-      border-radius: 30px;
-      padding: 24px 22px;
-      max-width: 580px;
+      border-radius: 28px;
+      padding: 20px 18px;
+      max-width: 650px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      max-height: 94vh;
+      overflow-y: auto;
     }
 
     .modal h1 {
       margin: 0 0 6px;
-      font-size: clamp(2rem, 6vw, 3rem);
+      font-size: clamp(1.8rem, 5.5vw, 2.7rem);
       background: linear-gradient(90deg, #00e676, #ffea00, #ff4081);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
-    .modal p {
-      margin: 4px 0 14px;
-      color: #cbd5e1;
-      font-size: 1.05rem;
-      font-weight: 700;
+    .modal h1.win {
+      background: linear-gradient(90deg, #ffea00, #00e676, #00e5ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .modal h1.lose {
+      background: linear-gradient(90deg, #ff5252, #ff9100, #ffea00);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
-    .skins-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 10px;
-      margin: 14px 0 18px;
+    .modal p {
+      margin: 4px 0 12px;
+      color: #cbd5e1;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.35;
     }
-    .skin-card {
+
+    .section-tag {
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin: 8px 0 6px;
+    }
+
+    /* Level Picker */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 6px 0 12px;
+    }
+    @media (max-width: 560px) {
+      .levels-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .lvl-card {
       background: #0f172a;
-      border: 4px solid #334155;
-      border-radius: 20px;
-      padding: 10px 8px;
+      border: 3px solid #334155;
+      border-radius: 16px;
+      padding: 8px 4px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 2px;
+      transition: transform 0.12s, border-color 0.12s;
+      color: #fff;
+    }
+    .lvl-card:hover:not(.locked) { transform: translateY(-2px); }
+    .lvl-card.selected {
+      border-color: #ffca28;
+      background: #272042;
+      box-shadow: 0 0 12px rgba(255, 202, 40, 0.35);
+    }
+    .lvl-card.cleared {
+      border-color: #00e676;
+    }
+    .lvl-card.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .lvl-num { font-size: 1.15rem; font-weight: 900; }
+    .lvl-name { font-size: 0.7rem; font-weight: 800; color: #cbd5e1; }
+    .lvl-badge { font-size: 0.72rem; font-weight: 900; color: #ffea00; }
+
+    .level-brief {
+      background: rgba(15, 23, 42, 0.75);
+      border: 2px solid #334155;
+      border-radius: 16px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .level-brief strong { color: #ffea00; }
+
+    .skins-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+    .skin-card {
+      background: #0f172a;
+      border: 3px solid #334155;
+      border-radius: 16px;
+      padding: 8px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
       transition: transform 0.12s;
     }
     .skin-card:hover { transform: translateY(-2px); }
@@ -191,16 +294,16 @@
       background: #052e16;
     }
     .skin-preview {
-      width: 68px;
-      height: 22px;
+      width: 62px;
+      height: 18px;
       border-radius: 999px;
       border: 2px solid rgba(255,255,255,0.5);
     }
-    .skin-name { font-size: 0.9rem; font-weight: 900; }
+    .skin-name { font-size: 0.82rem; font-weight: 900; }
     .skin-cost {
-      font-size: 0.82rem;
+      font-size: 0.76rem;
       font-weight: 900;
-      padding: 2px 10px;
+      padding: 2px 8px;
       border-radius: 999px;
       background: #334155;
       color: #ffea00;
@@ -210,20 +313,36 @@
       color: #fff;
     }
 
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
     .btn-play {
       border: none;
       border-radius: 999px;
-      padding: 14px 36px;
+      padding: 12px 28px;
       font-family: inherit;
-      font-size: 1.4rem;
+      font-size: 1.2rem;
       font-weight: 900;
       color: #fff;
       cursor: pointer;
       background: linear-gradient(180deg, #00e676, #00c853);
-      box-shadow: 0 7px 0 #1b5e20;
+      box-shadow: 0 6px 0 #1b5e20;
       text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
     }
-    .btn-play:active { transform: translateY(4px); }
+    .btn-play:active { transform: translateY(3px); }
+    .btn-gold {
+      background: linear-gradient(180deg, #ffca28, #f57c00);
+      box-shadow: 0 6px 0 #bf360c;
+    }
+    .btn-blue {
+      background: linear-gradient(180deg, #40c4ff, #0277bd);
+      box-shadow: 0 6px 0 #01579b;
+    }
 
     .controls-hint {
       position: fixed;
@@ -233,8 +352,8 @@
       background: rgba(15, 23, 42, 0.72);
       border: 2px solid rgba(255,255,255,0.28);
       border-radius: 999px;
-      padding: 6px 16px;
-      font-size: 0.92rem;
+      padding: 5px 14px;
+      font-size: 0.85rem;
       font-weight: 800;
       color: #e2e8f0;
       z-index: 20;
@@ -242,11 +361,32 @@
       white-space: nowrap;
     }
 
-    .dash-btn {
+    /* Dash button + Stamina ring wrapper */
+    .dash-wrap {
       position: fixed;
-      bottom: 18px;
-      right: 18px;
+      bottom: 16px;
+      right: 16px;
       z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .stamina-bar {
+      width: 78px;
+      height: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .stamina-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ffea00, #ff9100);
+      transition: width 0.08s linear;
+    }
+    .dash-btn {
       border: 4px solid #fff;
       border-radius: 50%;
       width: 78px;
@@ -254,12 +394,16 @@
       background: linear-gradient(180deg, #ff9100, #d50000);
       color: #fff;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 6px 0 #7f0000;
     }
     .dash-btn:active { transform: translateY(4px); }
+    .dash-btn.depleted {
+      opacity: 0.55;
+      filter: grayscale(0.6);
+    }
 
     /* Touch D-pad for phones & tablets */
     .touch-pad {
@@ -291,7 +435,7 @@
     }
     .pad-empty { pointer-events: none; }
 
-    @media (max-width: 700px) {
+    @media (max-width: 760px) {
       .controls-hint { display: none; }
     }
 
@@ -300,7 +444,7 @@
       top: 26%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.5);
-      font-size: clamp(2.2rem, 8vw, 4.4rem);
+      font-size: clamp(1.8rem, 6.5vw, 3.8rem);
       font-weight: 900;
       color: #ffea00;
       text-shadow: 0 6px 0 #e65100, 0 0 30px rgba(255, 234, 0, 0.9);
@@ -308,16 +452,32 @@
       opacity: 0;
       z-index: 40;
       white-space: nowrap;
+      text-align: center;
     }
     .boss-banner.show {
-      animation: bossPop 1.8s ease forwards;
+      animation: bossPop 1.85s ease forwards;
     }
     @keyframes bossPop {
       0%   { opacity: 0; transform: translate(-50%, -40%) scale(0.4); }
-      18%  { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+      18%  { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
       75%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -65%) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -65%) scale(1.08); }
     }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .stat-box {
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 8px 6px;
+    }
+    .stat-val { font-size: 1.3rem; font-weight: 900; color: #ffea00; }
+    .stat-lbl { font-size: 0.72rem; font-weight: 800; color: #94a3b8; }
   </style>
 </head>
 <body>
@@ -326,12 +486,14 @@
   <div class="hud">
     <div class="hud-group">
       <a class="pill" href="index.html">🏎️ Games</a>
+      <div class="pill level" id="levelPill">LVL 1</div>
+      <div class="pill timer" id="timerPill">⏱️ 75s</div>
       <div class="pill" id="sizePill">🐍 Size: 10</div>
-      <div class="pill" id="eatenPill">🍽️ Eaten: 0</div>
-      <div class="pill power" id="magnetPill" style="display: none;">🧲 8s</div>
-      <div class="pill power" id="shieldPill" style="display: none;">🛡️ 8s</div>
+      <div class="pill power" id="magnetPill" style="display: none;">🧲 6s</div>
+      <div class="pill power" id="shieldPill" style="display: none;">🛡️ 5s</div>
     </div>
     <div class="hud-group">
+      <div class="pill" id="goalPill">🐉 Bosses: 1</div>
       <div class="pill gem">💎 <span id="gemCount">30</span></div>
       <button class="pill" id="btnMute">🔊</button>
     </div>
@@ -339,11 +501,11 @@
 
   <div class="boss-bar-wrap">
     <div class="boss-bar-fill" id="bossFill"></div>
-    <div class="boss-bar-label" id="bossLabel">Grow to 50 to become BOSS SNAKE! 👑</div>
+    <div class="boss-bar-label" id="bossLabel">Grow to 45 to challenge the Boss! 👑</div>
   </div>
 
-  <div class="boss-banner" id="bossBanner">👑 BOSS SNAKE!! SWALLOW ALL! 👑</div>
-  <div class="controls-hint">⬅️ ⬆️ ⬇️ ➡️ Arrow Keys / Touch & Drag • SPACE to Dash!</div>
+  <div class="boss-banner" id="bossBanner">👑 BOSS SNAKE!!</div>
+  <div class="controls-hint">⬅️⬆️⬇️➡️ Arrows / Touch & Drag • SPACE to Dash (uses stamina!) • Dodge 💣 Saws & Red Walls!</div>
   <div class="touch-pad" aria-label="Touch steering controls">
     <div class="pad-empty"></div>
     <button class="pad-btn" data-key="ArrowUp">⬆️</button>
@@ -355,28 +517,42 @@
     <button class="pad-btn" data-key="ArrowDown">⬇️</button>
     <div class="pad-empty"></div>
   </div>
-  <button class="dash-btn" id="dashBtn">⚡<br/>DASH</button>
+  <div class="dash-wrap">
+    <div class="stamina-bar"><div class="stamina-fill" id="staminaFill"></div></div>
+    <button class="dash-btn" id="dashBtn">⚡<br/>DASH</button>
+  </div>
 
-  <!-- START / SKINS OVERLAY -->
+  <!-- START / LEVELS / SKINS OVERLAY -->
   <div class="overlay show" id="startOverlay">
     <div class="modal">
       <h1>🐍 Boss Snake! 👑</h1>
-      <p>Eat green-glowing small snakes & food to grow! Reach Size 50 to become the <strong>BOSS SNAKE</strong> and swallow <strong>CARS, HOUSES, TREES, ROCKS & ALL SNAKES!</strong></p>
+      <p>Beat all <strong>5 Hard Levels</strong> before the timer runs out! Dodge <strong>bombs, patrolling saws, poison & red lava walls</strong>, reach Boss Size, and slay each level's Boss!</p>
+
+      <div class="section-tag">⚔️ Select Level</div>
+      <div class="levels-grid" id="levelsGrid"></div>
+      <div class="level-brief" id="levelBrief"></div>
+
+      <div class="section-tag">🎨 Snake Skins</div>
       <div class="skins-grid" id="skinsGrid"></div>
-      <button class="btn-play" id="btnPlay">▶️ PLAY NOW!</button>
-      <p id="skinMsg" style="min-height: 22px; color: #ffca28; margin-top: 10px; font-size: 0.95rem;"></p>
+
+      <div class="btn-row">
+        <button class="btn-play" id="btnPlay">▶️ START LEVEL 1!</button>
+      </div>
+      <p id="skinMsg" style="min-height: 20px; color: #ffca28; margin: 8px 0 0; font-size: 0.9rem;"></p>
     </div>
   </div>
 
-  <!-- GAME OVER OVERLAY -->
+  <!-- RESULT OVERLAY (GAME OVER / LEVEL CLEAR / GRAND VICTORY) -->
   <div class="overlay" id="overOverlay">
     <div class="modal">
-      <h1 id="overTitle">😮 chomped!</h1>
-      <p id="overStats">Size: 12 • Eaten: 5 • Earned: +10 💎</p>
-      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-        <button class="btn-play" id="btnRetry">🔄 PLAY AGAIN!</button>
-        <button class="btn-play" id="btnSkins" style="background: linear-gradient(180deg, #ffca28, #f57c00); box-shadow: 0 7px 0 #bf360c;">🎨 SKINS</button>
+      <h1 id="overTitle">😮 CHOMPED!</h1>
+      <p id="overReason">A bigger snake got you!</p>
+      <div class="stats-grid" id="overStatsGrid">
+        <div class="stat-box"><div class="stat-val" id="stSize">10</div><div class="stat-lbl">MAX SIZE</div></div>
+        <div class="stat-box"><div class="stat-val" id="stEaten">0</div><div class="stat-lbl">SWALLOWED</div></div>
+        <div class="stat-box"><div class="stat-val" id="stGems">+0</div><div class="stat-lbl">GEMS 💎</div></div>
       </div>
+      <div class="btn-row" id="overBtns"></div>
     </div>
   </div>
 
@@ -392,22 +568,31 @@
     resize();
 
     // ===========================
-    // SHARED SAVE (GEMS + SKINS)
+    // SHARED SAVE (GEMS + SKINS + LEVEL PROGRESS)
     // ===========================
     const SAVE_KEY = "turbo_math_race_save_v1";
     const SKINS = [
-      { id: "emerald", name: "Emerald",     cost: 0,  grad: "linear-gradient(90deg, #00e676, #00897b)", colors: ["#00e676", "#00c853", "#00897b"] },
-      { id: "rainbow", name: "Rainbow Neon",cost: 25, grad: "linear-gradient(90deg, #ff1744, #ffea00, #00e676, #00b0ff, #d500f9)", colors: ["#ff1744", "#ff9100", "#ffea00", "#00e676", "#00b0ff", "#d500f9"] },
-      { id: "dragon",  name: "Fire Dragon", cost: 40, grad: "linear-gradient(90deg, #ffea00, #ff5722, #b71c1c)", colors: ["#ffea00", "#ff9100", "#ff3d00", "#d50000"] },
-      { id: "gold",    name: "Golden King", cost: 70, grad: "linear-gradient(90deg, #fff59d, #ffca28, #ff8f00)", colors: ["#fff59d", "#ffea00", "#ffca28", "#ff8f00"] }
+      { id: "emerald", name: "Emerald",      cost: 0,  grad: "linear-gradient(90deg, #00e676, #00897b)", colors: ["#00e676", "#00c853", "#00897b"] },
+      { id: "rainbow", name: "Rainbow Neon", cost: 25, grad: "linear-gradient(90deg, #ff1744, #ffea00, #00e676, #00b0ff, #d500f9)", colors: ["#ff1744", "#ff9100", "#ffea00", "#00e676", "#00b0ff", "#d500f9"] },
+      { id: "dragon",  name: "Fire Dragon",  cost: 40, grad: "linear-gradient(90deg, #ffea00, #ff5722, #b71c1c)", colors: ["#ffea00", "#ff9100", "#ff3d00", "#d50000"] },
+      { id: "gold",    name: "Golden King",  cost: 70, grad: "linear-gradient(90deg, #fff59d, #ffca28, #ff8f00)", colors: ["#fff59d", "#ffea00", "#ffca28", "#ff8f00"] }
     ];
 
-    let saveData = { gems: 30, muted: false, snakeSkin: "emerald", unlockedSnakeSkins: ["emerald"] };
+    let saveData = {
+      gems: 30,
+      muted: false,
+      snakeSkin: "emerald",
+      unlockedSnakeSkins: ["emerald"],
+      snakeMaxLevel: 1,
+      snakeCleared: []
+    };
     function loadSave() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (raw) saveData = { ...saveData, ...JSON.parse(raw) };
         if (!Array.isArray(saveData.unlockedSnakeSkins)) saveData.unlockedSnakeSkins = ["emerald"];
+        if (!Array.isArray(saveData.snakeCleared)) saveData.snakeCleared = [];
+        if (typeof saveData.snakeMaxLevel !== "number" || saveData.snakeMaxLevel < 1) saveData.snakeMaxLevel = 1;
       } catch {}
       document.getElementById("gemCount").textContent = saveData.gems;
       document.getElementById("btnMute").textContent = saveData.muted ? "🔇" : "🔊";
@@ -418,6 +603,146 @@
       document.getElementById("btnMute").textContent = saveData.muted ? "🔇" : "🔊";
     }
     loadSave();
+
+    // ===========================
+    // 5-LEVEL CAMPAIGN CONFIG
+    // ===========================
+    const LEVELS = [
+      {
+        num: 1,
+        name: "Garden Ambush",
+        emoji: "🌿",
+        floor: "#1b4332",
+        wallColor: "#ffca28",
+        lethalWalls: false,
+        worldW: 2100,
+        worldH: 1550,
+        bossSize: 45,
+        timeLimit: 75,
+        foodCount: 110,
+        botCount: 16,
+        smallChance: 0.55,
+        botSpeed: 2.6,
+        huntRange: 250,
+        spikeCount: 7,
+        sawCount: 0,
+        poisonCount: 0,
+        powerupMax: 4,
+        bosses: [
+          { name: "VIPER KING", emoji: "🐍", size: 55, hp: 1, speed: 2.95, fires: false, fireRate: 0, colors: ["#2e7d32", "#76ff03", "#00695c"] }
+        ],
+        reward: 25,
+        brief: "Grow to <strong>Size 45</strong> & eat the <strong>Viper King</strong> in <strong>75s</strong>! Dodge 💣 Bombs!"
+      },
+      {
+        num: 2,
+        name: "Lava Canyon",
+        emoji: "🌋",
+        floor: "#3b1616",
+        wallColor: "#ff1744",
+        lethalWalls: true,
+        worldW: 2200,
+        worldH: 1600,
+        bossSize: 55,
+        timeLimit: 80,
+        foodCount: 95,
+        botCount: 18,
+        smallChance: 0.48,
+        botSpeed: 2.85,
+        huntRange: 290,
+        spikeCount: 11,
+        sawCount: 3,
+        poisonCount: 0,
+        powerupMax: 3,
+        bosses: [
+          { name: "LAVA DRAGON", emoji: "🐉", size: 66, hp: 1, speed: 3.15, fires: true, fireRate: 2.7, colors: ["#d50000", "#ff6d00", "#ffea00"] }
+        ],
+        reward: 40,
+        brief: "<strong>🔥 RED WALLS KILL!</strong> Dodge 3 spinning saws & fireballs, reach <strong>Size 55</strong>, defeat the <strong>Lava Dragon</strong>!"
+      },
+      {
+        num: 3,
+        name: "Poison Swamp",
+        emoji: "☠️",
+        floor: "#1e2e20",
+        wallColor: "#76ff03",
+        lethalWalls: true,
+        worldW: 2300,
+        worldH: 1680,
+        bossSize: 62,
+        timeLimit: 85,
+        foodCount: 90,
+        botCount: 19,
+        smallChance: 0.44,
+        botSpeed: 3.05,
+        huntRange: 320,
+        spikeCount: 14,
+        sawCount: 4,
+        poisonCount: 14,
+        powerupMax: 3,
+        bosses: [
+          { name: "SWAMP HYDRA", emoji: "🐲", size: 70, hp: 1, speed: 3.25, fires: true, fireRate: 2.6, colors: ["#4a148c", "#76ff03", "#00695c"] },
+          { name: "TOXIC VIPER", emoji: "🐍", size: 68, hp: 1, speed: 3.35, fires: false, fireRate: 0, colors: ["#1b5e20", "#aeea00", "#004d40"] }
+        ],
+        reward: 55,
+        brief: "<strong>☠️ Poison shrinks you!</strong> Avoid lethal walls & 4 saws, reach <strong>Size 62</strong>, beat <strong>2 BOSSES</strong>!"
+      },
+      {
+        num: 4,
+        name: "Cyber Storm",
+        emoji: "⚡",
+        floor: "#101b3d",
+        wallColor: "#00e5ff",
+        lethalWalls: true,
+        worldW: 2350,
+        worldH: 1700,
+        bossSize: 70,
+        timeLimit: 90,
+        foodCount: 85,
+        botCount: 21,
+        smallChance: 0.38,
+        botSpeed: 3.25,
+        huntRange: 360,
+        spikeCount: 17,
+        sawCount: 6,
+        poisonCount: 18,
+        powerupMax: 2,
+        bosses: [
+          { name: "MECHA DRAGON", emoji: "🤖", size: 80, hp: 2, speed: 3.45, fires: true, fireRate: 2.0, colors: ["#00b0ff", "#2979ff", "#e040fb", "#fff"] }
+        ],
+        reward: 75,
+        brief: "<strong>2-HP MECHA DRAGON!</strong> Fast hunters, 6 saws, electric walls & poison! Reach <strong>Size 70</strong>!"
+      },
+      {
+        num: 5,
+        name: "Dragon Citadel",
+        emoji: "👑",
+        floor: "#260c2e",
+        wallColor: "#ff4081",
+        lethalWalls: true,
+        worldW: 2400,
+        worldH: 1750,
+        bossSize: 80,
+        timeLimit: 105,
+        foodCount: 80,
+        botCount: 22,
+        smallChance: 0.35,
+        botSpeed: 3.4,
+        huntRange: 400,
+        spikeCount: 20,
+        sawCount: 8,
+        poisonCount: 22,
+        powerupMax: 2,
+        bosses: [
+          { name: "ANCIENT DRAGON", emoji: "🐉", size: 95, hp: 3, speed: 3.6, fires: true, fireRate: 1.55, colors: ["#ff1744", "#ffca28", "#d500f9", "#ff6d00"] }
+        ],
+        reward: 120,
+        brief: "<strong>FINAL BOSS (3 HP)!</strong> 8 saws, fierce hunters, fireballs & lethal walls! Reach <strong>Size 80</strong> to win the game!"
+      }
+    ];
+
+    let selectedLevel = 1;
+    let currentLevel = LEVELS[0];
 
     // ===========================
     // AUDIO
@@ -445,38 +770,48 @@
     }
 
     const sfx = {
-      eat()  { beep(420, 0.09, "triangle", 0.13, 760); },
-      chomp(){
+      eat()   { beep(420, 0.08, "triangle", 0.12, 760); },
+      poison(){ beep(260, 0.18, "sawtooth", 0.14, 95); },
+      chomp() {
         beep(220, 0.08, "sawtooth", 0.16, 110);
         setTimeout(() => beep(520, 0.14, "triangle", 0.15, 920), 60);
       },
-      boss() {
-        [392, 523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.22, "triangle", 0.18), i * 95));
+      hit()   { beep(180, 0.16, "square", 0.16, 65); },
+      boss()  {
+        [392, 523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.2, "triangle", 0.17), i * 85));
       },
-      over() { beep(240, 0.35, "sawtooth", 0.14, 90); }
+      win() {
+        [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => beep(f, 0.26, "triangle", 0.19), i * 110));
+      },
+      over()  { beep(240, 0.35, "sawtooth", 0.15, 80); }
     };
 
     // ===========================
-    // WORLD CONSTANTS
+    // GAME STATE
     // ===========================
-    const WORLD_W = 2400;
-    const WORLD_H = 1800;
-    const BOSS_SIZE = 50;
-
     let running = false;
     let player = null;
     let bots = [];
+    let levelBosses = [];
     let foods = [];
     let props = [];
+    let spikes = [];
+    let saws = [];
+    let poisons = [];
+    let fireballs = [];
     let powerups = [];
-    let dragonBoss = null;
-    let dragonRespawn = 0;
-    let magnetTime = 0;
-    let shieldTime = 0;
     let particles = [];
     let floatTexts = [];
+    let magnetTime = 0;
+    let shieldTime = 0;
+    let stamina = 100;
+    let staminaLocked = false;
+    let timeLeft = 75;
+    let lastTickMs = 0;
     let eatenCount = 0;
+    let maxSize = 10;
     let becameBoss = false;
+    let invulnTimer = 0;
     let shake = 0;
     let dashHeld = false;
     const keys = {};
@@ -485,10 +820,23 @@
       return SKINS.find(s => s.id === id) || SKINS[0];
     }
 
+    function showBanner(text, color = "#ffea00") {
+      const bb = document.getElementById("bossBanner");
+      bb.textContent = text;
+      bb.style.color = color;
+      bb.classList.remove("show");
+      void bb.offsetWidth;
+      bb.classList.add("show");
+    }
+
+    function radiusOf(size) {
+      return Math.min(52, 11 + size * 0.44);
+    }
+
     function makeSnake(x, y, size, isPlayer = false) {
       const angle = Math.random() * Math.PI * 2;
       const segs = [];
-      const segCount = Math.max(8, Math.round(size * 0.75));
+      const segCount = Math.max(8, Math.round(size * 0.7));
       for (let i = 0; i < segCount; i++) {
         segs.push({ x: x - Math.cos(angle) * i * 6, y: y - Math.sin(angle) * i * 6 });
       }
@@ -504,60 +852,133 @@
         x, y, angle,
         size,
         isPlayer,
-        isBoss: size >= BOSS_SIZE,
+        isBoss: size >= currentLevel.bossSize,
         segs,
         colors: isPlayer ? getSkin(saveData.snakeSkin).colors : botPalettes[Math.floor(Math.random() * botPalettes.length)],
-        turnTimer: Math.random() * 2,
+        turnTimer: Math.random() * 1.5,
         targetAngle: angle
       };
+    }
+
+    function safeSpot(minDistFromCenter = 240, pad = 120) {
+      const cx = currentLevel.worldW / 2;
+      const cy = currentLevel.worldH / 2;
+      for (let tries = 0; tries < 40; tries++) {
+        const x = pad + Math.random() * (currentLevel.worldW - pad * 2);
+        const y = pad + Math.random() * (currentLevel.worldH - pad * 2);
+        if (Math.hypot(x - cx, y - cy) >= minDistFromCenter) return { x, y };
+      }
+      return { x: pad + 100, y: pad + 100 };
     }
 
     function spawnWorldProps() {
       props = [];
       const types = [
-        { emoji: "🚗", name: "CAR",   r: 24, val: 6 },
-        { emoji: "🏠", name: "HOUSE", r: 30, val: 9 },
-        { emoji: "🌳", name: "TREE",  r: 26, val: 5 },
-        { emoji: "🪨", name: "ROCK",  r: 22, val: 4 },
-        { emoji: "🚌", name: "BUS",   r: 28, val: 7 }
+        { emoji: "🚗", name: "CAR",   r: 22, val: 6 },
+        { emoji: "🏠", name: "HOUSE", r: 28, val: 8 },
+        { emoji: "🌳", name: "TREE",  r: 24, val: 5 },
+        { emoji: "🚌", name: "BUS",   r: 26, val: 7 }
       ];
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 24; i++) {
         const t = types[Math.floor(Math.random() * types.length)];
-        props.push({
-          ...t,
-          x: 120 + Math.random() * (WORLD_W - 240),
-          y: 120 + Math.random() * (WORLD_H - 240)
-        });
+        const pt = safeSpot(150, 120);
+        props.push({ ...t, x: pt.x, y: pt.y });
       }
     }
 
-    function spawnFoods(count = 130) {
+    function spawnHazards() {
+      spikes = [];
+      for (let i = 0; i < currentLevel.spikeCount; i++) {
+        const pt = safeSpot(280, 130);
+        spikes.push({ x: pt.x, y: pt.y, r: 23, emoji: "💣" });
+      }
+
+      saws = [];
+      for (let i = 0; i < currentLevel.sawCount; i++) {
+        const pt = safeSpot(320, 160);
+        const a = Math.random() * Math.PI * 2;
+        const spd = 2.4 + currentLevel.num * 0.45;
+        saws.push({ x: pt.x, y: pt.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 24, rot: 0 });
+      }
+
+      poisons = [];
+      refillPoisons();
+    }
+
+    function refillPoisons() {
+      while (poisons.length < currentLevel.poisonCount) {
+        const pt = safeSpot(160, 90);
+        poisons.push({ x: pt.x, y: pt.y, r: 15 });
+      }
+    }
+
+    function spawnFoods() {
       const cols = ["#ffea00", "#ff4081", "#00e5ff", "#00e676", "#ff9100", "#ea80fc"];
-      while (foods.length < count) {
+      while (foods.length < currentLevel.foodCount) {
         foods.push({
-          x: 60 + Math.random() * (WORLD_W - 120),
-          y: 60 + Math.random() * (WORLD_H - 120),
-          r: 6 + Math.random() * 5,
+          x: 65 + Math.random() * (currentLevel.worldW - 130),
+          y: 65 + Math.random() * (currentLevel.worldH - 130),
+          r: 6 + Math.random() * 4.5,
           color: cols[Math.floor(Math.random() * cols.length)],
-          isGem: Math.random() < 0.14
+          isGem: Math.random() < 0.13
         });
       }
     }
 
-    function spawnBots(count = 18) {
-      while (bots.length < count) {
-        // Mix of small edible snakes and a few bigger ones
+    function spawnBots() {
+      while (bots.length < currentLevel.botCount) {
         const base = player ? player.size : 10;
-        const small = Math.random() < 0.65;
+        const small = Math.random() < currentLevel.smallChance;
         const size = small
-          ? Math.max(6, Math.round(base * (0.4 + Math.random() * 0.48)))
-          : Math.round(base * (1.05 + Math.random() * 0.55));
-        let bx, by;
+          ? Math.max(6, Math.round(base * (0.42 + Math.random() * 0.45)))
+          : Math.round(base * (1.08 + Math.random() * 0.55));
+        let bx, by, tries = 0;
         do {
-          bx = 100 + Math.random() * (WORLD_W - 200);
-          by = 100 + Math.random() * (WORLD_H - 200);
-        } while (player && Math.hypot(bx - player.x, by - player.y) < 320);
-        bots.push(makeSnake(bx, by, size, false));
+          bx = 110 + Math.random() * (currentLevel.worldW - 220);
+          by = 110 + Math.random() * (currentLevel.worldH - 220);
+          tries++;
+        } while (player && Math.hypot(bx - player.x, by - player.y) < 340 && tries < 25);
+        bots.push(makeSnake(bx, by, Math.min(size, currentLevel.bossSize - 2), false));
+      }
+    }
+
+    function spawnLevelBosses() {
+      levelBosses = [];
+      currentLevel.bosses.forEach((cfg, idx) => {
+        const angle = (idx / currentLevel.bosses.length) * Math.PI * 2 + Math.random() * 0.8;
+        const bx = currentLevel.worldW / 2 + Math.cos(angle) * 520;
+        const by = currentLevel.worldH / 2 + Math.sin(angle) * 420;
+        const b = makeSnake(
+          Math.max(180, Math.min(currentLevel.worldW - 180, bx)),
+          Math.max(180, Math.min(currentLevel.worldH - 180, by)),
+          cfg.size,
+          false
+        );
+        b.isLevelBoss = true;
+        b.isBoss = true;
+        b.bossName = cfg.name;
+        b.bossEmoji = cfg.emoji;
+        b.hp = cfg.hp;
+        b.maxHp = cfg.hp;
+        b.bossSpeed = cfg.speed;
+        b.fires = cfg.fires;
+        b.fireRate = cfg.fireRate;
+        b.fireTimer = 1.4 + Math.random();
+        b.colors = cfg.colors;
+        levelBosses.push(b);
+      });
+    }
+
+    function spawnPowerups() {
+      while (powerups.length < currentLevel.powerupMax) {
+        const type = Math.random() < 0.45 ? "magnet" : "shield";
+        powerups.push({
+          type,
+          emoji: type === "magnet" ? "🧲" : "🛡️",
+          x: 130 + Math.random() * (currentLevel.worldW - 260),
+          y: 130 + Math.random() * (currentLevel.worldH - 260),
+          r: 22
+        });
       }
     }
 
@@ -573,77 +994,168 @@
       floatTexts.push({ x, y, text, color, life: 1 });
     }
 
-    function spawnPowerups() {
-      while (powerups.length < 5) {
-        const type = Math.random() < 0.5 ? "magnet" : "shield";
-        powerups.push({
-          type,
-          emoji: type === "magnet" ? "🧲" : "🛡️",
-          x: 120 + Math.random() * (WORLD_W - 240),
-          y: 120 + Math.random() * (WORLD_H - 240),
-          r: 22
-        });
-      }
-    }
-
-    function spawnDragonBoss() {
-      const dx = 180 + Math.random() * (WORLD_W - 360);
-      const dy = 180 + Math.random() * (WORLD_H - 360);
-      const d = makeSnake(dx, dy, 62, false);
-      d.isDragon = true;
-      d.isBoss = true;
-      d.colors = ["#7b1fa2", "#d50000", "#ff6f00", "#ffca28"];
-      dragonBoss = d;
-    }
-
-    function startGame() {
+    function startLevel(num = selectedLevel) {
+      selectedLevel = Math.max(1, Math.min(LEVELS.length, num));
+      currentLevel = LEVELS[selectedLevel - 1];
       document.getElementById("startOverlay").classList.remove("show");
       document.getElementById("overOverlay").classList.remove("show");
+
       eatenCount = 0;
+      maxSize = 10;
       becameBoss = false;
       shake = 0;
       magnetTime = 0;
       shieldTime = 0;
-      dragonRespawn = 0;
+      stamina = 100;
+      staminaLocked = false;
+      invulnTimer = 1.2; // brief safe spawn grace
+      timeLeft = currentLevel.timeLimit;
+      lastTickMs = performance.now();
+
       foods = [];
       bots = [];
       powerups = [];
+      fireballs = [];
       particles = [];
       floatTexts = [];
-      player = makeSnake(WORLD_W / 2, WORLD_H / 2, 10, true);
+      pointerDrag.active = false;
+      dashHeld = false;
+
+      player = makeSnake(currentLevel.worldW / 2, currentLevel.worldH / 2, 10, true);
       spawnWorldProps();
-      spawnFoods(140);
-      spawnBots(18);
+      spawnHazards();
+      spawnFoods();
+      spawnBots();
       spawnPowerups();
-      spawnDragonBoss();
+      spawnLevelBosses();
+
       running = true;
+      showBanner(`LVL ${currentLevel.num}: ${currentLevel.name.toUpperCase()}!`, "#ffea00");
       updateHUD();
     }
 
-    function endGame() {
+    function finishRun(status, title, reason) {
+      if (!running) return;
       running = false;
-      sfx.over();
-      const earned = Math.max(5, eatenCount * 3 + (becameBoss ? 15 : 0));
+      dashHeld = false;
+      pointerDrag.active = false;
+
+      let earned = 0;
+      const isWin = status === "clear" || status === "victory";
+      if (isWin) {
+        sfx.win();
+        earned = currentLevel.reward + Math.ceil(timeLeft * 0.5);
+        if (!saveData.snakeCleared.includes(currentLevel.num)) {
+          saveData.snakeCleared.push(currentLevel.num);
+        }
+        if (currentLevel.num < LEVELS.length && saveData.snakeMaxLevel <= currentLevel.num) {
+          saveData.snakeMaxLevel = currentLevel.num + 1;
+        }
+      } else {
+        sfx.over();
+        earned = Math.min(10, Math.floor(eatenCount * 1.5));
+      }
       saveData.gems += earned;
       persistSave();
-      document.getElementById("overTitle").textContent = becameBoss ? "👑 LEGENDARY BOSS!" : "😮 CHOMPED!";
-      document.getElementById("overStats").textContent = `Size: ${Math.floor(player.size)} • Swallowed: ${eatenCount} • Earned: +${earned} 💎`;
+
+      const h1 = document.getElementById("overTitle");
+      h1.textContent = title;
+      h1.className = isWin ? "win" : "lose";
+      document.getElementById("overReason").textContent = reason;
+      document.getElementById("stSize").textContent = Math.floor(maxSize);
+      document.getElementById("stEaten").textContent = eatenCount;
+      document.getElementById("stGems").textContent = `+${earned}`;
+
+      const btns = document.getElementById("overBtns");
+      btns.innerHTML = "";
+
+      if (status === "clear") {
+        const nextBtn = document.createElement("button");
+        nextBtn.className = "btn-play";
+        nextBtn.textContent = `▶️ LEVEL ${currentLevel.num + 1}!`;
+        nextBtn.onclick = () => startLevel(currentLevel.num + 1);
+        btns.appendChild(nextBtn);
+      }
+
+      const retryBtn = document.createElement("button");
+      retryBtn.className = "btn-play" + (status === "clear" ? " btn-blue" : "");
+      retryBtn.textContent = status === "victory" ? "🔄 PLAY AGAIN" : "🔄 RETRY LEVEL";
+      retryBtn.onclick = () => startLevel(status === "victory" ? 1 : currentLevel.num);
+      btns.appendChild(retryBtn);
+
+      const menuBtn = document.createElement("button");
+      menuBtn.className = "btn-play btn-gold";
+      menuBtn.textContent = "🗺️ LEVELS & SKINS";
+      menuBtn.onclick = () => {
+        document.getElementById("overOverlay").classList.remove("show");
+        if (status === "clear") selectedLevel = currentLevel.num + 1;
+        renderLevels();
+        renderSkins();
+        document.getElementById("startOverlay").classList.add("show");
+      };
+      btns.appendChild(menuBtn);
+
       document.getElementById("overOverlay").classList.add("show");
+    }
+
+    function consumeShieldOrDie(reason, knockX, knockY) {
+      if (invulnTimer > 0) return;
+      if (shieldTime > 0) {
+        shieldTime = 0;
+        invulnTimer = 1.1;
+        shake = 14;
+        beep(780, 0.16, "sine", 0.14, 420);
+        burstFX(player.x, player.y, "#00e5ff", 28);
+        addFloat(player.x, player.y - 24, "🛡️ SHIELD SAVED YOU!", "#00e5ff");
+        if (typeof knockX === "number" && typeof knockY === "number") {
+          const a = Math.atan2(player.y - knockY, player.x - knockX);
+          player.x = Math.max(45, Math.min(currentLevel.worldW - 45, player.x + Math.cos(a) * 58));
+          player.y = Math.max(45, Math.min(currentLevel.worldH - 45, player.y + Math.sin(a) * 58));
+          player.angle = a;
+        }
+        return;
+      }
+      sfx.hit();
+      burstFX(player.x, player.y, "#ff1744", 35);
+      finishRun("fail", "💀 GAME OVER!", reason);
     }
 
     function updateHUD() {
       if (!player) return;
       const sz = Math.floor(player.size);
-      const pill = document.getElementById("sizePill");
-      pill.textContent = player.isBoss ? `👑 BOSS! ${sz}` : `🐍 Size: ${sz}`;
-      pill.classList.toggle("boss", player.isBoss);
-      document.getElementById("eatenPill").textContent = `🍽️ Eaten: ${eatenCount}`;
+      document.getElementById("levelPill").textContent = `${currentLevel.emoji} LVL ${currentLevel.num}`;
 
-      const pct = Math.min(100, (player.size / BOSS_SIZE) * 100);
-      document.getElementById("bossFill").style.width = `${pct}%`;
-      document.getElementById("bossLabel").textContent = player.isBoss
-        ? "👑 BOSS MODE! SWALLOW EVERYTHING! 🚗🏠🌳🐉"
-        : `Grow to ${BOSS_SIZE} to become BOSS SNAKE! (${sz}/${BOSS_SIZE})`;
+      const tp = document.getElementById("timerPill");
+      const secs = Math.max(0, Math.ceil(timeLeft));
+      tp.textContent = `⏱️ ${secs}s`;
+      tp.classList.toggle("danger", secs <= 15);
+
+      const pill = document.getElementById("sizePill");
+      pill.textContent = player.isBoss ? `👑 BOSS ${sz}` : `🐍 Size: ${sz}`;
+      pill.classList.toggle("boss", player.isBoss);
+
+      const totalHp = levelBosses.reduce((sum, b) => sum + b.hp, 0);
+      document.getElementById("goalPill").textContent =
+        levelBosses.length > 1
+          ? `🐉 Bosses: ${levelBosses.length}`
+          : levelBosses.length === 1 && levelBosses[0].maxHp > 1
+            ? `🐉 Boss HP: ${totalHp}/${levelBosses[0].maxHp}`
+            : `🐉 Boss: ${levelBosses.length}`;
+
+      const fill = document.getElementById("bossFill");
+      const lbl = document.getElementById("bossLabel");
+      if (!player.isBoss) {
+        const pct = Math.min(100, (player.size / currentLevel.bossSize) * 100);
+        fill.style.width = `${pct}%`;
+        fill.classList.remove("fight");
+        lbl.textContent = `Grow to ${currentLevel.bossSize} to fight ${currentLevel.bosses[0].name}! (${sz}/${currentLevel.bossSize})`;
+      } else {
+        const maxTotalHp = currentLevel.bosses.reduce((sum, b) => sum + b.hp, 0);
+        const pct = Math.max(4, (totalHp / maxTotalHp) * 100);
+        fill.style.width = `${pct}%`;
+        fill.classList.add("fight");
+        lbl.textContent = `👑 HUNT & HIT THE BOSS! (${totalHp} HP left)`;
+      }
 
       const mp = document.getElementById("magnetPill");
       mp.style.display = magnetTime > 0 ? "inline-flex" : "none";
@@ -652,28 +1164,37 @@
       const sp = document.getElementById("shieldPill");
       sp.style.display = shieldTime > 0 ? "inline-flex" : "none";
       sp.textContent = `🛡️ ${Math.ceil(shieldTime)}s`;
-    }
 
-    function radiusOf(size) {
-      return Math.min(54, 11 + size * 0.48);
+      const sf = document.getElementById("staminaFill");
+      sf.style.width = `${Math.round(stamina)}%`;
+      document.getElementById("dashBtn").classList.toggle("depleted", staminaLocked);
     }
 
     function updateSnakeSegments(s, speed) {
       s.x += Math.cos(s.angle) * speed;
       s.y += Math.sin(s.angle) * speed;
-      // Wrap smoothly inside arena walls with bounce
-      const pad = 35;
-      if (s.x < pad) { s.x = pad; s.angle = Math.PI - s.angle; }
-      if (s.x > WORLD_W - pad) { s.x = WORLD_W - pad; s.angle = Math.PI - s.angle; }
-      if (s.y < pad) { s.y = pad; s.angle = -s.angle; }
-      if (s.y > WORLD_H - pad) { s.y = WORLD_H - pad; s.angle = -s.angle; }
 
-      const desiredSegs = Math.min(60, Math.max(8, Math.round(s.size * 0.72)));
+      const pad = s.isPlayer ? 28 : 42;
+      let hitWall = false;
+      if (s.x < pad) { s.x = pad; s.angle = Math.PI - s.angle; hitWall = true; }
+      if (s.x > currentLevel.worldW - pad) { s.x = currentLevel.worldW - pad; s.angle = Math.PI - s.angle; hitWall = true; }
+      if (s.y < pad) { s.y = pad; s.angle = -s.angle; hitWall = true; }
+      if (s.y > currentLevel.worldH - pad) { s.y = currentLevel.worldH - pad; s.angle = -s.angle; hitWall = true; }
+
+      if (s.isPlayer && hitWall && currentLevel.lethalWalls) {
+        consumeShieldOrDie("You slammed into the lethal border wall!", currentLevel.worldW / 2, currentLevel.worldH / 2);
+      }
+
+      const desiredSegs = Math.min(58, Math.max(8, Math.round(s.size * 0.68)));
       while (s.segs.length < desiredSegs) {
         const last = s.segs[s.segs.length - 1];
         s.segs.push({ x: last.x, y: last.y });
       }
-      const gap = Math.max(5, radiusOf(s.size) * 0.45);
+      while (s.segs.length > desiredSegs) {
+        s.segs.pop();
+      }
+
+      const gap = Math.max(5, radiusOf(s.size) * 0.44);
       s.segs[0].x = s.x;
       s.segs[0].y = s.y;
       for (let i = 1; i < s.segs.length; i++) {
@@ -689,10 +1210,22 @@
       }
     }
 
-    function update() {
+    function update(dt) {
       if (!running || !player) return;
 
-      // Arrow Keys / WASD steering
+      // Countdown timer!
+      timeLeft -= dt;
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        finishRun("timeout", "⏰ TIME'S UP!", `You ran out of time on Level ${currentLevel.num}!`);
+        return;
+      }
+
+      if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
+      if (magnetTime > 0) magnetTime = Math.max(0, magnetTime - dt);
+      if (shieldTime > 0) shieldTime = Math.max(0, shieldTime - dt);
+
+      // Steering
       let dx = 0, dy = 0;
       if (keys["ArrowLeft"] || keys["KeyA"]) dx -= 1;
       if (keys["ArrowRight"] || keys["KeyD"]) dx += 1;
@@ -704,9 +1237,8 @@
         let diff = want - player.angle;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        player.angle += diff * 0.22;
+        player.angle += diff * 0.24;
       } else if (pointerDrag.active) {
-        // Continuously steer smoothly toward finger/mouse drag position!
         const pdx = pointerDrag.x - canvas.width / 2;
         const pdy = pointerDrag.y - canvas.height / 2;
         if (Math.hypot(pdx, pdy) > 10) {
@@ -714,14 +1246,26 @@
           let diff = want - player.angle;
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
-          player.angle += diff * 0.25;
+          player.angle += diff * 0.26;
         }
       }
 
-      const dashing = dashHeld || keys["Space"];
-      const baseSpeed = 4.1 + (player.isBoss ? 0.6 : 0);
-      const speed = dashing ? baseSpeed * 1.7 : baseSpeed;
+      // Stamina-gated Dash
+      const wantDash = dashHeld || keys["Space"];
+      const dashing = wantDash && !staminaLocked && stamina > 0;
+      if (dashing) {
+        stamina = Math.max(0, stamina - dt * 48);
+        if (stamina <= 0) staminaLocked = true;
+      } else {
+        stamina = Math.min(100, stamina + dt * 28);
+        if (staminaLocked && stamina >= 35) staminaLocked = false;
+      }
+
+      const scale = dt * 60;
+      const baseSpeed = 4.2 + (player.isBoss ? 0.5 : 0);
+      const speed = (dashing ? baseSpeed * 1.65 : baseSpeed) * scale;
       updateSnakeSegments(player, speed);
+      if (!running) return;
 
       if (dashing && Math.random() < 0.5) {
         burstFX(player.x - Math.cos(player.angle) * 16, player.y - Math.sin(player.angle) * 16, "#ffea00", 1);
@@ -729,39 +1273,35 @@
 
       const pr = radiusOf(player.size);
 
-      // Power-up timers
-      if (magnetTime > 0) magnetTime = Math.max(0, magnetTime - 0.016);
-      if (shieldTime > 0) shieldTime = Math.max(0, shieldTime - 0.016);
-
-      // Collect Magnet / Shield orbs!
+      // Power-ups
       for (let i = powerups.length - 1; i >= 0; i--) {
         const pu = powerups[i];
-        if (Math.hypot(player.x - pu.x, player.y - pu.y) < pr + pu.r + 8) {
+        if (Math.hypot(player.x - pu.x, player.y - pu.y) < pr + pu.r + 6) {
           if (pu.type === "magnet") {
-            magnetTime = 8;
-            addFloat(pu.x, pu.y, "🧲 MAGNET ON!", "#00e5ff");
+            magnetTime = 6;
+            addFloat(pu.x, pu.y, "🧲 MAGNET 6s!", "#00e5ff");
           } else {
-            shieldTime = 8;
-            addFloat(pu.x, pu.y, "🛡️ SHIELD ON!", "#40c4ff");
+            shieldTime = 5;
+            addFloat(pu.x, pu.y, "🛡️ SHIELD 5s!", "#40c4ff");
           }
           sfx.boss();
-          burstFX(pu.x, pu.y, "#00e5ff", 24);
+          burstFX(pu.x, pu.y, "#00e5ff", 22);
           powerups.splice(i, 1);
         }
       }
       spawnPowerups();
 
-      // Eat foods & gems (with MAGNET suction!)
+      // Foods & Gems
       for (let i = foods.length - 1; i >= 0; i--) {
         const f = foods[i];
         const distF = Math.hypot(player.x - f.x, player.y - f.y);
-        if (magnetTime > 0 && distF < 300) {
-          const pull = 10;
+        if (magnetTime > 0 && distF < 290) {
+          const pull = 10 * scale;
           f.x += ((player.x - f.x) / (distF || 1)) * pull;
           f.y += ((player.y - f.y) / (distF || 1)) * pull;
         }
-        if (Math.hypot(player.x - f.x, player.y - f.y) < pr + f.r + 6) {
-          player.size += f.isGem ? 1.8 : 0.75;
+        if (Math.hypot(player.x - f.x, player.y - f.y) < pr + f.r + 5) {
+          player.size += f.isGem ? 1.8 : 0.85;
           if (f.isGem) {
             saveData.gems += 1;
             persistSave();
@@ -772,142 +1312,236 @@
           foods.splice(i, 1);
         }
       }
-      spawnFoods(135);
+      spawnFoods();
 
-      // BOSS MODE TRANSFORMATION!
-      if (!becameBoss && player.size >= BOSS_SIZE) {
+      // Poison orbs (Levels 3–5!)
+      for (let i = poisons.length - 1; i >= 0; i--) {
+        const po = poisons[i];
+        if (Math.hypot(player.x - po.x, player.y - po.y) < pr + po.r - 2) {
+          if (shieldTime > 0) {
+            addFloat(po.x, po.y, "🛡️ BLOCKED POISON!", "#00e5ff");
+            poisons.splice(i, 1);
+          } else {
+            player.size = Math.max(8, player.size - 6);
+            sfx.poison();
+            shake = 12;
+            burstFX(po.x, po.y, "#76ff03", 18);
+            addFloat(po.x, po.y, "☠️ -6 SIZE!", "#76ff03");
+            poisons.splice(i, 1);
+          }
+        }
+      }
+      refillPoisons();
+
+      // Check Boss state dynamically (poison can shrink you out of Boss!)
+      const wasBoss = player.isBoss;
+      player.isBoss = player.size >= currentLevel.bossSize;
+      if (player.isBoss && !becameBoss) {
         becameBoss = true;
-        player.isBoss = true;
         shake = 18;
         sfx.boss();
         burstFX(player.x, player.y, "#ffea00", 40);
-        const bb = document.getElementById("bossBanner");
-        bb.classList.remove("show");
-        void bb.offsetWidth;
-        bb.classList.add("show");
+        showBanner("👑 BOSS MODE! HUNT THE BOSS!", "#ffea00");
+      } else if (player.isBoss && !wasBoss) {
+        sfx.boss();
+        showBanner("👑 BOSS MODE RESTORED!", "#ffea00");
+      } else if (!player.isBoss && wasBoss) {
+        showBanner("⚠️ SHRUNK! GROW BACK!", "#ff5252");
       }
 
-      // Boss swallows EVERYTHING on the map (cars, houses, trees, rocks, buses!)
+      if (player.size > maxSize) maxSize = player.size;
+
+      // Static Bomb Spikes — ALWAYS dangerous!
+      for (let i = 0; i < spikes.length; i++) {
+        const sp = spikes[i];
+        if (Math.hypot(player.x - sp.x, player.y - sp.y) < pr + sp.r - 7) {
+          consumeShieldOrDie("You crashed into a Bomb Trap! 💣", sp.x, sp.y);
+          if (!running) return;
+        }
+      }
+
+      // Patrolling Saws — ALWAYS dangerous!
+      for (let i = 0; i < saws.length; i++) {
+        const sw = saws[i];
+        sw.x += sw.vx * scale;
+        sw.y += sw.vy * scale;
+        sw.rot += 0.18 * scale;
+        if (sw.x < 55 || sw.x > currentLevel.worldW - 55) sw.vx *= -1;
+        if (sw.y < 55 || sw.y > currentLevel.worldH - 55) sw.vy *= -1;
+        if (Math.hypot(player.x - sw.x, player.y - sw.y) < pr + sw.r - 5) {
+          consumeShieldOrDie("You got sliced by a Spinning Saw! ⚙️", sw.x, sw.y);
+          if (!running) return;
+        }
+      }
+
+      // Boss swallows cars/houses/trees for bonus growth
       if (player.isBoss) {
         for (let i = props.length - 1; i >= 0; i--) {
           const obj = props[i];
           if (Math.hypot(player.x - obj.x, player.y - obj.y) < pr + obj.r) {
-            player.size += obj.val * 0.45;
+            player.size += obj.val * 0.4;
             eatenCount++;
-            shake = 10;
+            shake = 8;
             sfx.chomp();
-            burstFX(obj.x, obj.y, "#ffca28", 22);
-            addFloat(obj.x, obj.y, `SWALLOWED ${obj.name}!`, "#00e676");
+            burstFX(obj.x, obj.y, "#ffca28", 18);
+            addFloat(obj.x, obj.y, `+${obj.name}!`, "#00e676");
             props.splice(i, 1);
           }
         }
       }
 
-      // Update opponent snakes
+      // Opponent snakes (smarter hunters!)
       for (let i = bots.length - 1; i >= 0; i--) {
         const b = bots[i];
-        b.turnTimer -= 0.016;
-        if (b.turnTimer <= 0) {
-          b.turnTimer = 0.8 + Math.random() * 1.6;
-          b.targetAngle = Math.random() * Math.PI * 2;
-        }
-        // Small bots try to run away if player is close
+        b.turnTimer -= dt;
         const distP = Math.hypot(player.x - b.x, player.y - b.y);
-        if (distP < 220 && (player.isBoss || b.size < player.size)) {
-          b.targetAngle = Math.atan2(b.y - player.y, b.x - player.x);
+        if (distP < currentLevel.huntRange) {
+          if (player.isBoss || b.size < player.size) {
+            b.targetAngle = Math.atan2(b.y - player.y, b.x - player.x);
+          } else {
+            // Big predator actively chases player!
+            b.targetAngle = Math.atan2(player.y - b.y, player.x - b.x);
+          }
+        } else if (b.turnTimer <= 0) {
+          b.turnTimer = 0.9 + Math.random() * 1.4;
+          b.targetAngle = Math.random() * Math.PI * 2;
         }
         let d = b.targetAngle - b.angle;
         while (d > Math.PI) d -= Math.PI * 2;
         while (d < -Math.PI) d += Math.PI * 2;
-        b.angle += d * 0.06;
-        updateSnakeSegments(b, 2.35);
+        b.angle += d * 0.08 * scale;
+        updateSnakeSegments(b, currentLevel.botSpeed * scale);
 
         const br = radiusOf(b.size);
-        if (distP < pr + br - 4) {
+        if (distP < pr + br - 5) {
           if (player.isBoss || player.size >= b.size) {
-            // CHOMP smaller snake (or ANY snake in Boss mode!)
-            player.size += Math.max(2.5, b.size * 0.35);
+            player.size += Math.max(2.2, b.size * 0.28);
             eatenCount++;
-            shake = 12;
+            shake = 10;
             sfx.chomp();
-            burstFX(b.x, b.y, b.colors[0], 26);
-            addFloat(b.x, b.y, "CHOMP!! +SIZE", "#00e676");
+            burstFX(b.x, b.y, b.colors[0], 22);
+            addFloat(b.x, b.y, "CHOMP!", "#00e676");
             bots.splice(i, 1);
-          } else if (shieldTime > 0) {
-            // Bounce harmlessly off Shield Bubble!
-            b.targetAngle = Math.atan2(b.y - player.y, b.x - player.x);
-            b.x += Math.cos(b.targetAngle) * 32;
-            b.y += Math.sin(b.targetAngle) * 32;
-            beep(720, 0.1, "sine", 0.12, 980);
-            addFloat(player.x, player.y - pr, "🛡️ BLOCKED!", "#00e5ff");
           } else {
-            endGame();
-            return;
+            consumeShieldOrDie("A bigger predator snake chomped you! 🐍", b.x, b.y);
+            if (!running) return;
           }
         }
       }
-      spawnBots(18);
+      spawnBots();
 
-      // GIANT DRAGON BOSS AI!
-      if (dragonBoss) {
-        dragonBoss.turnTimer -= 0.016;
-        if (dragonBoss.turnTimer <= 0) {
-          dragonBoss.turnTimer = 1.2 + Math.random() * 1.4;
-          const distPD = Math.hypot(player.x - dragonBoss.x, player.y - dragonBoss.y);
-          if (player.isBoss && distPD < 360) {
-            // Dragon flees from Boss Snake!
-            dragonBoss.targetAngle = Math.atan2(dragonBoss.y - player.y, dragonBoss.x - player.x);
-          } else if (distPD < 420 && shieldTime <= 0) {
-            dragonBoss.targetAngle = Math.atan2(player.y - dragonBoss.y, player.x - dragonBoss.x);
+      // Level Bosses AI & Combat!
+      for (let i = levelBosses.length - 1; i >= 0; i--) {
+        const b = levelBosses[i];
+        b.turnTimer -= dt;
+        const distPB = Math.hypot(player.x - b.x, player.y - b.y);
+
+        if (b.turnTimer <= 0) {
+          b.turnTimer = 0.7 + Math.random() * 0.9;
+          if (player.isBoss && distPB < 340) {
+            b.targetAngle = Math.atan2(b.y - player.y, b.x - player.x);
+          } else if (distPB < 520) {
+            b.targetAngle = Math.atan2(player.y - b.y, player.x - b.x);
           } else {
-            dragonBoss.targetAngle = Math.random() * Math.PI * 2;
+            b.targetAngle = Math.random() * Math.PI * 2;
           }
         }
-        let dd = dragonBoss.targetAngle - dragonBoss.angle;
+        let dd = b.targetAngle - b.angle;
         while (dd > Math.PI) dd -= Math.PI * 2;
         while (dd < -Math.PI) dd += Math.PI * 2;
-        dragonBoss.angle += dd * 0.05;
-        updateSnakeSegments(dragonBoss, 2.75);
+        b.angle += dd * 0.065 * scale;
+        updateSnakeSegments(b, b.bossSpeed * scale);
 
-        const dr = radiusOf(dragonBoss.size);
-        const distD = Math.hypot(player.x - dragonBoss.x, player.y - dragonBoss.y);
-        if (distD < pr + dr - 6) {
-          if (player.isBoss) {
-            player.size += 12;
-            eatenCount += 3;
-            saveData.gems += 30;
-            persistSave();
-            shake = 22;
-            sfx.boss();
-            burstFX(dragonBoss.x, dragonBoss.y, "#ffea00", 60);
-            addFloat(dragonBoss.x, dragonBoss.y, "🐉 DRAGON DEFEATED! +30 💎", "#ffea00");
-            const bb = document.getElementById("bossBanner");
-            bb.textContent = "🐉 DRAGON DEFEATED!! +30 💎 🎉";
-            bb.classList.remove("show");
-            void bb.offsetWidth;
-            bb.classList.add("show");
-            dragonBoss = null;
-            dragonRespawn = 12;
-          } else if (shieldTime > 0) {
-            dragonBoss.targetAngle = Math.atan2(dragonBoss.y - player.y, dragonBoss.x - player.x);
-            dragonBoss.x += Math.cos(dragonBoss.targetAngle) * 48;
-            dragonBoss.y += Math.sin(dragonBoss.targetAngle) * 48;
-            beep(780, 0.14, "sine", 0.14, 1100);
-            addFloat(player.x, player.y - pr, "🛡️ DRAGON BLOCKED!", "#00e5ff");
-          } else {
-            endGame();
-            return;
+        // Shoot Fireballs toward player!
+        if (b.fires && distPB < 720) {
+          b.fireTimer -= dt;
+          if (b.fireTimer <= 0) {
+            b.fireTimer = b.fireRate * (b.hp === 1 && b.maxHp > 1 ? 0.72 : 1);
+            const aim = Math.atan2(player.y - b.y, player.x - b.x);
+            const fSpeed = 5.4 + currentLevel.num * 0.45;
+            fireballs.push({
+              x: b.x + Math.cos(aim) * 28,
+              y: b.y + Math.sin(aim) * 28,
+              vx: Math.cos(aim) * fSpeed,
+              vy: Math.sin(aim) * fSpeed,
+              r: 13,
+              life: 3.4
+            });
+            beep(340, 0.09, "sawtooth", 0.08, 160);
           }
         }
-      } else {
-        dragonRespawn -= 0.016;
-        if (dragonRespawn <= 0) spawnDragonBoss();
+
+        const br = radiusOf(b.size);
+        if (distPB < pr + br - 6) {
+          if (player.isBoss && invulnTimer <= 0) {
+            b.hp -= 1;
+            shake = 22;
+            if (b.hp <= 0) {
+              eatenCount += 3;
+              sfx.boss();
+              burstFX(b.x, b.y, "#ffea00", 55);
+              addFloat(b.x, b.y, `${b.bossName} DEFEATED!`, "#ffea00");
+              showBanner(`💥 ${b.bossName} DEFEATED!`, "#00e676");
+              levelBosses.splice(i, 1);
+
+              // Check WIN condition!
+              if (levelBosses.length === 0) {
+                if (currentLevel.num >= LEVELS.length) {
+                  finishRun(
+                    "victory",
+                    "🏆 GRAND CHAMPION!",
+                    "UNBELIEVABLE! You conquered ALL 5 LEVELS and defeated the Ancient Dragon!"
+                  );
+                } else {
+                  finishRun(
+                    "clear",
+                    `🎉 LEVEL ${currentLevel.num} CLEARED!`,
+                    `Awesome! You defeated ${currentLevel.name} with ${Math.ceil(timeLeft)}s to spare!`
+                  );
+                }
+                return;
+              }
+            } else {
+              // Multi-HP Boss knocked back & enraged!
+              invulnTimer = 1.0;
+              sfx.chomp();
+              burstFX(b.x, b.y, "#ff9100", 35);
+              const ka = Math.atan2(player.y - b.y, player.x - b.x);
+              player.x = Math.max(45, Math.min(currentLevel.worldW - 45, player.x + Math.cos(ka) * 85));
+              player.y = Math.max(45, Math.min(currentLevel.worldH - 45, player.y + Math.sin(ka) * 85));
+              b.x = Math.max(80, Math.min(currentLevel.worldW - 80, b.x - Math.cos(ka) * 95));
+              b.y = Math.max(80, Math.min(currentLevel.worldH - 80, b.y - Math.sin(ka) * 95));
+              addFloat(b.x, b.y - 30, `🔥 HIT! ${b.hp} HP LEFT`, "#ffea00");
+              showBanner(`🔥 ${b.bossName}: ${b.hp} HP LEFT!`, "#ff9100");
+            }
+          } else if (!player.isBoss) {
+            consumeShieldOrDie(`${b.bossName} crushed you! Grow to Size ${currentLevel.bossSize} first!`, b.x, b.y);
+            if (!running) return;
+          }
+        }
       }
 
-      // Update particles & floating text
-      particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life -= 0.03; });
+      // Enemy Fireballs!
+      for (let i = fireballs.length - 1; i >= 0; i--) {
+        const fb = fireballs[i];
+        fb.x += fb.vx * scale;
+        fb.y += fb.vy * scale;
+        fb.life -= dt;
+        if (Math.hypot(player.x - fb.x, player.y - fb.y) < pr + fb.r - 3) {
+          fireballs.splice(i, 1);
+          consumeShieldOrDie("You got roasted by a Boss Fireball! 🔥", fb.x, fb.y);
+          if (!running) return;
+          continue;
+        }
+        if (fb.life <= 0 || fb.x < 0 || fb.x > currentLevel.worldW || fb.y < 0 || fb.y > currentLevel.worldH) {
+          fireballs.splice(i, 1);
+        }
+      }
+
+      // Particles & Floating text
+      particles.forEach(p => { p.x += p.vx * scale; p.y += p.vy * scale; p.life -= 0.032 * scale; });
       particles = particles.filter(p => p.life > 0);
-      floatTexts.forEach(t => { t.y -= 1.5; t.life -= 0.02; });
+      floatTexts.forEach(t => { t.y -= 1.5 * scale; t.life -= 0.02 * scale; });
       floatTexts = floatTexts.filter(t => t.life > 0);
       shake = Math.max(0, shake * 0.88);
       updateHUD();
@@ -915,20 +1549,23 @@
 
     function drawSnake(s) {
       const r = radiusOf(s.size);
-      // Glowing size badge ring for bots!
+      if (s.isPlayer && invulnTimer > 0 && Math.floor(invulnTimer * 12) % 2 === 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+      }
+
       if (!s.isPlayer) {
         const canEat = player.isBoss || s.size <= player.size;
         ctx.save();
-        ctx.strokeStyle = canEat ? "#00e676" : "#ff1744";
-        ctx.lineWidth = canEat ? 4 : 3;
-        ctx.globalAlpha = 0.7;
+        ctx.strokeStyle = s.isLevelBoss ? (player.isBoss ? "#00e676" : "#ff1744") : (canEat ? "#00e676" : "#ff1744");
+        ctx.lineWidth = s.isLevelBoss ? 5 : 3;
+        ctx.globalAlpha = 0.78;
         ctx.beginPath();
         ctx.arc(s.x, s.y, r + 9 + Math.sin(Date.now() * 0.008) * 3, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
 
-      // Draw body segments tail -> head
       for (let i = s.segs.length - 1; i >= 0; i--) {
         const seg = s.segs[i];
         const segR = r * (0.62 + 0.38 * (1 - i / s.segs.length));
@@ -936,17 +1573,14 @@
         ctx.beginPath();
         ctx.arc(seg.x, seg.y, segR, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "rgba(0,0,0,0.22)";
+        ctx.strokeStyle = "rgba(0,0,0,0.25)";
         ctx.lineWidth = 2;
         ctx.stroke();
       }
 
-      // Head eyes & mouth
       ctx.save();
       ctx.translate(s.x, s.y);
       ctx.rotate(s.angle);
-
-      // Boss open mouth!
       if (s.isBoss) {
         ctx.fillStyle = "#b71c1c";
         ctx.beginPath();
@@ -954,8 +1588,6 @@
         ctx.lineTo(0, 0);
         ctx.fill();
       }
-
-      // Cute eyes
       ctx.fillStyle = "#fff";
       ctx.beginPath();
       ctx.arc(r * 0.32, -r * 0.42, r * 0.28, 0, Math.PI * 2);
@@ -968,31 +1600,29 @@
       ctx.fill();
       ctx.restore();
 
-      // Golden Crown when Boss!
-      if (s.isBoss && !s.isDragon) {
+      if (s.isPlayer && s.isBoss) {
         ctx.font = `${Math.round(r * 1.1)}px sans-serif`;
         ctx.textAlign = "center";
         ctx.fillText("👑", s.x, s.y - r - 6);
       }
 
-      // Giant Dragon Boss wings & nameplate!
-      if (s.isDragon) {
-        ctx.font = `${Math.round(r * 1.2)}px sans-serif`;
+      if (s.isLevelBoss) {
         ctx.textAlign = "center";
-        ctx.fillText("🐉", s.x, s.y - r - 12);
-        ctx.font = "900 15px Fredoka, Comic Sans MS, sans-serif";
+        ctx.font = `${Math.round(r * 1.15)}px sans-serif`;
+        ctx.fillText(s.bossEmoji || "🐉", s.x, s.y - r - 12);
+        ctx.font = "900 14px Fredoka, Comic Sans MS, sans-serif";
         ctx.fillStyle = player.isBoss ? "#00e676" : "#ff5252";
-        ctx.fillText(player.isBoss ? "EAT DRAGON! +30💎" : "DRAGON BOSS!", s.x, s.y - r - 48);
+        const tag = player.isBoss ? `HIT! (${s.hp}/${s.maxHp} HP)` : `${s.bossName}!`;
+        ctx.fillText(tag, s.x, s.y - r - 48);
       }
 
-      // Active Shield Bubble & Magnet aura on player!
       if (s.isPlayer && magnetTime > 0) {
         ctx.save();
         ctx.strokeStyle = "rgba(0, 229, 255, 0.55)";
         ctx.lineWidth = 4;
         ctx.setLineDash([12, 10]);
         ctx.beginPath();
-        ctx.arc(s.x, s.y, r + 42 + Math.sin(Date.now() * 0.015) * 8, 0, Math.PI * 2);
+        ctx.arc(s.x, s.y, r + 40 + Math.sin(Date.now() * 0.015) * 8, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -1007,10 +1637,50 @@
         ctx.stroke();
         ctx.restore();
       }
+
+      if (s.isPlayer && invulnTimer > 0 && Math.floor(invulnTimer * 12) % 2 === 0) {
+        ctx.restore();
+      }
+    }
+
+    function drawBossIndicator() {
+      if (!running || !player || levelBosses.length === 0) return;
+      // Point toward nearest living boss if off-screen
+      let nearest = null, bestD = Infinity;
+      levelBosses.forEach(b => {
+        const d = Math.hypot(b.x - player.x, b.y - player.y);
+        if (d < bestD) { bestD = d; nearest = b; }
+      });
+      if (!nearest) return;
+
+      const sx = nearest.x - (player.x - canvas.width / 2);
+      const sy = nearest.y - (player.y - canvas.height / 2);
+      const margin = 48;
+      if (sx > margin && sx < canvas.width - margin && sy > margin && sy < canvas.height - margin) return;
+
+      const ang = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+      const ex = Math.max(margin, Math.min(canvas.width - margin, canvas.width / 2 + Math.cos(ang) * (Math.min(canvas.width, canvas.height) * 0.42)));
+      const ey = Math.max(105, Math.min(canvas.height - 90, canvas.height / 2 + Math.sin(ang) * (Math.min(canvas.width, canvas.height) * 0.36)));
+
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.fillStyle = player.isBoss ? "rgba(0, 230, 118, 0.9)" : "rgba(255, 23, 68, 0.9)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.rotate(ang);
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.moveTo(14, 0);
+      ctx.lineTo(-6, -8);
+      ctx.lineTo(-6, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
 
     function draw() {
-      ctx.fillStyle = "#16213e";
+      ctx.fillStyle = "#0b1120";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       if (!player) return;
@@ -1022,22 +1692,24 @@
       ctx.save();
       ctx.translate(-camX, -camY);
 
-      // Arena grass/grid floor
-      ctx.fillStyle = "#1b4332";
-      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      // Arena floor
+      ctx.fillStyle = currentLevel.floor;
+      ctx.fillRect(0, 0, currentLevel.worldW, currentLevel.worldH);
       ctx.strokeStyle = "rgba(255,255,255,0.06)";
       ctx.lineWidth = 2;
-      for (let x = 0; x <= WORLD_W; x += 80) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke();
+      for (let x = 0; x <= currentLevel.worldW; x += 80) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, currentLevel.worldH); ctx.stroke();
       }
-      for (let y = 0; y <= WORLD_H; y += 80) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
+      for (let y = 0; y <= currentLevel.worldH; y += 80) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(currentLevel.worldW, y); ctx.stroke();
       }
-      ctx.strokeStyle = "#ffca28";
-      ctx.lineWidth = 10;
-      ctx.strokeRect(10, 10, WORLD_W - 20, WORLD_H - 20);
 
-      // Draw Foods & Gems
+      // Arena border wall (glows bright if lethal!)
+      ctx.strokeStyle = currentLevel.wallColor;
+      ctx.lineWidth = currentLevel.lethalWalls ? 16 : 10;
+      ctx.strokeRect(8, 8, currentLevel.worldW - 16, currentLevel.worldH - 16);
+
+      // Foods & Gems
       foods.forEach(f => {
         if (f.isGem) {
           ctx.font = "20px sans-serif";
@@ -1051,40 +1723,111 @@
         }
       });
 
-      // Draw Swallowable World Objects!
+      // Poison orbs
       ctx.textAlign = "center";
+      poisons.forEach(po => {
+        ctx.save();
+        ctx.fillStyle = "rgba(118, 255, 3, 0.25)";
+        ctx.strokeStyle = "#76ff03";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(po.x, po.y, po.r + 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = "20px sans-serif";
+        ctx.fillText("☠️", po.x, po.y + 7);
+        ctx.restore();
+      });
+
+      // Swallowable props
       props.forEach(p => {
-        ctx.font = `${p.r * 2}px sans-serif`;
-        ctx.fillText(p.emoji, p.x, p.y + p.r * 0.65);
+        ctx.font = `${p.r * 1.9}px sans-serif`;
+        ctx.fillText(p.emoji, p.x, p.y + p.r * 0.62);
         if (player.isBoss) {
           ctx.strokeStyle = "#ffea00";
-          ctx.lineWidth = 3;
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r + 6, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.r + 5, 0, Math.PI * 2);
           ctx.stroke();
         }
       });
 
-      // Draw Power-up Orbs (Magnet & Shield!)
-      ctx.textAlign = "center";
+      // Bomb Spike Traps
+      spikes.forEach(sp => {
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 23, 68, 0.22)";
+        ctx.strokeStyle = "#ff1744";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r + 3 + Math.sin(Date.now() * 0.01) * 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = "28px sans-serif";
+        ctx.fillText(sp.emoji, sp.x, sp.y + 10);
+        ctx.restore();
+      });
+
+      // Spinning Saws
+      saws.forEach(sw => {
+        ctx.save();
+        ctx.translate(sw.x, sw.y);
+        ctx.rotate(sw.rot);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.strokeStyle = "#ff1744";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const teeth = 10;
+        for (let i = 0; i < teeth * 2; i++) {
+          const rad = i % 2 === 0 ? sw.r + 4 : sw.r - 6;
+          const a = (i / (teeth * 2)) * Math.PI * 2;
+          if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ff1744";
+        ctx.beginPath();
+        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Power-ups
       powerups.forEach(pu => {
         ctx.save();
-        ctx.fillStyle = pu.type === "magnet" ? "rgba(0, 229, 255, 0.28)" : "rgba(64, 196, 255, 0.28)";
+        ctx.fillStyle = "rgba(0, 229, 255, 0.28)";
         ctx.strokeStyle = "#00e5ff";
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(pu.x, pu.y, pu.r + 6 + Math.sin(Date.now() * 0.009) * 3, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.font = "28px sans-serif";
-        ctx.fillText(pu.emoji, pu.x, pu.y + 10);
+        ctx.font = "26px sans-serif";
+        ctx.fillText(pu.emoji, pu.x, pu.y + 9);
         ctx.restore();
       });
 
-      // Draw Opponent Snakes, Dragon Boss & Player
+      // Snakes & Bosses
       bots.forEach(drawSnake);
-      if (dragonBoss) drawSnake(dragonBoss);
+      levelBosses.forEach(drawSnake);
       drawSnake(player);
+
+      // Fireballs
+      fireballs.forEach(fb => {
+        ctx.save();
+        ctx.fillStyle = "#ff6d00";
+        ctx.shadowColor = "#ff1744";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(fb.x, fb.y, fb.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffea00";
+        ctx.beginPath();
+        ctx.arc(fb.x, fb.y, fb.r * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
 
       // Particles
       particles.forEach(p => {
@@ -1108,7 +1851,10 @@
 
       ctx.restore();
 
-      // Draw glowing finger/drag target indicator!
+      // Boss compass arrow
+      drawBossIndicator();
+
+      // Touch drag target indicator
       if (running && pointerDrag.active) {
         ctx.save();
         ctx.strokeStyle = "rgba(0, 230, 118, 0.85)";
@@ -1122,15 +1868,52 @@
       }
     }
 
-    function loop() {
-      update();
+    function loop(now) {
+      const dt = lastTickMs ? Math.min(0.05, (now - lastTickMs) / 1000) : 0.016;
+      lastTickMs = now;
+      update(dt);
       draw();
       requestAnimationFrame(loop);
     }
 
     // ===========================
-    // SKINS SHOP UI
+    // LEVEL PICKER & SKINS UI
     // ===========================
+    function renderLevels() {
+      const grid = document.getElementById("levelsGrid");
+      grid.innerHTML = "";
+      LEVELS.forEach(lvl => {
+        const unlocked = lvl.num <= saveData.snakeMaxLevel;
+        const cleared = saveData.snakeCleared.includes(lvl.num);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "lvl-card"
+          + (selectedLevel === lvl.num ? " selected" : "")
+          + (cleared ? " cleared" : "")
+          + (!unlocked ? " locked" : "");
+        card.innerHTML = `
+          <div class="lvl-num">${unlocked ? lvl.emoji : "🔒"} ${lvl.num}</div>
+          <div class="lvl-name">${lvl.name}</div>
+          <div class="lvl-badge">${cleared ? "✅ CLEARED" : unlocked ? `⏱️ ${lvl.timeLimit}s` : "LOCKED"}</div>
+        `;
+        card.onclick = () => {
+          if (!unlocked) {
+            beep(220, 0.12, "sawtooth", 0.1);
+            document.getElementById("skinMsg").textContent = `Beat Level ${lvl.num - 1} to unlock Level ${lvl.num}!`;
+            return;
+          }
+          selectedLevel = lvl.num;
+          beep(520, 0.08);
+          renderLevels();
+        };
+        grid.appendChild(card);
+      });
+
+      const active = LEVELS[selectedLevel - 1] || LEVELS[0];
+      document.getElementById("levelBrief").innerHTML = `${active.emoji} <strong>LVL ${active.num} — ${active.name}:</strong> ${active.brief} Reward: <strong>+${active.reward} 💎</strong>`;
+      document.getElementById("btnPlay").textContent = `▶️ START LEVEL ${active.num}!`;
+    }
+
     function renderSkins() {
       const grid = document.getElementById("skinsGrid");
       grid.innerHTML = "";
@@ -1169,7 +1952,7 @@
       });
     }
 
-    // Controls (Keyboard + Touch D-pad + Swipe/Drag steering!)
+    // Controls
     window.addEventListener("keydown", e => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
         e.preventDefault();
@@ -1178,7 +1961,6 @@
     });
     window.addEventListener("keyup", e => { keys[e.code] = false; });
 
-    // On-screen D-pad for phones/tablets
     document.querySelectorAll(".pad-btn[data-key]").forEach(btn => {
       const k = btn.dataset.key;
       const press = e => { e.preventDefault(); keys[k] = true; btn.classList.add("active"); };
@@ -1189,13 +1971,8 @@
       btn.addEventListener("pointercancel", release);
     });
 
-    // Touch / drag directly on the canvas (Pointer + Touch fallback for ALL phones & WhatsApp browser!)
     const pointerDrag = { active: false, x: 0, y: 0 };
-    function setDrag(x, y) {
-      pointerDrag.active = true;
-      pointerDrag.x = x;
-      pointerDrag.y = y;
-    }
+    function setDrag(x, y) { pointerDrag.active = true; pointerDrag.x = x; pointerDrag.y = y; }
     const endDrag = () => { pointerDrag.active = false; };
 
     canvas.addEventListener("pointerdown", e => {
@@ -1231,20 +2008,15 @@
     dashBtn.onpointerleave = () => dashHeld = false;
     dashBtn.onpointercancel = () => dashHeld = false;
 
-    document.getElementById("btnPlay").onclick = startGame;
-    document.getElementById("btnRetry").onclick = startGame;
-    document.getElementById("btnSkins").onclick = () => {
-      document.getElementById("overOverlay").classList.remove("show");
-      renderSkins();
-      document.getElementById("startOverlay").classList.add("show");
-    };
+    document.getElementById("btnPlay").onclick = () => startLevel(selectedLevel);
     document.getElementById("btnMute").onclick = () => {
       saveData.muted = !saveData.muted;
       persistSave();
     };
 
+    renderLevels();
     renderSkins();
-    loop();
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>

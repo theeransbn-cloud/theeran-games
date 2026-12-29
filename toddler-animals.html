@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Animal Sound Safari! 🦁🐮</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Fredoka", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      background: linear-gradient(180deg, #ffe082 0%, #c5e1a5 55%, #81c784 100%);
+      padding: 14px 12px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      background: #fff;
+      border: 4px solid #fff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #2e7d32;
+      text-decoration: none;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill.active {
+      background: linear-gradient(180deg, #ffca28, #ff9800);
+      color: #4e342e;
+    }
+
+    .title {
+      margin: 2px 0 8px;
+      font-size: clamp(1.9rem, 6vw, 2.9rem);
+      font-weight: 900;
+      color: #1b5e20;
+      text-align: center;
+      text-shadow: 0 3px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .prompt-banner {
+      background: #fff;
+      border: 5px solid #ffca28;
+      border-radius: 26px;
+      padding: 10px 22px;
+      font-size: clamp(1.2rem, 4vw, 1.7rem);
+      font-weight: 900;
+      color: #4e342e;
+      margin-bottom: 16px;
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.14);
+      text-align: center;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .grid {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+    }
+
+    .animal-card {
+      background: #fff;
+      border: 6px solid #fff;
+      border-radius: 30px;
+      padding: 18px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.16);
+      transition: transform 0.12s;
+    }
+
+    .animal-card:active { transform: translateY(4px) scale(0.96); }
+
+    .animal-card.bounce {
+      animation: bounceBig 0.55s ease;
+    }
+
+    @keyframes bounceBig {
+      0%   { transform: scale(1); }
+      30%  { transform: scale(1.16) rotate(-6deg); }
+      60%  { transform: scale(1.12) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .animal-card.glow {
+      border-color: #00e676;
+      background: #e8f5e9;
+    }
+
+    .emoji {
+      font-size: clamp(3.4rem, 11vw, 4.8rem);
+      line-height: 1.05;
+    }
+
+    .name {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #1e293b;
+    }
+
+    .sound {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #e65100;
+      background: #fff3e0;
+      border-radius: 999px;
+      padding: 3px 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a class="pill" href="index.html#toddler">⬅️ Toddlers</a>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="pill active" id="modeExplore">🎵 Tap & Hear</button>
+      <button class="pill" id="modeFind">🔍 Find Animal!</button>
+      <button class="pill" id="btnSound">🔊</button>
+    </div>
+  </div>
+
+  <h1 class="title">🦁 Animal Sound Safari! 🐮</h1>
+  <div class="prompt-banner" id="banner">👆 Tap any animal to hear its sound!</div>
+
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const ANIMALS = [
+      { id: "lion",     name: "Lion",     emoji: "🦁", sound: "ROAR!",  bg: "#fff8e1", pitch: 180, slide: 110, type: "sawtooth" },
+      { id: "cow",      name: "Cow",      emoji: "🐮", sound: "MOO!",   bg: "#f3e5f5", pitch: 220, slide: 165, type: "triangle" },
+      { id: "dog",      name: "Dog",      emoji: "🐶", sound: "WOOF!",  bg: "#e3f2fd", pitch: 380, slide: 210, type: "square" },
+      { id: "cat",      name: "Cat",      emoji: "🐱", sound: "MEOW!",  bg: "#fce4ec", pitch: 520, slide: 780, type: "sine" },
+      { id: "duck",     name: "Duck",     emoji: "🦆", sound: "QUACK!", bg: "#e0f7fa", pitch: 440, slide: 310, type: "sawtooth" },
+      { id: "frog",     name: "Frog",     emoji: "🐸", sound: "RIBBIT!",bg: "#e8f5e9", pitch: 260, slide: 420, type: "triangle" },
+      { id: "sheep",    name: "Sheep",    emoji: "🐑", sound: "BAA!",   bg: "#f5f5f5", pitch: 390, slide: 320, type: "triangle" },
+      { id: "elephant", name: "Elephant", emoji: "🐘", sound: "PAWOO!", bg: "#ede7f6", pitch: 600, slide: 920, type: "sawtooth" }
+    ];
+
+    const SAVE_KEY = "turbo_math_race_save_v1";
+    let muted = false;
+    try {
+      const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+      muted = !!s.muted;
+    } catch {}
+    document.getElementById("btnSound").textContent = muted ? "🔇" : "🔊";
+
+    let audioCtx = null;
+    function beep(freq, slide, type, dur = 0.28) {
+      if (muted) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, now);
+        o.frequency.exponentialRampToValueAtTime(slide, now + dur);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + dur);
+      } catch {}
+    }
+
+    function speak(text) {
+      if (muted || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.96;
+        u.pitch = 1.2;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    let mode = "explore";
+    let target = null;
+    let foundCount = 0;
+
+    function pickTarget() {
+      target = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+      const msg = `Where is the ${target.name}? ${target.emoji}`;
+      document.getElementById("banner").textContent = msg;
+      speak(`Where is the ${target.name}?`);
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      ANIMALS.forEach(a => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "animal-card";
+        card.style.background = a.bg;
+        card.innerHTML = `
+          <div class="emoji">${a.emoji}</div>
+          <div class="name">${a.name}</div>
+          <div class="sound">${a.sound}</div>
+        `;
+        card.onclick = () => {
+          card.classList.remove("bounce");
+          void card.offsetWidth;
+          card.classList.add("bounce");
+          beep(a.pitch, a.slide, a.type, 0.3);
+
+          if (mode === "explore") {
+            document.getElementById("banner").textContent = `${a.emoji} ${a.name} says ${a.sound}`;
+            speak(`${a.name} says ${a.sound.replace("!", "")}`);
+          } else if (target) {
+            if (a.id === target.id) {
+              foundCount++;
+              card.classList.add("glow");
+              document.getElementById("banner").textContent = `🎉 Yay! ${a.name}! (${foundCount} ⭐)`;
+              speak(`Yay! You found the ${a.name}!`);
+              setTimeout(() => {
+                beep(523, 784, "triangle", 0.22);
+                card.classList.remove("glow");
+                pickTarget();
+              }, 1150);
+            } else {
+              document.getElementById("banner").textContent = `That's the ${a.name}! Try ${target.name} ${target.emoji}`;
+              speak(`That's the ${a.name}! Find the ${target.name}!`);
+            }
+          }
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("modeExplore").onclick = () => {
+      mode = "explore";
+      document.getElementById("modeExplore").classList.add("active");
+      document.getElementById("modeFind").classList.remove("active");
+      document.getElementById("banner").textContent = "👆 Tap any animal to hear its sound!";
+    };
+
+    document.getElementById("modeFind").onclick = () => {
+      mode = "find";
+      foundCount = 0;
+      document.getElementById("modeFind").classList.add("active");
+      document.getElementById("modeExplore").classList.remove("active");
+      pickTarget();
+    };
+
+    document.getElementById("btnSound").onclick = () => {
+      muted = !muted;
+      document.getElementById("btnSound").textContent = muted ? "🔇" : "🔊";
+      try {
+        const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+        s.muted = muted;
+        localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+      } catch {}
+    };
+
+    renderGrid();
+  </script>
+</body>
+</html>

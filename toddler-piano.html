@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rainbow Xylophone! 🎹🥁</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Fredoka", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      background: linear-gradient(135deg, #fce4ec 0%, #e1f5fe 50%, #fff9c4 100%);
+      padding: 14px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      background: #fff;
+      border: 4px solid #fff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #6a1b9a;
+      text-decoration: none;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill.active {
+      background: linear-gradient(180deg, #ffca28, #ff9800);
+      color: #4e342e;
+    }
+
+    h1 {
+      margin: 2px 0 8px;
+      font-size: clamp(1.9rem, 5.5vw, 2.8rem);
+      color: #4a148c;
+      text-align: center;
+    }
+
+    .status {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #5d4037;
+      margin-bottom: 14px;
+      min-height: 30px;
+      text-align: center;
+    }
+
+    .xylo {
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 10px;
+      align-items: end;
+      height: min(330px, 46vh);
+      margin-bottom: 20px;
+    }
+
+    .key {
+      border: 5px solid #fff;
+      border-radius: 26px;
+      color: #fff;
+      font-family: inherit;
+      font-size: clamp(1.1rem, 3vw, 1.8rem);
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 4px;
+      cursor: pointer;
+      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.18);
+      transition: transform 0.08s;
+      touch-action: manipulation;
+    }
+
+    .key:active, .key.hit {
+      transform: translateY(6px) scale(0.97);
+      filter: brightness(1.18);
+    }
+
+    .key.guide {
+      border-color: #ffea00;
+      box-shadow: 0 0 22px #ffea00, 0 10px 0 rgba(0, 0, 0, 0.18);
+      animation: glowKey 0.55s infinite alternate;
+    }
+
+    @keyframes glowKey {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-6px); }
+    }
+
+    .screw {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .drums {
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .drum {
+      background: #fff;
+      border: 6px solid #fff;
+      border-radius: 30px;
+      padding: 18px 10px;
+      font-family: inherit;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 9px 0 rgba(0, 0, 0, 0.16);
+      touch-action: manipulation;
+    }
+    .drum:active, .drum.hit {
+      transform: translateY(5px) scale(0.95);
+    }
+    .drum .big { font-size: 2.8rem; }
+
+    .float-note {
+      position: fixed;
+      font-size: 2.4rem;
+      pointer-events: none;
+      z-index: 40;
+      animation: noteRise 0.85s ease-out forwards;
+    }
+    @keyframes noteRise {
+      from { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      to   { opacity: 0; transform: translate(-50%, -95px) scale(1.4); }
+    }
+
+    @media (max-width: 600px) {
+      .xylo { gap: 5px; }
+      .key { border-width: 3px; border-radius: 18px; padding: 10px 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a class="pill" href="index.html#toddler">⬅️ Toddlers</a>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="pill active" id="modeFree">🎶 Free Play</button>
+      <button class="pill" id="modeTwinkle">⭐ Twinkle Song</button>
+      <button class="pill" id="btnSound">🔊</button>
+    </div>
+  </div>
+
+  <h1>🎹 Rainbow Xylophone! 🥁</h1>
+  <div class="status" id="status">Tap any colorful bar or drum to make music!</div>
+
+  <div class="xylo" id="xylo"></div>
+
+  <div class="drums">
+    <button class="drum" style="background:#ffe0b2;" data-drum="boom">
+      <span class="big">🥁</span>BOOM!
+    </button>
+    <button class="drum" style="background:#e1bee7;" data-drum="clap">
+      <span class="big">👏</span>CLAP!
+    </button>
+    <button class="drum" style="background:#b3e5fc;" data-drum="sparkle">
+      <span class="big">✨</span>CHIME!
+    </button>
+  </div>
+
+  <script>
+    const NOTES = [
+      { id: 0, label: "C",  freq: 261.6, color: "#ff1744", h: "100%" },
+      { id: 1, label: "D",  freq: 293.7, color: "#ff6d00", h: "93%" },
+      { id: 2, label: "E",  freq: 329.6, color: "#ffca28", h: "86%" },
+      { id: 3, label: "F",  freq: 349.2, color: "#00c853", h: "79%" },
+      { id: 4, label: "G",  freq: 392.0, color: "#00b0ff", h: "72%" },
+      { id: 5, label: "A",  freq: 440.0, color: "#2962ff", h: "65%" },
+      { id: 6, label: "B",  freq: 493.9, color: "#aa00ff", h: "58%" },
+      { id: 7, label: "C+", freq: 523.3, color: "#f50057", h: "52%" }
+    ];
+
+    // Twinkle Twinkle Little Star note indices
+    const TWINKLE = [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0];
+
+    const SAVE_KEY = "turbo_math_race_save_v1";
+    let muted = false;
+    try {
+      const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+      muted = !!s.muted;
+    } catch {}
+    document.getElementById("btnSound").textContent = muted ? "🔇" : "🔊";
+
+    let audioCtx = null;
+    function getAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq) {
+      if (muted) return;
+      try {
+        const ac = getAudio();
+        const now = ac.currentTime;
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.28, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        o.connect(g); g.connect(ac.destination);
+        o.start(now); o.stop(now + 0.58);
+      } catch {}
+    }
+
+    function playDrum(kind) {
+      if (muted) return;
+      try {
+        const ac = getAudio();
+        const now = ac.currentTime;
+        if (kind === "boom") {
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(140, now);
+          o.frequency.exponentialRampToValueAtTime(42, now + 0.22);
+          g.gain.setValueAtTime(0.35, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          o.connect(g); g.connect(ac.destination);
+          o.start(now); o.stop(now + 0.3);
+        } else if (kind === "clap") {
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = "square";
+          o.frequency.setValueAtTime(920, now);
+          o.frequency.exponentialRampToValueAtTime(220, now + 0.08);
+          g.gain.setValueAtTime(0.18, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          o.connect(g); g.connect(ac.destination);
+          o.start(now); o.stop(now + 0.11);
+        } else {
+          [523, 659, 784, 1046].forEach((f, i) => {
+            setTimeout(() => playTone(f), i * 55);
+          });
+        }
+      } catch {}
+    }
+
+    function spawnNote(el, emoji = "🎵") {
+      const rect = el.getBoundingClientRect();
+      const span = document.createElement("span");
+      span.className = "float-note";
+      span.textContent = emoji;
+      span.style.left = `${rect.left + rect.width / 2}px`;
+      span.style.top = `${rect.top + 12}px`;
+      document.body.appendChild(span);
+      setTimeout(() => span.remove(), 900);
+    }
+
+    let songMode = false;
+    let songIdx = 0;
+
+    function updateGuides() {
+      document.querySelectorAll(".key").forEach((el, idx) => {
+        el.classList.toggle("guide", songMode && idx === TWINKLE[songIdx]);
+      });
+    }
+
+    const xylo = document.getElementById("xylo");
+    NOTES.forEach(n => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "key";
+      btn.style.background = n.color;
+      btn.style.height = n.h;
+      btn.innerHTML = `<div class="screw"></div><span>${n.label}</span><div class="screw"></div>`;
+      btn.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        playTone(n.freq);
+        btn.classList.remove("hit");
+        void btn.offsetWidth;
+        btn.classList.add("hit");
+        spawnNote(btn, ["🎵", "🎶", "⭐"][n.id % 3]);
+
+        if (songMode) {
+          if (n.id === TWINKLE[songIdx]) {
+            songIdx++;
+            if (songIdx >= TWINKLE.length) {
+              songIdx = 0;
+              document.getElementById("status").textContent = "🎉 Yay! You played Twinkle Star! Play again!";
+              playDrum("sparkle");
+            } else {
+              document.getElementById("status").textContent = `Tap the glowing bar! (${songIdx}/${TWINKLE.length})`;
+            }
+          }
+          updateGuides();
+        }
+      });
+      xylo.appendChild(btn);
+    });
+
+    document.querySelectorAll(".drum").forEach(btn => {
+      btn.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        playDrum(btn.dataset.drum);
+        btn.classList.remove("hit");
+        void btn.offsetWidth;
+        btn.classList.add("hit");
+        spawnNote(btn, btn.dataset.drum === "sparkle" ? "✨" : "💥");
+      });
+    });
+
+    document.getElementById("modeFree").onclick = () => {
+      songMode = false;
+      document.getElementById("modeFree").classList.add("active");
+      document.getElementById("modeTwinkle").classList.remove("active");
+      document.getElementById("status").textContent = "Tap any colorful bar or drum to make music!";
+      updateGuides();
+    };
+
+    document.getElementById("modeTwinkle").onclick = () => {
+      songMode = true;
+      songIdx = 0;
+      document.getElementById("modeTwinkle").classList.add("active");
+      document.getElementById("modeFree").classList.remove("active");
+      document.getElementById("status").textContent = "Tap the glowing yellow bar! ⭐";
+      updateGuides();
+    };
+
+    document.getElementById("btnSound").onclick = () => {
+      muted = !muted;
+      document.getElementById("btnSound").textContent = muted ? "🔇" : "🔊";
+      try {
+        const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+        s.muted = muted;
+        localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+      } catch {}
+    };
+  </script>
+</body>
+</html>
