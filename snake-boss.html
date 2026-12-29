@@ -11,7 +11,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       margin: 0;
       font-family: "Fredoka", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
       background: #0f172a;
@@ -19,7 +19,9 @@
       overflow: hidden;
       height: 100vh;
       width: 100vw;
-      position: relative;
+      position: fixed;
+      inset: 0;
+      touch-action: none;
     }
 
     canvas {
@@ -1187,26 +1189,41 @@
       btn.addEventListener("pointercancel", release);
     });
 
-    // Touch / drag directly on the canvas (works on phones, tablets, AND mouse!)
+    // Touch / drag directly on the canvas (Pointer + Touch fallback for ALL phones & WhatsApp browser!)
     const pointerDrag = { active: false, x: 0, y: 0 };
+    function setDrag(x, y) {
+      pointerDrag.active = true;
+      pointerDrag.x = x;
+      pointerDrag.y = y;
+    }
+    const endDrag = () => { pointerDrag.active = false; };
+
     canvas.addEventListener("pointerdown", e => {
       if (!running) return;
       e.preventDefault();
-      pointerDrag.active = true;
-      pointerDrag.x = e.clientX;
-      pointerDrag.y = e.clientY;
+      setDrag(e.clientX, e.clientY);
       try { canvas.setPointerCapture(e.pointerId); } catch {}
     });
     canvas.addEventListener("pointermove", e => {
       if (!pointerDrag.active) return;
       e.preventDefault();
-      pointerDrag.x = e.clientX;
-      pointerDrag.y = e.clientY;
+      setDrag(e.clientX, e.clientY);
     });
-    const endDrag = () => { pointerDrag.active = false; };
     canvas.addEventListener("pointerup", endDrag);
     canvas.addEventListener("pointercancel", endDrag);
-    canvas.addEventListener("pointerleave", endDrag);
+
+    canvas.addEventListener("touchstart", e => {
+      if (!running || e.touches.length === 0) return;
+      e.preventDefault();
+      setDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    canvas.addEventListener("touchmove", e => {
+      if (!running || e.touches.length === 0) return;
+      e.preventDefault();
+      setDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    canvas.addEventListener("touchend", endDrag);
+    canvas.addEventListener("touchcancel", endDrag);
 
     const dashBtn = document.getElementById("dashBtn");
     dashBtn.onpointerdown = e => { e.preventDefault(); dashHeld = true; };
