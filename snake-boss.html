@@ -26,6 +26,7 @@
       display: block;
       width: 100vw;
       height: 100vh;
+      touch-action: none;
     }
 
     /* HUD */
@@ -702,6 +703,17 @@
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
         player.angle += diff * 0.22;
+      } else if (pointerDrag.active) {
+        // Continuously steer smoothly toward finger/mouse drag position!
+        const pdx = pointerDrag.x - canvas.width / 2;
+        const pdy = pointerDrag.y - canvas.height / 2;
+        if (Math.hypot(pdx, pdy) > 10) {
+          const want = Math.atan2(pdy, pdx);
+          let diff = want - player.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          player.angle += diff * 0.25;
+        }
       }
 
       const dashing = dashHeld || keys["Space"];
@@ -1093,6 +1105,19 @@
       ctx.globalAlpha = 1;
 
       ctx.restore();
+
+      // Draw glowing finger/drag target indicator!
+      if (running && pointerDrag.active) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(0, 230, 118, 0.85)";
+        ctx.fillStyle = "rgba(0, 230, 118, 0.2)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(pointerDrag.x, pointerDrag.y, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     function loop() {
@@ -1162,33 +1187,26 @@
       btn.addEventListener("pointercancel", release);
     });
 
-    // Touch / drag directly on the canvas to steer smoothly!
-    let touchActive = false;
-    function steerToward(clientX, clientY) {
-      if (!running || !player) return;
-      const dx = clientX - canvas.width / 2;
-      const dy = clientY - canvas.height / 2;
-      if (Math.hypot(dx, dy) > 12) {
-        const want = Math.atan2(dy, dx);
-        let diff = want - player.angle;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        player.angle += diff * 0.35;
-      }
-    }
-    canvas.addEventListener("touchstart", e => {
-      if (e.touches.length > 0) {
-        touchActive = true;
-        steerToward(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: true });
-    canvas.addEventListener("touchmove", e => {
-      if (touchActive && e.touches.length > 0) {
-        e.preventDefault();
-        steerToward(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: false });
-    canvas.addEventListener("touchend", () => { touchActive = false; });
+    // Touch / drag directly on the canvas (works on phones, tablets, AND mouse!)
+    const pointerDrag = { active: false, x: 0, y: 0 };
+    canvas.addEventListener("pointerdown", e => {
+      if (!running) return;
+      e.preventDefault();
+      pointerDrag.active = true;
+      pointerDrag.x = e.clientX;
+      pointerDrag.y = e.clientY;
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!pointerDrag.active) return;
+      e.preventDefault();
+      pointerDrag.x = e.clientX;
+      pointerDrag.y = e.clientY;
+    });
+    const endDrag = () => { pointerDrag.active = false; };
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+    canvas.addEventListener("pointerleave", endDrag);
 
     const dashBtn = document.getElementById("dashBtn");
     dashBtn.onpointerdown = e => { e.preventDefault(); dashHeld = true; };
