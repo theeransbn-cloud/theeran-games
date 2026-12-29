@@ -258,6 +258,40 @@
     }
     .dash-btn:active { transform: translateY(4px); }
 
+    /* Touch D-pad for phones & tablets */
+    .touch-pad {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 25;
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(3, 52px);
+      gap: 4px;
+    }
+    .pad-btn {
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .pad-btn:active, .pad-btn.active {
+      background: rgba(0, 230, 118, 0.85);
+      transform: scale(0.92);
+    }
+    .pad-empty { pointer-events: none; }
+
+    @media (max-width: 700px) {
+      .controls-hint { display: none; }
+    }
+
     .boss-banner {
       position: fixed;
       top: 26%;
@@ -306,7 +340,18 @@
   </div>
 
   <div class="boss-banner" id="bossBanner">👑 BOSS SNAKE!! SWALLOW ALL! 👑</div>
-  <div class="controls-hint">⬅️ ⬆️ ⬇️ ➡️ Arrow Keys to Steer • SPACE to Dash!</div>
+  <div class="controls-hint">⬅️ ⬆️ ⬇️ ➡️ Arrow Keys / Touch & Drag • SPACE to Dash!</div>
+  <div class="touch-pad" aria-label="Touch steering controls">
+    <div class="pad-empty"></div>
+    <button class="pad-btn" data-key="ArrowUp">⬆️</button>
+    <div class="pad-empty"></div>
+    <button class="pad-btn" data-key="ArrowLeft">⬅️</button>
+    <div class="pad-empty"></div>
+    <button class="pad-btn" data-key="ArrowRight">➡️</button>
+    <div class="pad-empty"></div>
+    <button class="pad-btn" data-key="ArrowDown">⬇️</button>
+    <div class="pad-empty"></div>
+  </div>
   <button class="dash-btn" id="dashBtn">⚡<br/>DASH</button>
 
   <!-- START / SKINS OVERLAY -->
@@ -1097,7 +1142,7 @@
       });
     }
 
-    // Controls
+    // Controls (Keyboard + Touch D-pad + Swipe/Drag steering!)
     window.addEventListener("keydown", e => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
         e.preventDefault();
@@ -1106,10 +1151,50 @@
     });
     window.addEventListener("keyup", e => { keys[e.code] = false; });
 
+    // On-screen D-pad for phones/tablets
+    document.querySelectorAll(".pad-btn[data-key]").forEach(btn => {
+      const k = btn.dataset.key;
+      const press = e => { e.preventDefault(); keys[k] = true; btn.classList.add("active"); };
+      const release = e => { e.preventDefault(); keys[k] = false; btn.classList.remove("active"); };
+      btn.addEventListener("pointerdown", press);
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointerleave", release);
+      btn.addEventListener("pointercancel", release);
+    });
+
+    // Touch / drag directly on the canvas to steer smoothly!
+    let touchActive = false;
+    function steerToward(clientX, clientY) {
+      if (!running || !player) return;
+      const dx = clientX - canvas.width / 2;
+      const dy = clientY - canvas.height / 2;
+      if (Math.hypot(dx, dy) > 12) {
+        const want = Math.atan2(dy, dx);
+        let diff = want - player.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        player.angle += diff * 0.35;
+      }
+    }
+    canvas.addEventListener("touchstart", e => {
+      if (e.touches.length > 0) {
+        touchActive = true;
+        steerToward(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    canvas.addEventListener("touchmove", e => {
+      if (touchActive && e.touches.length > 0) {
+        e.preventDefault();
+        steerToward(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+    canvas.addEventListener("touchend", () => { touchActive = false; });
+
     const dashBtn = document.getElementById("dashBtn");
-    dashBtn.onpointerdown = () => dashHeld = true;
+    dashBtn.onpointerdown = e => { e.preventDefault(); dashHeld = true; };
     dashBtn.onpointerup = () => dashHeld = false;
     dashBtn.onpointerleave = () => dashHeld = false;
+    dashBtn.onpointercancel = () => dashHeld = false;
 
     document.getElementById("btnPlay").onclick = startGame;
     document.getElementById("btnRetry").onclick = startGame;
