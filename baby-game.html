@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SUPER MEGA POP PARTY! 🎉🎈</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Fredoka", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      min-height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ff6ec7 0%, #7c4dff 35%, #00e5ff 68%, #69f0ae 68%, #00c853 100%);
+      position: relative;
+      touch-action: manipulation;
+      transition: transform 0.08s;
+    }
+
+    body.party-mode {
+      animation: partySky 0.55s infinite alternate;
+    }
+    @keyframes partySky {
+      0%   { filter: hue-rotate(0deg) saturate(1.25); }
+      100% { filter: hue-rotate(36deg) saturate(1.4); }
+    }
+
+    body.bump {
+      animation: screenBump 0.14s ease-out;
+    }
+    @keyframes screenBump {
+      0%   { transform: scale(1) translateY(0); }
+      40%  { transform: scale(1.015) translateY(-4px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    /* Super Bright Animated Scenery */
+    .scenery {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sunburst {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      width: 140vw;
+      height: 140vw;
+      transform: translateX(-50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.12) 0deg 15deg,
+        transparent 15deg 30deg
+      );
+      animation: spinSlow 24s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: translateX(-50%) rotate(0deg); }
+      to   { transform: translateX(-50%) rotate(360deg); }
+    }
+
+    .rainbow-arc {
+      position: absolute;
+      left: 50%;
+      top: 16%;
+      width: 720px;
+      height: 360px;
+      transform: translateX(-50%);
+      border-radius: 720px 720px 0 0;
+      box-shadow:
+        inset 0 0 0 20px rgba(255, 23, 68, 0.65),
+        inset 0 0 0 40px rgba(255, 145, 0, 0.65),
+        inset 0 0 0 60px rgba(255, 234, 0, 0.65),
+        inset 0 0 0 80px rgba(0, 230, 118, 0.65),
+        inset 0 0 0 100px rgba(0, 176, 255, 0.65),
+        inset 0 0 0 120px rgba(213, 0, 249, 0.6);
+    }
+
+    .dance-sun {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff9c4 30%, #ffea00 70%, #ff9100 100%);
+      box-shadow: 0 0 48px #ffea00;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.1rem;
+      animation: dance 0.65s infinite alternate ease-in-out;
+    }
+    @keyframes dance {
+      from { transform: rotate(-12deg) scale(1); }
+      to   { transform: rotate(12deg) scale(1.12); }
+    }
+
+    .flower-row {
+      position: absolute;
+      bottom: 6px;
+      left: 0; right: 0;
+      display: flex;
+      justify-content: space-around;
+      font-size: 2.5rem;
+      animation: bounceRow 0.7s infinite alternate ease-in-out;
+    }
+    @keyframes bounceRow {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-10px); }
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: relative;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: #fff;
+      border: 4px solid #fff;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #6a1b9a;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+      transition: transform 0.1s;
+    }
+    .pill-btn.active {
+      background: linear-gradient(180deg, #ffea00, #ff9100);
+      border-color: #fff;
+      color: #4e342e;
+      transform: scale(1.08);
+    }
+    .pill-btn:active { transform: translateY(4px); }
+
+    .star-badge {
+      background: linear-gradient(135deg, #ffea00, #ff9100);
+      border: 4px solid #fff;
+      border-radius: 999px;
+      padding: 8px 20px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.3);
+      box-shadow: 0 6px 0 #e65100;
+    }
+
+    /* Big Enthusiastic Banner */
+    .banner {
+      position: relative;
+      z-index: 20;
+      margin: 0 auto;
+      background: #fff;
+      border: 6px solid #ffea00;
+      border-radius: 999px;
+      padding: 10px 30px;
+      font-size: clamp(1.35rem, 4.5vw, 2.2rem);
+      font-weight: 900;
+      color: #d500f9;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.16);
+      text-align: center;
+      max-width: 94vw;
+      animation: pulseBanner 1.1s infinite alternate;
+    }
+    @keyframes pulseBanner {
+      from { transform: scale(1); }
+      to   { transform: scale(1.04); }
+    }
+
+    /* Comic Shout Overlay */
+    .shout {
+      position: fixed;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.4);
+      font-size: clamp(3rem, 11vw, 5.4rem);
+      font-weight: 900;
+      color: #ffea00;
+      text-shadow: 0 8px 0 #e65100, 0 0 24px #fff;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 60;
+      white-space: nowrap;
+    }
+    .shout.go {
+      animation: shoutPop 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes shoutPop {
+      0%   { opacity: 0; transform: translate(-50%, -30%) scale(0.3) rotate(-12deg); }
+      30%  { opacity: 1; transform: translate(-50%, -55%) scale(1.22) rotate(6deg); }
+      100% { opacity: 0; transform: translate(-50%, -90%) scale(0.95) rotate(-4deg); }
+    }
+
+    /* Stages */
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: calc(100vh - 150px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .stage.active { display: flex; }
+
+    /* SUPER BALLOON STAGE */
+    #stageBalloons {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      overflow: hidden;
+    }
+    #stageBalloons.active { display: block; }
+
+    .balloon {
+      position: absolute;
+      bottom: -170px;
+      width: 112px;
+      height: 136px;
+      border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.9rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 4px 0 rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      border: 4px solid rgba(255, 255, 255, 0.65);
+      box-shadow: inset -14px -18px 24px rgba(0, 0, 0, 0.16), inset 16px 16px 24px rgba(255, 255, 255, 0.5), 0 12px 22px rgba(0, 0, 0, 0.2);
+      animation: floatZoom linear forwards;
+    }
+    .balloon.gold {
+      background: radial-gradient(circle at 30% 30%, #fff9c4, #ffea00 45%, #ff9100 100%) !important;
+      border-color: #fff;
+      box-shadow: 0 0 36px #ffea00, inset 12px 12px 20px rgba(255, 255, 255, 0.7);
+      width: 128px;
+      height: 152px;
+      font-size: 3.4rem;
+    }
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -64px;
+      left: 50%;
+      width: 4px;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateX(-50%);
+    }
+    .balloon.pop {
+      animation: megaPop 0.2s ease-out forwards !important;
+      pointer-events: none;
+    }
+
+    @keyframes floatZoom {
+      0%   { transform: translateY(0) rotate(-6deg); }
+      33%  { transform: translateY(-42vh) translateX(18px) rotate(7deg); }
+      66%  { transform: translateY(-86vh) translateX(-18px) rotate(-6deg); }
+      100% { transform: translateY(-135vh) rotate(5deg); }
+    }
+    @keyframes megaPop {
+      0%   { transform: scale(1); opacity: 1; }
+      60%  { transform: scale(1.7); opacity: 0.75; }
+      100% { transform: scale(0.1); opacity: 0; }
+    }
+
+    /* ANIMAL PARTY GRID */
+    .animal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 16px;
+      width: 100%;
+      max-width: 800px;
+    }
+    .animal-card {
+      background: #fff;
+      border: 6px solid #fff;
+      border-radius: 32px;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.18);
+    }
+    .animal-card.party-flip {
+      animation: spinJump 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-color: #ffea00;
+      background: #fff8e1;
+    }
+    @keyframes spinJump {
+      0%   { transform: scale(1) rotate(0deg) translateY(0); }
+      40%  { transform: scale(1.28) rotate(14deg) translateY(-28px); }
+      70%  { transform: scale(1.12) rotate(-10deg) translateY(-8px); }
+      100% { transform: scale(1) rotate(0deg) translateY(0); }
+    }
+    .animal-emoji { font-size: 4.3rem; line-height: 1; }
+    .animal-name { font-size: 1.35rem; font-weight: 900; color: #aa00ff; }
+
+    /* SUPER SHAPES */
+    .shapes-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 24px;
+    }
+    .shape-btn {
+      width: 165px;
+      height: 165px;
+      background: #fff;
+      border: 7px solid #fff;
+      border-radius: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 12px 0 rgba(0, 0, 0, 0.18);
+      animation: wiggle 1.4s infinite alternate ease-in-out;
+    }
+    @keyframes wiggle {
+      from { transform: rotate(-4deg) scale(1); }
+      to   { transform: rotate(4deg) scale(1.05); }
+    }
+    .shape-btn.glow {
+      animation: spinJump 0.6s ease !important;
+      border-color: #00e676;
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    @media (max-width: 560px) {
+      .animal-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .animal-emoji { font-size: 3.4rem; }
+      .shape-btn { width: 130px; height: 130px; }
+      .balloon { width: 92px; height: 112px; font-size: 2.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="scenery">
+    <div class="sunburst"></div>
+    <div class="rainbow-arc"></div>
+    <div class="dance-sun">🤩</div>
+    <div class="flower-row">
+      <span>🎉</span><span>🌷</span><span>🦋</span><span>🌻</span><span>🎈</span><span>🌸</span><span>⭐</span><span>🎉</span>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <div class="mode-pills">
+      <button class="pill-btn active" data-mode="balloons">🎈 POP PARTY!</button>
+      <button class="pill-btn" data-mode="animals">🦁 ANIMALS!</button>
+      <button class="pill-btn" data-mode="shapes">⭐ SHAPES!</button>
+      <a class="pill-btn" href="index.html" style="text-decoration: none; color: #0277bd;">🏎️ GAMES</a>
+    </div>
+    <div class="star-badge">⭐ <span id="starCount">0</span></div>
+  </div>
+
+  <div class="banner" id="banner">POP!! TAP EVERYTHING!! 🎉🎈</div>
+  <div class="shout" id="shout">WHOA!!</div>
+
+  <div class="stage active" id="stageBalloons"></div>
+  <div class="stage" id="stageAnimals"><div class="animal-grid" id="animalGrid"></div></div>
+  <div class="stage" id="stageShapes"><div class="shapes-row" id="shapesRow"></div></div>
+
+  <script>
+    let stars = 0;
+    let pops = 0;
+    let mode = "balloons";
+    let balloonTimer = null;
+    let nextNum = 1;
+
+    const SHOUTS = ["YIPEE!!", "BOOM!!", "WHOA!!", "WOOHOO!!", "POP! POP!", "SUPER!!", "AWESOME!!"];
+    const COLORS = [
+      { name: "Red",    bg: "linear-gradient(135deg, #ff5252, #d50000)" },
+      { name: "Yellow", bg: "linear-gradient(135deg, #ffea00, #ff9100)" },
+      { name: "Blue",   bg: "linear-gradient(135deg, #40c4ff, #0091ea)" },
+      { name: "Pink",   bg: "linear-gradient(135deg, #ff4081, #c51162)" },
+      { name: "Green",  bg: "linear-gradient(135deg, #69f0ae, #00c853)" },
+      { name: "Purple", bg: "linear-gradient(135deg, #ea80fc, #aa00ff)" }
+    ];
+
+    const ANIMALS = [
+      { name: "Lion",  emoji: "🦁", sound: "ROOOAAR!!", treat: "👑" },
+      { name: "Cat",   emoji: "🐱", sound: "MEEEOW!!",  treat: "🐟" },
+      { name: "Dog",   emoji: "🐶", sound: "WOOF WOOF!!", treat: "🦴" },
+      { name: "Duck",  emoji: "🦆", sound: "QUACK QUACK!!", treat: "💦" },
+      { name: "Frog",  emoji: "🐸", sound: "RIBBIT!!",  treat: "⭐" },
+      { name: "Cow",   emoji: "🐮", sound: "MOOOO!!",   treat: "🥛" },
+      { name: "Panda", emoji: "🐼", sound: "YIPPEE!!",  treat: "🎋" },
+      { name: "Dino",  emoji: "🦖", sound: "STOMP!!",   treat: "🔥" }
+    ];
+
+    const SHAPES = [
+      { name: "Circle",   svg: `<svg viewBox="0 0 100 100" width="106" height="106"><circle cx="50" cy="50" r="39" fill="#ff1744" stroke="#880e4f" stroke-width="5"/></svg>` },
+      { name: "Square",   svg: `<svg viewBox="0 0 100 100" width="106" height="106"><rect x="14" y="14" width="72" height="72" rx="14" fill="#00b0ff" stroke="#01579b" stroke-width="5"/></svg>` },
+      { name: "Triangle", svg: `<svg viewBox="0 0 100 100" width="106" height="106"><polygon points="50,12 90,86 10,86" fill="#00e676" stroke="#1b5e20" stroke-width="5" stroke-linejoin="round"/></svg>` },
+      { name: "Star",     svg: `<svg viewBox="0 0 100 100" width="106" height="106"><polygon points="50,8 63,37 94,40 71,61 77,92 50,76 23,92 29,61 6,40 37,37" fill="#ffea00" stroke="#e65100" stroke-width="4.5" stroke-linejoin="round"/></svg>` },
+      { name: "Heart",    svg: `<svg viewBox="0 0 100 100" width="106" height="106"><path d="M50 88 C18 62 8 40 22 24 C32 12 46 18 50 32 C54 18 68 12 78 24 C92 40 82 62 50 88 Z" fill="#ff4081" stroke="#ad1457" stroke-width="4.5" stroke-linejoin="round"/></svg>` }
+    ];
+
+    // High-energy audio!
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function megaPopSound(pitchBoost = 0) {
+      const ctx = getCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(300 + pitchBoost, now);
+      o.frequency.exponentialRampToValueAtTime(980 + pitchBoost, now + 0.08);
+      o.frequency.exponentialRampToValueAtTime(160, now + 0.16);
+      g.gain.setValueAtTime(0.24, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 0.19);
+    }
+
+    function partyFanfare() {
+      const ctx = getCtx(); if (!ctx) return;
+      [523, 659, 784, 1046, 1318].forEach((f, i) => {
+        setTimeout(() => {
+          const now = ctx.currentTime;
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.2, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now); o.stop(now + 0.25);
+        }, i * 80);
+      });
+    }
+
+    function speak(text) {
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.rate = 1.05;
+          u.pitch = 1.38;
+          window.speechSynthesis.speak(u);
+        }
+      } catch {}
+    }
+
+    function showShout(text) {
+      const el = document.getElementById("shout");
+      el.textContent = text;
+      el.classList.remove("go");
+      void el.offsetWidth;
+      el.classList.add("go");
+    }
+
+    function bumpScreen() {
+      document.body.classList.remove("bump");
+      void document.body.offsetWidth;
+      document.body.classList.add("bump");
+    }
+
+    function triggerPartyMode() {
+      document.body.classList.add("party-mode");
+      partyFanfare();
+      showShout("PARTY TIME!! 🎉");
+      speak("Yay! Party time! Woohoo!");
+      fireworks(window.innerWidth * 0.5, window.innerHeight * 0.35, 90);
+      for (let i = 0; i < 6; i++) setTimeout(() => spawnBalloon(true), i * 160);
+      setTimeout(() => document.body.classList.remove("party-mode"), 3500);
+    }
+
+    function addStars(n = 1) {
+      stars += n;
+      pops++;
+      document.getElementById("starCount").textContent = stars;
+      if (pops % 10 === 0) triggerPartyMode();
+    }
+
+    // Fireworks + emoji burst canvas
+    const fx = document.getElementById("fxCanvas");
+    const ctx = fx.getContext("2d");
+    let parts = [];
+    let raf = null;
+
+    function fireworks(x, y, count = 42, emoji = null) {
+      fx.width = window.innerWidth;
+      fx.height = window.innerHeight;
+      const palette = ["#ff1744", "#ffea00", "#00e676", "#00e5ff", "#ff4081", "#d500f9", "#ff9100", "#ffffff"];
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 4 + Math.random() * 10;
+        parts.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 3,
+          r: 6 + Math.random() * 7,
+          c: palette[Math.floor(Math.random() * palette.length)],
+          emoji: emoji && i < 8 ? emoji : null,
+          life: 1
+        });
+      }
+      if (!raf) tickFX();
+    }
+
+    function tickFX() {
+      ctx.clearRect(0, 0, fx.width, fx.height);
+      parts.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.24;
+        p.life -= 0.022;
+      });
+      parts = parts.filter(p => p.life > 0);
+      parts.forEach(p => {
+        ctx.globalAlpha = p.life;
+        if (p.emoji) {
+          ctx.font = "34px sans-serif";
+          ctx.fillText(p.emoji, p.x, p.y);
+        } else {
+          ctx.fillStyle = p.c;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.globalAlpha = 1;
+      if (parts.length) raf = requestAnimationFrame(tickFX);
+      else raf = null;
+    }
+
+    // ===========================
+    // MODE 1: SUPER BALLOON PARTY
+    // ===========================
+    function spawnBalloon(forceGold = false) {
+      if (mode !== "balloons") return;
+      const stage = document.getElementById("stageBalloons");
+      const isGold = forceGold || Math.random() < 0.2;
+      const col = COLORS[Math.floor(Math.random() * COLORS.length)];
+      const num = nextNum;
+      nextNum = nextNum >= 10 ? 1 : nextNum + 1;
+
+      const b = document.createElement("div");
+      b.className = "balloon" + (isGold ? " gold" : "");
+      if (!isGold) b.style.background = col.bg;
+      b.style.left = (6 + Math.random() * 76) + "vw";
+      b.style.animationDuration = (isGold ? 5.2 : 5.8 + Math.random() * 2.8) + "s";
+      b.textContent = isGold ? "⭐" : num;
+
+      const popIt = () => {
+        if (b.classList.contains("pop")) return;
+        b.classList.add("pop");
+        const r = b.getBoundingClientRect();
+        bumpScreen();
+        if (isGold) {
+          partyFanfare();
+          fireworks(r.left + r.width / 2, r.top + r.height / 2, 70, "⭐");
+          addStars(3);
+          showShout("MEGA STAR!! +3 ⭐");
+          document.getElementById("banner").textContent = "WHOA!! GOLDEN STAR!! +3 ⭐🎉";
+          speak("Woo hoo! Golden star!");
+        } else {
+          megaPopSound(num * 35);
+          fireworks(r.left + r.width / 2, r.top + r.height / 2, 38);
+          addStars(1);
+          showShout(SHOUTS[Math.floor(Math.random() * SHOUTS.length)]);
+          document.getElementById("banner").textContent = `${col.name.toUpperCase()} ${num}!! WOOHOO! 🎉`;
+          speak(`${num}! ${col.name}!`);
+        }
+        setTimeout(() => b.remove(), 220);
+      };
+
+      b.onpointerdown = popIt;
+      b.addEventListener("animationend", () => b.remove());
+      stage.appendChild(b);
+    }
+
+    function startBalloons() {
+      stopBalloons();
+      document.getElementById("banner").textContent = "POP!! TAP ALL THE BALLOONS!! 🎉🎈";
+      for (let i = 0; i < 6; i++) setTimeout(() => spawnBalloon(), i * 260);
+      balloonTimer = setInterval(() => spawnBalloon(), 880);
+    }
+    function stopBalloons() {
+      if (balloonTimer) clearInterval(balloonTimer);
+      balloonTimer = null;
+    }
+
+    // ===========================
+    // MODE 2: WILD ANIMALS PARTY
+    // ===========================
+    function buildAnimals() {
+      const grid = document.getElementById("animalGrid");
+      grid.innerHTML = "";
+      ANIMALS.forEach(a => {
+        const card = document.createElement("div");
+        card.className = "animal-card";
+        card.innerHTML = `<div class="animal-emoji">${a.emoji}</div><div class="animal-name">${a.name}</div>`;
+        card.onpointerdown = () => {
+          card.classList.remove("party-flip");
+          void card.offsetWidth;
+          card.classList.add("party-flip");
+          const r = card.getBoundingClientRect();
+          bumpScreen();
+          megaPopSound(200);
+          fireworks(r.left + r.width / 2, r.top + r.height / 2, 36, a.treat);
+          addStars(1);
+          showShout(a.sound);
+          document.getElementById("banner").textContent = `${a.emoji} ${a.name.toUpperCase()} SAYS ${a.sound}`;
+          speak(`${a.name}! ${a.sound}`);
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    // ===========================
+    // MODE 3: SUPER SHAPES PARTY
+    // ===========================
+    let targetShape = SHAPES[0];
+    function nextShapeRound() {
+      targetShape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+      document.getElementById("banner").textContent = `FIND THE ${targetShape.name.toUpperCase()}!! ✨`;
+      speak(`Find the ${targetShape.name}!`);
+
+      const others = SHAPES.filter(s => s.name !== targetShape.name).sort(() => Math.random() - 0.5).slice(0, 2);
+      const choices = [targetShape, ...others].sort(() => Math.random() - 0.5);
+      const row = document.getElementById("shapesRow");
+      row.innerHTML = "";
+      choices.forEach(sh => {
+        const btn = document.createElement("div");
+        btn.className = "shape-btn";
+        btn.innerHTML = sh.svg;
+        btn.onpointerdown = () => {
+          const r = btn.getBoundingClientRect();
+          if (sh.name === targetShape.name) {
+            btn.classList.add("glow");
+            bumpScreen();
+            partyFanfare();
+            fireworks(r.left + r.width / 2, r.top + r.height / 2, 60, "⭐");
+            addStars(2);
+            showShout("YIPEE!! ⭐");
+            document.getElementById("banner").textContent = `WOOHOO! ${sh.name.toUpperCase()}!! 🎉`;
+            speak(`Woohoo! ${sh.name}!`);
+            setTimeout(nextShapeRound, 950);
+          } else {
+            megaPopSound(-120);
+            showShout("TRY AGAIN! 😊");
+            speak(`Try the ${targetShape.name}!`);
+          }
+        };
+        row.appendChild(btn);
+      });
+    }
+
+    document.querySelectorAll(".pill-btn[data-mode]").forEach(btn => {
+      btn.onclick = () => {
+        mode = btn.dataset.mode;
+        document.querySelectorAll(".pill-btn[data-mode]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".stage").forEach(s => s.classList.remove("active"));
+
+        if (mode === "balloons") {
+          document.getElementById("stageBalloons").classList.add("active");
+          startBalloons();
+        } else {
+          stopBalloons();
+          document.getElementById("stageBalloons").innerHTML = "";
+          if (mode === "animals") {
+            document.getElementById("stageAnimals").classList.add("active");
+            document.getElementById("banner").textContent = "TAP THE WILD ANIMALS!! 🦁🦖";
+          } else {
+            document.getElementById("stageShapes").classList.add("active");
+            nextShapeRound();
+          }
+        }
+      };
+    });
+
+    buildAnimals();
+    startBalloons();
+  </script>
+</body>
+</html>
