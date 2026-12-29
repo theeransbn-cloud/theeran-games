@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Measurement Lab! 🤖✨</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: "Fredoka", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      background: linear-gradient(155deg, #1e88e5 0%, #7b1fa2 52%, #ec407a 100%);
+      color: #1e293b;
+    }
+
+    /* ONE-WINDOW APP SHELL */
+    .shell {
+      width: 100%; height: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    /* COMPACT TOP BAR */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .t-group { display: flex; align-items: center; gap: 6px; }
+    .mini-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,0.96); color: #4a148c;
+      border: 3px solid #fff; border-radius: 999px;
+      padding: 5px 12px; font-family: inherit; font-size: 0.88rem; font-weight: 900;
+      text-decoration: none; cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+      transition: transform 0.1s;
+    }
+    .mini-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
+    .mini-btn.gem { background: linear-gradient(135deg, #fff8e1, #ffca28); color: #4e342e; }
+    .mini-btn.voice { background: linear-gradient(135deg, #e0f7fa, #4dd0e1); color: #004d40; }
+
+    /* COMPACT ROBO-BOT STRIP */
+    .robo-strip {
+      flex: 0 0 auto;
+      background: rgba(255,255,255,0.96);
+      border: 3px solid #fff;
+      border-radius: 20px;
+      padding: 6px 10px;
+      display: flex; align-items: center; gap: 9px;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.16);
+    }
+    .robo-face {
+      width: 46px; height: 46px; flex: 0 0 46px;
+      animation: roboBob 2.4s ease-in-out infinite;
+      cursor: pointer;
+    }
+    @keyframes roboBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(2deg); }
+    }
+    .robo-face.talk { animation: roboTalk 0.25s ease-in-out infinite alternate; }
+    @keyframes roboTalk { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.07) rotate(3deg); } }
+
+    .robo-msg {
+      flex: 1; min-width: 0;
+      font-size: clamp(0.84rem, 2.3vw, 1.02rem);
+      font-weight: 800; line-height: 1.22; color: #1e293b;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .speak-fab {
+      flex: 0 0 auto;
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 3px solid #fff; background: linear-gradient(180deg, #29b6f6, #0277bd);
+      color: #fff; font-size: 1.05rem; cursor: pointer;
+      display: grid; place-items: center;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    }
+    .speak-fab:active { transform: translateY(2px); }
+
+    /* MAIN FLEX WINDOW (NEVER OVERFLOWS PAGE) */
+    .main-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: rgba(255,255,255,0.97);
+      border: 4px solid #fff;
+      border-radius: 26px;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* MENU VIEW INSIDE MAIN CARD */
+    .menu-wrap {
+      flex: 1; min-height: 0;
+      display: flex; flex-direction: column;
+      padding: 10px 12px 12px; gap: 10px;
+    }
+    .tabs {
+      flex: 0 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .tab-btn {
+      font-family: inherit; font-size: clamp(0.9rem, 2.5vw, 1.08rem); font-weight: 900;
+      padding: 9px 8px; border-radius: 16px; border: 3px solid #e2e8f0;
+      background: #f1f5f9; color: #475569; cursor: pointer;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #7c4dff, #512da8);
+      color: #fff; border-color: #7c4dff;
+      box-shadow: 0 4px 0 #311b92;
+    }
+    .tab-btn:active { transform: translateY(2px); }
+
+    .tile-grid {
+      flex: 1; min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 9px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .tile {
+      border: 3px solid #e2e8f0; border-radius: 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      padding: 10px 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 3px; cursor: pointer; font-family: inherit;
+      box-shadow: 0 5px 0 #cbd5e1;
+      position: relative;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .tile:hover { transform: translateY(-2px); border-color: #a78bfa; }
+    .tile:active { transform: translateY(3px); box-shadow: 0 1px 0 #cbd5e1; }
+    .tile.boss { background: linear-gradient(180deg, #fff3e0 0%, #f3e5f5 100%); border-color: #ce93d8; }
+    .tile-em { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.05; }
+    .tile-t { font-size: clamp(0.86rem, 2.3vw, 1.02rem); font-weight: 900; color: #1e293b; }
+    .tile-s { font-size: 0.72rem; font-weight: 800; color: #64748b; }
+    .tile-badge {
+      position: absolute; top: 6px; right: 7px;
+      font-size: 0.68rem; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+      background: #e0f2f1; color: #00695c;
+    }
+    .tile-badge.done { background: #c8e6c9; color: #1b5e20; }
+    .tile-stars { font-size: 0.95rem; letter-spacing: 1px; }
+
+    /* STAGE VIEW (STRICTLY ONE WINDOW) */
+    .stage-wrap {
+      flex: 1; min-height: 0;
+      display: none; flex-direction: column;
+      padding: 8px 12px 10px; gap: 8px;
+      overflow: hidden;
+    }
+    .stage-wrap.active { display: flex; }
+
+    .stage-top {
+      flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .stage-title { font-size: clamp(0.95rem, 2.6vw, 1.18rem); font-weight: 900; color: #4a148c; white-space: nowrap; }
+    .prog-track {
+      flex: 1; height: 11px; background: #ede7f6; border-radius: 999px; overflow: hidden;
+      border: 2px solid #d1c4e9; max-width: 240px;
+    }
+    .prog-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #00e676, #29b6f6);
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .q-pill {
+      font-size: 0.8rem; font-weight: 900; color: #5e35b1;
+      background: #ede7f6; padding: 3px 9px; border-radius: 999px;
+    }
+
+    /* FLEXIBLE CENTER PLAYGROUND */
+    .play-zone {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; overflow: hidden; position: relative;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      border: 3px solid #e2e8f0; border-radius: 20px;
+      padding: 8px 10px;
+    }
+
+    .q-heading {
+      margin: 0; text-align: center;
+      font-size: clamp(0.96rem, 2.6vw, 1.24rem);
+      font-weight: 900; color: #0f172a; line-height: 1.2;
+    }
+    .q-chip {
+      background: #fff8e1; border: 2px solid #ffca28; color: #5d4037;
+      font-size: 0.8rem; font-weight: 900; padding: 3px 11px; border-radius: 999px;
+    }
+
+    /* BOTTOM CONTROLS BAR */
+    .stage-foot {
+      flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px;
+      min-height: 44px;
+    }
+
+    /* CHOICES */
+    .opt-grid {
+      width: 100%; max-width: 680px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
+    }
+    .opt-grid.two { grid-template-columns: 1fr 1fr; max-width: 480px; }
+    .opt-btn {
+      font-family: inherit; font-size: clamp(0.88rem, 2.4vw, 1.05rem); font-weight: 900;
+      padding: 10px 8px; border-radius: 16px;
+      background: #fff; border: 3px solid #cbd5e1; color: #1e293b;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+    .opt-btn:hover { transform: translateY(-2px); border-color: #7c4dff; }
+    .opt-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
+    .opt-btn.sel { background: #ede7f6; border-color: #7c4dff; box-shadow: 0 4px 0 #7c4dff; }
+    .opt-btn.ok { background: #dcfce7; border-color: #00c853; color: #14532d; box-shadow: 0 4px 0 #00c853; animation: bouncePop 0.35s; }
+    .opt-btn.no { background: #fee2e2; border-color: #ff5252; color: #7f1d1d; box-shadow: 0 4px 0 #ff5252; animation: shake 0.3s; }
+    .opt-btn.paint-red { background: #ffcdd2; border-color: #e53935; color: #b71c1c; box-shadow: 0 4px 0 #e53935; }
+    .opt-btn.paint-green { background: #c8e6c9; border-color: #43a047; color: #1b5e20; box-shadow: 0 4px 0 #43a047; }
+    .opt-em { font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.05; }
+
+    @keyframes bouncePop {
+      0% { transform: scale(1); } 45% { transform: scale(1.1); } 100% { transform: scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); }
+    }
+
+    /* ACTION PILLS */
+    .act-btn {
+      font-family: inherit; font-size: 0.92rem; font-weight: 900;
+      padding: 8px 16px; border-radius: 999px; border: 3px solid #fff;
+      color: #fff; cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+      transition: transform 0.1s;
+    }
+    .act-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
+    .act-btn.green { background: linear-gradient(180deg, #00e676, #00897b); }
+    .act-btn.blue  { background: linear-gradient(180deg, #29b6f6, #0277bd); }
+    .act-btn.orange{ background: linear-gradient(180deg, #ffa726, #e65100); }
+    .act-btn.purple{ background: linear-gradient(180deg, #ab47bc, #5e35b1); }
+    .act-btn.red   { background: linear-gradient(180deg, #ff5252, #c62828); }
+    .act-btn.gray  { background: linear-gradient(180deg, #90a4ae, #546e7a); }
+    .act-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* PHYSICS WEIGHT TRAY */
+    .tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .wt-btn {
+      font-family: inherit; font-weight: 900; font-size: 0.82rem;
+      padding: 6px 10px; border-radius: 12px;
+      border: 2px solid #263238; color: #fff; cursor: pointer;
+      background: linear-gradient(180deg, #78909c, #37474f);
+      box-shadow: 0 3px 0 #1c262b;
+      transition: transform 0.08s;
+    }
+    .wt-btn.kg { background: linear-gradient(180deg, #5c6bc0, #283593); border-color: #1a237e; }
+    .wt-btn.fun { background: linear-gradient(180deg, #ffca28, #f57c00); color: #3e2723; border-color: #e65100; }
+    .wt-btn:active { transform: translateY(2px); }
+
+    /* RANGE SLIDER (MAGIC RULER / COMPARE) */
+    .slider-wrap { width: 100%; max-width: 440px; display: flex; align-items: center; gap: 8px; }
+    .magic-slider {
+      flex: 1; -webkit-appearance: none; appearance: none;
+      height: 14px; border-radius: 999px;
+      background: linear-gradient(90deg, #00e676, #29b6f6, #7c4dff);
+      outline: none; border: 2px solid #fff;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .magic-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #ffca28; border: 4px solid #fff; cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.25);
+    }
+
+    /* FEEDBACK TOAST INSIDE PLAY ZONE */
+    .toast {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      padding: 5px 14px; border-radius: 999px; font-weight: 900; font-size: 0.85rem;
+      pointer-events: none; opacity: 0; transition: opacity 0.2s, transform 0.2s;
+      z-index: 20; white-space: nowrap; box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(2px); }
+    .toast.good { background: #00c853; color: #fff; }
+    .toast.bad  { background: #ff5252; color: #fff; }
+    .toast.hint { background: #ff9800; color: #fff; }
+
+    /* PHYSICS SVG TRANSITIONS */
+    .seesaw-beam {
+      transform-origin: 190px 102px;
+      transition: transform 0.65s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+    .seesaw-ptr {
+      transform-origin: 190px 102px;
+      transition: transform 0.65s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+    .water-rect {
+      transition: y 0.55s cubic-bezier(0.22, 1.2, 0.36, 1), height 0.55s cubic-bezier(0.22, 1.2, 0.36, 1), fill 0.3s;
+    }
+    .pour-jug {
+      transform-origin: 190px 38px;
+      transition: transform 0.35s ease;
+    }
+    .pour-jug.tipping { transform: rotate(-52deg) translate(-12px, -6px); }
+    .stream { opacity: 0; transition: opacity 0.15s; }
+    .stream.on { opacity: 1; }
+    .drop-bounce { animation: dropIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes dropIn {
+      from { transform: translateY(-28px) scale(0.7); opacity: 0; }
+      to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .float-slow { animation: floatSlow 2.1s ease-in-out infinite; }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .car-mover { transition: transform 0.7s cubic-bezier(0.34, 1.2, 0.64, 1); }
+
+    /* MATCH COLUMNS */
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 520px; }
+    .match-col { display: flex; flex-direction: column; gap: 7px; }
+
+    /* DRAG GHOST */
+    .drag-ghost {
+      position: fixed; pointer-events: none; z-index: 1000;
+      font-family: inherit; font-weight: 900; font-size: 0.9rem;
+      padding: 7px 12px; border-radius: 12px;
+      background: linear-gradient(180deg, #5c6bc0, #283593); color: #fff;
+      border: 3px solid #fff; box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+    .drop-glow { filter: drop-shadow(0 0 10px #ffca28); }
+
+    /* CHAMELEON TONGUE ANIMATION */
+    @keyframes tongueShoot {
+      0%, 20%, 100% { width: 14px; }
+      45%, 65% { width: 118px; }
+    }
+    .tongue-anim {
+      display: inline-block; height: 9px; width: 14px;
+      background: #ff4081; border-radius: 999px;
+      animation: tongueShoot 2.8s ease-in-out infinite;
+      vertical-align: middle;
+    }
+
+    /* MODAL FOR TROPHY SHELF */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 14px; z-index: 900;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 380px; background: #fff; border: 5px solid #ffca28;
+      border-radius: 26px; padding: 16px; text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .board-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+    .board-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px;
+      padding: 7px 10px; font-weight: 900; font-size: 0.9rem;
+    }
+    .board-row.me { background: #fff8e1; border-color: #ffca28; }
+    .name-input {
+      font-family: inherit; font-weight: 900; font-size: 0.95rem;
+      padding: 8px 12px; border-radius: 12px; border: 3px solid #cbd5e1;
+      outline: none; flex: 1;
+    }
+
+    /* CONFETTI */
+    #confettiCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 999; }
+
+    /* MOBILE TWEAKS */
+    @media (max-width: 540px) {
+      .shell { padding: 6px 6px 8px; gap: 5px; }
+      .mini-btn { padding: 4px 10px; font-size: 0.78rem; }
+      .robo-face { width: 38px; height: 38px; flex-basis: 38px; }
+      .tile-grid { grid-template-columns: 1fr 1fr; }
+      .opt-btn { padding: 8px 6px; }
+    }
+    @media (max-height: 640px) {
+      .robo-strip { padding: 4px 8px; }
+      .robo-face { width: 36px; height: 36px; flex-basis: 36px; }
+      .tile { padding: 6px; }
+      .tile-em { font-size: 1.6rem; }
+      .play-zone { padding: 5px 8px; gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- FRIEND TROPHY SHELF MODAL -->
+<div class="modal-bg" id="trophyModal" onclick="if(event.target===this)closeTrophy()">
+  <div class="modal-card">
+    <h3 style="margin:0;color:#4a148c;font-size:1.35rem;">🏆 Friend Trophy Shelf</h3>
+    <div style="display:flex;gap:6px;">
+      <input class="name-input" id="nameInput" maxlength="14" placeholder="Enter your name..." />
+      <button class="act-btn green" style="padding:7px 14px;" onclick="switchPlayer()">Go!</button>
+    </div>
+    <div class="board-list" id="boardList"></div>
+    <button class="act-btn purple" onclick="closeTrophy()">Done</button>
+  </div>
+</div>
+
+<div class="shell">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="t-group">
+      <a class="mini-btn" href="index.html#learn">⬅️ Home</a>
+      <button class="mini-btn" id="menuBtn" style="display:none;" onclick="goMenu()">📋 Topics</button>
+    </div>
+    <div class="t-group">
+      <button class="mini-btn" id="playerBtn" onclick="openTrophy()">🏆 <span id="playerNameLbl">Theeran</span></button>
+      <button class="mini-btn voice" id="sfxBtn" onclick="toggleSfx()">🔔 On</button>
+      <div class="mini-btn gem">💎 <span id="gemCount">30</span></div>
+    </div>
+  </div>
+
+  <!-- COMPACT ROBO-BOT STRIP -->
+  <div class="robo-strip">
+    <div class="robo-face" id="roboFace" onclick="speakRobo()" title="Tap me to hear!">
+      <svg viewBox="0 0 100 100" width="100%" height="100%">
+        <line x1="50" y1="6" x2="50" y2="22" stroke="#5e35b1" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="50" cy="8" r="7" fill="#ffca28" stroke="#5e35b1" stroke-width="3"/>
+        <rect x="16" y="22" width="68" height="58" rx="20" fill="#4fc3f7" stroke="#0277bd" stroke-width="4"/>
+        <rect x="7" y="42" width="9" height="20" rx="4" fill="#ffca28" stroke="#5e35b1" stroke-width="3"/>
+        <rect x="84" y="42" width="9" height="20" rx="4" fill="#ffca28" stroke="#5e35b1" stroke-width="3"/>
+        <rect x="26" y="34" width="48" height="24" rx="10" fill="#1e293b"/>
+        <circle cx="40" cy="46" r="5.5" fill="#00e676"/>
+        <circle cx="60" cy="46" r="5.5" fill="#00e676"/>
+        <path d="M 38 66 Q 50 75 62 66" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="robo-msg" id="roboMsg">Hi! Pick a Moving Lab Toy to discover how measuring works — or jump into Levels 1–5!</div>
+    <button class="speak-fab" onclick="speakRobo()" title="Read Aloud">🔊</button>
+  </div>
+
+  <!-- ONE-WINDOW MAIN CARD -->
+  <div class="main-card">
+    <!-- MENU VIEW -->
+    <div class="menu-wrap" id="menuView">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLearn" onclick="switchTab('learn')">🧪 Play Labs (Toys!)</button>
+        <button class="tab-btn" id="tabQuiz" onclick="switchTab('quiz')">🎮 Levels 1–5</button>
+      </div>
+      <div class="tile-grid" id="gridLearn"></div>
+      <div class="tile-grid" id="gridQuiz" style="display:none;"></div>
+    </div>
+
+    <!-- ACTIVE STAGE VIEW -->
+    <div class="stage-wrap" id="stageView">
+      <div class="stage-top">
+        <div class="stage-title" id="stTitle">Lab</div>
+        <div class="prog-track" id="progTrack" style="display:none;"><div class="prog-fill" id="progFill"></div></div>
+        <div class="q-pill" id="qPill" style="display:none;">1/5</div>
+      </div>
+      <div class="play-zone" id="playZone"></div>
+      <div class="stage-foot" id="stageFoot"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// STORAGE, SOUND, VOICE, CONFETTI
+// =========================================================
+const GEM_KEY = "turbo_math_race_save_v1";
+const L10_KEY = "theeran_math_l10_v1";
+let state = loadL10();
+let sfxOn = true;
+let audioCtx = null;
+let currentSpeech = "";
+
+function loadGems() {
+  try { const d = JSON.parse(localStorage.getItem(GEM_KEY) || "{}"); if (typeof d.gems === "number") return d.gems; } catch {}
+  return 30;
+}
+function addGems(n) {
+  try {
+    const d = JSON.parse(localStorage.getItem(GEM_KEY) || '{"gems":30}');
+    d.gems = (typeof d.gems === "number" ? d.gems : 30) + n;
+    localStorage.setItem(GEM_KEY, JSON.stringify(d));
+    document.getElementById("gemCount").textContent = d.gems;
+  } catch {}
+}
+function loadL10() {
+  try {
+    const r = localStorage.getItem(L10_KEY);
+    if (r) {
+      const d = JSON.parse(r);
+      if (!d.players) d.players = { Theeran: { labsDone: d.labsDone || {}, stars: d.stars || {} } };
+      if (!d.current) d.current = "Theeran";
+      return d;
+    }
+  } catch {}
+  return { current: "Theeran", players: { Theeran: { labsDone: {}, stars: {} } }, labsDone: {}, stars: {} };
+}
+function curPlayerData() {
+  if (!state.players) state.players = {};
+  if (!state.current) state.current = "Theeran";
+  if (!state.players[state.current]) state.players[state.current] = { labsDone: {}, stars: {} };
+  return state.players[state.current];
+}
+function saveL10() {
+  const pd = curPlayerData();
+  state.labsDone = pd.labsDone;
+  state.stars = pd.stars;
+  try { localStorage.setItem(L10_KEY, JSON.stringify(state)); } catch {}
+}
+document.getElementById("gemCount").textContent = loadGems();
+document.getElementById("playerNameLbl").textContent = state.current || "Theeran";
+
+function openTrophy() {
+  sfxPop();
+  document.getElementById("nameInput").value = state.current || "Theeran";
+  const entries = Object.entries(state.players || {}).map(([name, pd]) => {
+    const st = Object.values(pd.stars || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+    const lb = Object.keys(pd.labsDone || {}).length;
+    return { name, st, lb };
+  }).sort((a, b) => b.st - a.st || b.lb - a.lb);
+  document.getElementById("boardList").innerHTML = entries.map((e, i) => `
+    <div class="board-row ${e.name === state.current ? 'me' : ''}" style="cursor:pointer" onclick="pickFriend('${e.name.replace(/'/g,'')}')">
+      <span>${i === 0 ? '🥇' : (i === 1 ? '🥈' : '🥉')} ${e.name}</span>
+      <span>⭐ ${e.st}/15 &nbsp;🧪 ${e.lb}/5</span>
+    </div>`).join("");
+  document.getElementById("trophyModal").classList.add("open");
+}
+function closeTrophy() { document.getElementById("trophyModal").classList.remove("open"); }
+function pickFriend(name) {
+  state.current = name;
+  const pd = curPlayerData();
+  state.labsDone = pd.labsDone; state.stars = pd.stars;
+  saveL10();
+  document.getElementById("playerNameLbl").textContent = name;
+  closeTrophy(); renderMenu();
+  setRobo(`Hi ${name}! Ready to measure and win stars?`);
+}
+function switchPlayer() {
+  const n = (document.getElementById("nameInput").value || "").trim();
+  if (!n) return;
+  pickFriend(n.slice(0, 14));
+}
+
+function ensureAudio() {
+  if (!audioCtx && (window.AudioContext || window.webkitAudioContext))
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function tone(freq, dur = 0.12, type = "sine", delay = 0, vol = 0.13) {
+  if (!sfxOn) return;
+  try {
+    ensureAudio(); if (!audioCtx) return;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(audioCtx.currentTime + delay);
+    o.stop(audioCtx.currentTime + delay + dur + 0.02);
+  } catch {}
+}
+const sfxPop   = () => tone(520, 0.06, "sine", 0, 0.1);
+const sfxThud  = (heavy = false) => tone(heavy ? 95 : 155, 0.18, "triangle", 0, heavy ? 0.22 : 0.12);
+const sfxPour  = () => { tone(360, 0.09, "sine", 0, 0.08); tone(480, 0.11, "sine", 0.08, 0.09); tone(620, 0.12, "sine", 0.16, 0.08); };
+const sfxHonk  = () => { tone(440, 0.09, "square", 0, 0.06); tone(554, 0.12, "square", 0.11, 0.06); };
+const sfxGood  = () => { tone(523, 0.11, "triangle", 0); tone(659, 0.11, "triangle", 0.08); tone(784, 0.16, "triangle", 0.16); };
+const sfxBad   = () => { tone(240, 0.14, "sawtooth", 0, 0.09); tone(180, 0.2, "sawtooth", 0.1, 0.09); };
+const sfxWin   = () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, "triangle", i * 0.09));
+
+function toggleSfx() {
+  sfxOn = !sfxOn;
+  document.getElementById("sfxBtn").textContent = sfxOn ? "🔔 On" : "🔕 Off";
+}
+
+function setRobo(text) {
+  currentSpeech = text;
+  document.getElementById("roboMsg").textContent = text;
+}
+function speakRobo() {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const clean = currentSpeech.replace(/[\u{1F300}-\u{1FAFF}]/gu, "").replace(/→/g, "to");
+    const u = new SpeechSynthesisUtterance(clean);
+    u.rate = 0.95; u.pitch = 1.15;
+    const face = document.getElementById("roboFace");
+    u.onstart = () => face.classList.add("talk");
+    u.onend = u.onerror = () => face.classList.remove("talk");
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+
+let toastTimer = null;
+function showToast(msg, kind = "good") {
+  let el = document.getElementById("zoneToast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "zoneToast"; el.className = "toast";
+    document.getElementById("playZone").appendChild(el);
+  }
+  el.textContent = msg;
+  el.className = "toast show " + kind;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+}
+
+function confetti() {
+  const c = document.getElementById("confettiCanvas"), ctx = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#ffca28", "#00e676", "#ff4081", "#40c4ff", "#7c4dff", "#ff7043"];
+  const ps = Array.from({ length: 65 }, () => ({
+    x: c.width / 2 + (Math.random() - 0.5) * 180, y: c.height * 0.35,
+    vx: (Math.random() - 0.5) * 15, vy: -Math.random() * 11 - 4,
+    s: 6 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)],
+    r: Math.random() * 360, vr: (Math.random() - 0.5) * 14
+  }));
+  let n = 0;
+  (function loop() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ps.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.36; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r * Math.PI / 180);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s*0.65); ctx.restore();
+    });
+    if (++n < 90) requestAnimationFrame(loop); else ctx.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+// =========================================================
+// DATA
+// =========================================================
+const LABS = [
+  { id: "lab1", em: "🎈🐘", t: "Wonder Toy", s: "Stretch, Float & Splash!" },
+  { id: "lab2", em: "🖐️📏", t: "Magic Ruler", s: "Why hands lie! (cm & m)" },
+  { id: "lab3", em: "⚖️🎢", t: "Live Seesaw", s: "Drop weights & watch it tilt!" },
+  { id: "lab4", em: "🫗💧", t: "Splash Lab", s: "Pour jugs & fill 1 Litre!" },
+  { id: "lab5", em: "🚗🗺️", t: "Road Racer", s: "Drive the town & count km!" }
+];
+
+const LEVELS = [
+  { id: "lvl1", num: 1, em: "⭐", t: "Level 1", s: "Compare & Body Match", gems: 15 },
+  { id: "lvl2", num: 2, em: "📏", t: "Level 2", s: "Ruler Master (cm & m)", gems: 20 },
+  { id: "lvl3", num: 3, em: "⚖️", t: "Level 3", s: "Scale Hero (g & kg)", gems: 25 },
+  { id: "lvl4", num: 4, em: "💧", t: "Level 4", s: "Splash Captain (mL & L)", gems: 25 },
+  { id: "lvl5", num: 5, em: "🏆", t: "Boss Lv 5", s: "Seesaw, Pot & Race!", gems: 35, boss: true }
+];
+
+// =========================================================
+// MENU / NAVIGATION
+// =========================================================
+function renderMenu() {
+  document.getElementById("gridLearn").innerHTML = LABS.map(l => {
+    const done = !!state.labsDone[l.id];
+    return `<button class="tile" onclick="openLab('${l.id}')">
+      <span class="tile-badge ${done ? 'done' : ''}">${done ? '✅' : 'TOY'}</span>
+      <div class="tile-em">${l.em}</div>
+      <div class="tile-t">${l.t}</div>
+      <div class="tile-s">${l.s}</div>
+    </button>`;
+  }).join("");
+
+  document.getElementById("gridQuiz").innerHTML = LEVELS.map(lv => {
+    const st = state.stars[lv.id] || 0;
+    return `<button class="tile ${lv.boss ? 'boss' : ''}" onclick="startLevel('${lv.id}')">
+      <span class="tile-badge">+${lv.gems}💎</span>
+      <div class="tile-em">${lv.em}</div>
+      <div class="tile-t">${lv.t}</div>
+      <div class="tile-s">${lv.s}</div>
+      <div class="tile-stars">${"⭐".repeat(st)}${"☆".repeat(3 - st)}</div>
+    </button>`;
+  }).join("");
+}
+
+function switchTab(tab) {
+  sfxPop();
+  document.getElementById("tabLearn").classList.toggle("active", tab === "learn");
+  document.getElementById("tabQuiz").classList.toggle("active", tab === "quiz");
+  document.getElementById("gridLearn").style.display = tab === "learn" ? "grid" : "none";
+  document.getElementById("gridQuiz").style.display = tab === "quiz" ? "grid" : "none";
+  setRobo(tab === "learn" ? "Tap any Play Lab toy! Move sliders, drop weights, pour water & drive the car!" : "All 5 Game Levels are OPEN! Beat them to win stars & Shared Gems!");
+}
+
+function openStage(title, showProg = false) {
+  document.getElementById("menuView").style.display = "none";
+  document.getElementById("stageView").classList.add("active");
+  document.getElementById("menuBtn").style.display = "inline-flex";
+  document.getElementById("stTitle").textContent = title;
+  document.getElementById("progTrack").style.display = showProg ? "block" : "none";
+  document.getElementById("qPill").style.display = showProg ? "inline-flex" : "none";
+}
+
+function goMenu() {
+  sfxPop();
+  document.getElementById("stageView").classList.remove("active");
+  document.getElementById("menuView").style.display = "flex";
+  document.getElementById("menuBtn").style.display = "none";
+  renderMenu();
+  setRobo("Pick another Lab Toy or challenge a Game Level!");
+}
+
+function finishLab(id, msg) {
+  if (!state.labsDone[id]) {
+    state.labsDone[id] = true; saveL10(); addGems(5);
+    sfxWin(); confetti();
+    showToast("🎉 Lab Complete! +5 💎", "good");
+  } else {
+    sfxGood(); showToast("✨ Awesome exploring!", "good");
+  }
+  setRobo(msg);
+}
+
+// =========================================================
+// LIVE PHYSICS SEESAW SVG (TRUE PROPORTIONAL TILT!)
+// =========================================================
+function buildSeesawSvg(idPrefix, leftLabel, rightLabel, leftEmoji, rightEmoji, leftW, rightW) {
+  const diff = rightW - leftW; // positive => tilts right down
+  const maxW = Math.max(leftW, rightW, 1);
+  // Smooth realistic tilt up to ±18 degrees proportional to weight ratio!
+  const angle = Math.max(-18, Math.min(18, (diff / Math.max(maxW * 0.65, 100)) * 18));
+  const balanced = Math.abs(diff) < 0.001 && leftW > 0;
+  const col = balanced ? "#00c853" : "#ff7043";
+  return `
+  <svg id="${idPrefix}Svg" viewBox="0 0 380 180" style="width:100%;max-width:440px;max-height:100%;height:auto;">
+    <defs>
+      <linearGradient id="beamG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffd54f"/><stop offset="100%" stop-color="#f57c00"/>
+      </linearGradient>
+    </defs>
+    <!-- Ground shadow -->
+    <ellipse cx="190" cy="166" rx="110" ry="9" fill="#cbd5e1" opacity="0.7"/>
+    <!-- Pivot base -->
+    <polygon points="190,98 152,162 228,162" fill="#546e7a" stroke="#263238" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Tilting beam -->
+    <g id="${idPrefix}Beam" class="seesaw-beam" style="transform: rotate(${angle.toFixed(1)}deg);">
+      <rect x="44" y="94" width="292" height="15" rx="7.5" fill="url(#beamG)" stroke="#bf360c" stroke-width="3"/>
+      <!-- Left seat -->
+      <rect x="34" y="84" width="76" height="11" rx="5.5" fill="#29b6f6" stroke="#01579b" stroke-width="2.5"/>
+      <text id="${idPrefix}LEm" x="72" y="72" text-anchor="middle" font-size="36">${leftEmoji}</text>
+      <rect x="34" y="114" width="76" height="22" rx="11" fill="#fff" stroke="#0277bd" stroke-width="2.5"/>
+      <text id="${idPrefix}LLbl" x="72" y="129" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0d47a1">${leftLabel}</text>
+      <!-- Right seat -->
+      <rect x="270" y="84" width="76" height="11" rx="5.5" fill="#ec407a" stroke="#880e4f" stroke-width="2.5"/>
+      <text id="${idPrefix}REm" x="308" y="72" text-anchor="middle" font-size="36">${rightEmoji}</text>
+      <rect x="270" y="114" width="76" height="22" rx="11" fill="#fff" stroke="#c2185b" stroke-width="2.5"/>
+      <text id="${idPrefix}RLbl" x="308" y="129" text-anchor="middle" font-size="11.5" font-weight="900" fill="#880e4f">${rightLabel}</text>
+    </g>
+    <!-- Center needle -->
+    <g id="${idPrefix}Ptr" class="seesaw-ptr" style="transform: rotate(${(angle * 1.4).toFixed(1)}deg);">
+      <line x1="190" y1="102" x2="190" y2="50" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="190,42 183,55 197,55" fill="${col}"/>
+    </g>
+    <circle cx="190" cy="102" r="10" fill="${col}" stroke="#1e293b" stroke-width="3"/>
+    <text id="${idPrefix}Status" x="190" y="24" text-anchor="middle" font-size="15" font-weight="900" fill="${col}">
+      ${balanced ? "🎉 PERFECTLY BALANCED!" : (diff < 0 ? "⬅️ Left is heavier!" : "Right is heavier! ➡️")}
+    </text>
+  </svg>`;
+}
+
+function updateSeesawLive(idPrefix, leftLabel, rightLabel, leftEmoji, rightEmoji, leftW, rightW) {
+  const diff = rightW - leftW;
+  const maxW = Math.max(leftW, rightW, 1);
+  const angle = Math.max(-18, Math.min(18, (diff / Math.max(maxW * 0.65, 100)) * 18));
+  const balanced = Math.abs(diff) < 0.001 && leftW > 0;
+  const col = balanced ? "#00c853" : "#ff7043";
+  const beam = document.getElementById(idPrefix + "Beam");
+  const ptr = document.getElementById(idPrefix + "Ptr");
+  if (beam) beam.style.transform = `rotate(${angle.toFixed(1)}deg)`;
+  if (ptr) {
+    ptr.style.transform = `rotate(${(angle * 1.4).toFixed(1)}deg)`;
+    ptr.querySelector("line").setAttribute("stroke", col);
+    ptr.querySelector("polygon").setAttribute("fill", col);
+  }
+  const st = document.getElementById(idPrefix + "Status");
+  if (st) { st.textContent = balanced ? "🎉 PERFECTLY BALANCED!" : (diff < 0 ? "⬅️ Left is heavier!" : "Right is heavier! ➡️"); st.setAttribute("fill", col); }
+  const ll = document.getElementById(idPrefix + "LLbl"), rl = document.getElementById(idPrefix + "RLbl");
+  const le = document.getElementById(idPrefix + "LEm"), re = document.getElementById(idPrefix + "REm");
+  if (ll) ll.textContent = leftLabel;
+  if (rl) rl.textContent = rightLabel;
+  if (le && le.textContent !== leftEmoji) { le.textContent = leftEmoji; }
+  if (re && re.textContent !== rightEmoji) { re.textContent = rightEmoji; }
+}
+
+// =========================================================
+// ANIMATED RULER SVG
+// =========================================================
+function buildRulerSvg(cm, obj = "crayon") {
+  const px = 31, sx = 24, w = cm * px;
+  let ticks = "";
+  for (let i = 0; i <= 10; i++) {
+    const x = sx + i * px;
+    ticks += `<line x1="${x}" y1="62" x2="${x}" y2="80" stroke="#1e293b" stroke-width="2.5"/>
+              <text x="${x}" y="96" text-anchor="middle" font-size="13" font-weight="900" fill="#1e293b">${i}</text>`;
+  }
+  let body = `<rect x="${sx}" y="22" width="${w}" height="28" rx="8" fill="#ec407a" stroke="#1e293b" stroke-width="3"/>`;
+  if (obj === "crayon") body = `<rect x="${sx}" y="23" width="${Math.max(12, w - 18)}" height="26" rx="4" fill="#ffca28" stroke="#1e293b" stroke-width="3"/><polygon points="${sx + Math.max(12, w - 18)},23 ${sx + w},36 ${sx + Math.max(12, w - 18)},49" fill="#ef5350" stroke="#1e293b" stroke-width="3"/>`;
+  if (obj === "marker") body = `<rect x="${sx}" y="19" width="${Math.max(18, w - 24)}" height="34" rx="6" fill="#eceff1" stroke="#1e293b" stroke-width="3"/><rect x="${sx + Math.max(18, w - 24)}" y="24" width="24" height="24" rx="4" fill="#3949ab" stroke="#1e293b" stroke-width="3"/>`;
+  if (obj === "sharpener") body = `<rect x="${sx}" y="21" width="${w}" height="30" rx="6" fill="#ef5350" stroke="#1e293b" stroke-width="3"/><circle cx="${sx + w/2}" cy="36" r="7" fill="#263238"/>`;
+  return `<svg viewBox="0 0 364 112" style="width:100%;max-width:440px;height:auto;">
+    ${body}
+    <line x1="${sx + w}" y1="14" x2="${sx + w}" y2="66" stroke="#e53935" stroke-width="3" stroke-dasharray="4 3"/>
+    <rect x="14" y="62" width="336" height="40" rx="8" fill="#fff9c4" stroke="#fbc02d" stroke-width="3"/>
+    ${ticks}
+    <text x="342" y="84" font-size="10" font-weight="900" fill="#64748b">cm</text>
+  </svg>`;
+}
+
+// =========================================================
+// ANIMATED SPLASH BEAKER SVG
+// =========================================================
+function buildSplashSvg(idPrefix, fill, max, unit) {
+  const pct = Math.min(1, Math.max(0, fill / max));
+  const h = pct * 116;
+  const y = 148 - h;
+  const col = fill > max ? "#ff5252" : (fill === max ? "#00c853" : "#29b6f6");
+  const marks = max === 1000 ? [250, 500, 750, 1000] : [2, 4, 6, 8];
+  const tickHtml = marks.map(m => {
+    const ty = 148 - (m / max) * 116;
+    return `<line x1="68" y1="${ty}" x2="88" y2="${ty}" stroke="#1e293b" stroke-width="2.5"/>
+            <text x="62" y="${ty + 4}" text-anchor="end" font-size="11" font-weight="900" fill="#334155">${m}</text>`;
+  }).join("");
+  return `<svg viewBox="0 0 280 175" style="width:100%;max-width:300px;max-height:100%;height:auto;">
+    <!-- Pouring jug -->
+    <g id="${idPrefix}Jug" class="pour-jug">
+      <text x="190" y="40" font-size="38">🫗</text>
+    </g>
+    <!-- Stream -->
+    <rect id="${idPrefix}Stream" class="stream" x="122" y="44" width="10" height="${Math.max(12, y - 40)}" rx="5" fill="#4fc3f7"/>
+    <!-- Beaker -->
+    <rect x="70" y="28" width="114" height="122" rx="12" fill="#e1f5fe" stroke="#0277bd" stroke-width="4"/>
+    <rect id="${idPrefix}Water" class="water-rect" x="73" y="${y}" width="108" height="${h}" rx="8" fill="${col}" opacity="0.9"/>
+    ${tickHtml}
+    <text id="${idPrefix}Lbl" x="127" y="168" text-anchor="middle" font-size="14" font-weight="900" fill="#0d47a1">${fill} ${unit} / ${max} ${unit}</text>
+  </svg>`;
+}
+
+function animateSplash(idPrefix, fill, max, unit) {
+  const jug = document.getElementById(idPrefix + "Jug");
+  const st = document.getElementById(idPrefix + "Stream");
+  const wr = document.getElementById(idPrefix + "Water");
+  const lbl = document.getElementById(idPrefix + "Lbl");
+  const pct = Math.min(1, Math.max(0, fill / max));
+  const h = pct * 116, y = 148 - h;
+  const col = fill > max ? "#ff5252" : (fill === max ? "#00c853" : "#29b6f6");
+  if (jug) jug.classList.add("tipping");
+  if (st) { st.setAttribute("height", Math.max(14, y - 40)); st.classList.add("on"); }
+  setTimeout(() => {
+    if (wr) { wr.setAttribute("y", y); wr.setAttribute("height", h); wr.setAttribute("fill", col); }
+    if (lbl) lbl.textContent = `${fill} ${unit} / ${max} ${unit}`;
+  }, 100);
+  setTimeout(() => {
+    if (jug) jug.classList.remove("tipping");
+    if (st) st.classList.remove("on");
+  }, 520);
+}
+
+// =========================================================
+// ANIMATED TOWN MAP SVG (WITH DRIVING CAR!)
+// =========================================================
+const MAP_NODES = {
+  SCHOOL:  { x: 335, y: 195, em: "🏫", label: "SCHOOL" },
+  LIBRARY: { x: 325, y: 60,  em: "📚", label: "LIBRARY" },
+  POOL:    { x: 185, y: 60,  em: "🏊", label: "POOL" },
+  HOME:    { x: 185, y: 140, em: "🏠", label: "HOME" },
+  GYM:     { x: 185, y: 230, em: "🏋️", label: "GYM" },
+  PARK:    { x: 58,  y: 140, em: "🌳", label: "PARK" }
+};
+const MAP_EDGES = [
+  { a: "SCHOOL", b: "LIBRARY", km: 2 },
+  { a: "LIBRARY", b: "POOL", km: 4 },
+  { a: "POOL", b: "HOME", km: 1 },
+  { a: "SCHOOL", b: "GYM", km: 2 },
+  { a: "GYM", b: "HOME", km: 2 },
+  { a: "POOL", b: "PARK", km: 2 },
+  { a: "GYM", b: "PARK", km: 3 }
+];
+
+function buildMapSvg(highlight = [], carNode = null, interactive = false) {
+  const edges = MAP_EDGES.map(e => {
+    const n1 = MAP_NODES[e.a], n2 = MAP_NODES[e.b];
+    const hi = highlight.some(h => (h[0] === e.a && h[1] === e.b) || (h[0] === e.b && h[1] === e.a));
+    const mx = (n1.x + n2.x)/2, my = (n1.y + n2.y)/2;
+    return `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="${hi ? '#ff4081' : '#94a3b8'}" stroke-width="${hi ? 9 : 6}" stroke-linecap="round"/>
+      <rect x="${mx-20}" y="${my-10}" width="40" height="20" rx="10" fill="${hi ? '#ff4081' : '#fff'}" stroke="${hi ? '#880e4f' : '#475569'}" stroke-width="2"/>
+      <text x="${mx}" y="${my+4}" text-anchor="middle" font-size="10.5" font-weight="900" fill="${hi ? '#fff' : '#1e293b'}">${e.km} km</text>`;
+  }).join("");
+  const nodes = Object.entries(MAP_NODES).map(([id, n]) => {
+    const ck = interactive ? `style="cursor:pointer" onclick="driveTo('${id}')"` : "";
+    return `<g ${ck}>
+      <circle cx="${n.x}" cy="${n.y}" r="22" fill="#fff8e1" stroke="#5e35b1" stroke-width="3.5"/>
+      <text x="${n.x}" y="${n.y+7}" text-anchor="middle" font-size="20">${n.em}</text>
+      <text x="${n.x}" y="${n.y+35}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#1e293b">${n.label}</text>
+    </g>`;
+  }).join("");
+  const cNode = carNode ? MAP_NODES[carNode] : null;
+  const car = cNode ? `<g id="mapCar" class="car-mover" style="transform:translate(${cNode.x}px, ${cNode.y - 26}px)"><text x="0" y="0" text-anchor="middle" font-size="24">🚗</text></g>` : "";
+  return `<svg viewBox="0 0 400 280" style="width:100%;max-width:460px;max-height:100%;height:auto;background:#e8f5e9;border-radius:18px;border:3px solid #66bb6a;">${edges}${nodes}${car}</svg>`;
+}
+
+// =========================================================
+// INTERACTIVE PLAY LABS (NON-BOOKISH, CURIOUS, MOVING!)
+// =========================================================
+let labWLeft = 1000, labWRight = 0, labPour = 0;
+let labMapCur = "SCHOOL", labMapKm = 0, labMapEdges = [];
+
+function openLab(id) {
+  sfxPop();
+  const pz = document.getElementById("playZone");
+  const ft = document.getElementById("stageFoot");
+
+  if (id === "lab1") {
+    openStage("🎈 Wonder Toy: Stretch, Float & Splash!");
+    setRobo("Whoa! Measuring answers 3 cool questions: How LONG? How HEAVY? How MUCH water? Slide to test!");
+    pz.innerHTML = `
+      <p class="q-heading">Slide to Stretch the Rocket! 🚀</p>
+      <div style="font-size:clamp(2rem,7vw,3.6rem);display:flex;align-items:center;gap:6px;min-height:58px;">
+        <span>🚀</span><div id="flameBar" style="height:20px;width:90px;border-radius:999px;background:linear-gradient(90deg,#ffca28,#ff5252);transition:width 0.15s;"></div>
+      </div>
+      <div class="slider-wrap">
+        <span>Short</span>
+        <input class="magic-slider" type="range" min="20" max="210" value="90" oninput="stretchRocket(this.value)">
+        <span>Long!</span>
+      </div>
+      <div class="opt-grid two" style="margin-top:4px;">
+        <div class="opt-btn" style="cursor:default;background:#e3f2fd;border-color:#64b5f6;">
+          <span class="opt-em float-slow">🎈</span>
+          <span>Light floats UP!</span>
+        </div>
+        <div class="opt-btn" style="cursor:default;background:#ffebee;border-color:#e57373;">
+          <span class="opt-em drop-bounce">🧱</span>
+          <span>Heavy drops DOWN!</span>
+        </div>
+      </div>`;
+    ft.innerHTML = `
+      <button class="act-btn green" onclick="finishLab('lab1','Awesome! Length, Weight and Capacity are the 3 superpowers of Measurement!')">✅ Got It! (+5💎)</button>
+      <button class="act-btn orange" onclick="openLab('lab2')">Next Toy ➡️</button>`;
+  }
+
+  else if (id === "lab2") {
+    openStage("🖐️ Magic Ruler: Why Hands Lie!");
+    setRobo("Wait... WHY can't we use hands to measure? Slide the ruler! Teacher's big hand gives a DIFFERENT number than a kid's hand!");
+    pz.innerHTML = `
+      <p class="q-heading" id="handMystery">A Treasure Chest = <b style="color:#e53935;">3 Teacher hands</b> OR <b style="color:#0277bd;">6 Kid hands</b>! 😱</p>
+      <div class="q-chip">That's why everyone uses the SAME ruler: 1 m = 100 cm!</div>
+      <div id="liveRuler">${buildRulerSvg(5, "crayon")}</div>
+      <div class="slider-wrap">
+        <span>0</span>
+        <input class="magic-slider" type="range" min="1" max="10" value="5" oninput="slideRuler(this.value)">
+        <span id="rulerNum" style="font-weight:900;color:#4a148c;min-width:48px;">5 cm</span>
+      </div>
+      <div class="q-chip" style="display:flex;align-items:center;gap:6px;">
+        <span>🦎</span><span class="tongue-anim"></span><span>🪰 Chameleon tongue = 2× its body!</span>
+      </div>`;
+    ft.innerHTML = `
+      <button class="act-btn green" onclick="finishLab('lab2','Nice! Now you know 1 metre equals 100 centimetres!')">✅ Got It! (+5💎)</button>
+      <button class="act-btn orange" onclick="openLab('lab3')">Next Toy ➡️</button>`;
+  }
+
+  else if (id === "lab3") {
+    labWLeft = 1000; labWRight = 0;
+    openStage("⚖️ Live Physics Seesaw!");
+    setRobo("Drop weights on the RIGHT pan and watch the seesaw REALLY swing! Can you balance the 1 kg (1000 g) watermelon?");
+    pz.innerHTML = `
+      ${buildSeesawSvg("lab", "1000 g", "0 g", "🍉", "⚖️", 1000, 0)}
+      <div class="q-chip">Tap OR Drag weights onto the seesaw! (1 kg = 1000 g)</div>
+      <div class="tray">
+        <button class="wt-btn" onpointerdown="startWeightDrag(event,50,'+50g')" onclick="dropLabWeight(50)">+50g</button>
+        <button class="wt-btn" onpointerdown="startWeightDrag(event,100,'+100g')" onclick="dropLabWeight(100)">+100g</button>
+        <button class="wt-btn" onpointerdown="startWeightDrag(event,200,'+200g')" onclick="dropLabWeight(200)">+200g</button>
+        <button class="wt-btn" onpointerdown="startWeightDrag(event,500,'+500g')" onclick="dropLabWeight(500)">+500g</button>
+        <button class="wt-btn kg" onpointerdown="startWeightDrag(event,1000,'+1kg')" onclick="dropLabWeight(1000)">+1kg</button>
+        <button class="wt-btn fun" onpointerdown="startWeightDrag(event,2000,'+2kg 🐶')" onclick="dropLabWeight(2000)">+2kg 🐶</button>
+        <button class="wt-btn fun" onclick="labWRight=0;sfxPop();updateSeesawLive('lab','1000 g','0 g','🍉','⚖️',1000,0)">Clear</button>
+      </div>`;
+    ft.innerHTML = `
+      <button class="act-btn green" onclick="finishLab('lab3','You mastered the physics seesaw! 1 kg equals 1000 g!')">✅ Got It! (+5💎)</button>
+      <button class="act-btn orange" onclick="openLab('lab4')">Next Toy ➡️</button>`;
+  }
+
+  else if (id === "lab4") {
+    labPour = 0;
+    openStage("🫗 Animated Splash Lab!");
+    setRobo("Tap a jug to watch it tilt and splash water into the beaker! Try to fill it to EXACTLY 1 Litre (1000 mL)!");
+    pz.innerHTML = `
+      <div class="q-chip">✨ 1 L = 1000 mL</div>
+      ${buildSplashSvg("labP", 0, 1000, "mL")}
+      <div class="tray">
+        <button class="act-btn blue" onclick="pourLabJug(100)">🫗 +100 mL</button>
+        <button class="act-btn blue" onclick="pourLabJug(200)">🫗 +200 mL</button>
+        <button class="act-btn purple" onclick="pourLabJug(500)">🫗 +500 mL</button>
+        <button class="act-btn gray" onclick="labPour=0;sfxPop();animateSplash('labP',0,1000,'mL')">Empty</button>
+      </div>`;
+    ft.innerHTML = `
+      <button class="act-btn green" onclick="finishLab('lab4','Splash-tastic! 1 litre equals 1000 millilitres!')">✅ Got It! (+5💎)</button>
+      <button class="act-btn orange" onclick="openLab('lab5')">Next Toy ➡️</button>`;
+  }
+
+  else if (id === "lab5") {
+    labMapCur = "SCHOOL"; labMapKm = 0; labMapEdges = [];
+    openStage("🚗 Town Road Racer (km)!");
+    setRobo("Tap a connected place to DRIVE the little car there and watch the km odometer count up!");
+    renderLabMapInner();
+    ft.innerHTML = `
+      <button class="act-btn gray" onclick="labMapCur='SCHOOL';labMapKm=0;labMapEdges=[];sfxPop();renderLabMapInner()">Restart Car</button>
+      <button class="act-btn green" onclick="finishLab('lab5','Zoom zoom! You can add kilometres like a pro!')">✅ Got It! (+5💎)</button>
+      <button class="act-btn purple" onclick="goMenu();switchTab('quiz')">🎮 Play Levels!</button>`;
+  }
+}
+
+function stretchRocket(v) {
+  document.getElementById("flameBar").style.width = v + "px";
+  tone(220 + Number(v) * 2.2, 0.04, "sine", 0, 0.05);
+}
+function slideRuler(v) {
+  document.getElementById("liveRuler").innerHTML = buildRulerSvg(Number(v), "crayon");
+  document.getElementById("rulerNum").textContent = v + " cm";
+  tone(320 + Number(v) * 40, 0.04, "triangle", 0, 0.05);
+}
+function dropLabWeight(g) {
+  labWRight += g;
+  sfxThud(g >= 1000);
+  updateSeesawLive("lab", "1000 g", labWRight + " g", "🍉", labWRight === 1000 ? "🎉" : "⚖️", 1000, labWRight);
+  if (labWRight === 1000) { sfxGood(); showToast("🎉 BALANCED! 1000 g = 1 kg!", "good"); }
+  else if (labWRight > 1000) showToast("Whoa, heavy! It slammed down!", "hint");
+}
+
+// DRAG-AND-DROP FOR WEIGHTS (MOUSE & TOUCH)
+function startWeightDrag(e, grams, label) {
+  if (e.button && e.button !== 0) return;
+  const startX = e.clientX, startY = e.clientY;
+  let moved = false, ghost = null;
+  const seesaw = document.getElementById("labSvg");
+
+  function onMove(ev) {
+    if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) {
+      moved = true;
+      ghost = document.createElement("div");
+      ghost.className = "drag-ghost";
+      ghost.textContent = label;
+      document.body.appendChild(ghost);
+    }
+    if (ghost) {
+      ghost.style.left = ev.clientX + "px";
+      ghost.style.top = ev.clientY + "px";
+      if (seesaw) {
+        const r = seesaw.getBoundingClientRect();
+        const over = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+        seesaw.classList.toggle("drop-glow", over);
+      }
+    }
+  }
+  function onUp(ev) {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    if (seesaw) seesaw.classList.remove("drop-glow");
+    if (ghost) {
+      ghost.remove();
+      if (seesaw) {
+        const r = seesaw.getBoundingClientRect();
+        if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+          dropLabWeight(grams);
+        }
+      }
+    }
+  }
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+}
+function pourLabJug(ml) {
+  labPour += ml;
+  sfxPour();
+  animateSplash("labP", labPour, 1000, "mL");
+  if (labPour === 1000) { setTimeout(() => { sfxGood(); confetti(); showToast("🎉 EXACTLY 1 LITRE!", "good"); }, 220); }
+  else if (labPour > 1000) { setTimeout(() => { sfxBad(); showToast("💦 Splashed over! Tap Empty.", "bad"); }, 220); }
+}
+function renderLabMapInner() {
+  document.getElementById("playZone").innerHTML = `
+    <div class="q-chip">🚗 At: <b>${labMapCur}</b> &nbsp;|&nbsp; Odometer: <b>${labMapKm} km</b></div>
+    ${buildMapSvg(labMapEdges, labMapCur, true)}`;
+}
+function driveTo(target) {
+  if (target === labMapCur) return;
+  const e = MAP_EDGES.find(x => (x.a === labMapCur && x.b === target) || (x.b === labMapCur && x.a === target));
+  if (!e) { sfxBad(); showToast("No direct road to " + target + "!", "bad"); return; }
+  sfxHonk();
+  labMapEdges.push([labMapCur, target]);
+  labMapCur = target;
+  labMapKm += e.km;
+  renderLabMapInner();
+  showToast(`+${e.km} km! Total: ${labMapKm} km`, "good");
+}
+
+// =========================================================
+// GAME LEVELS 1 TO 5 (SINGLE-WINDOW, ANIMATED, FULL SYLLABUS)
+// =========================================================
+let curLvl = null, qs = [], qi = 0, mistakes = 0, locked = false;
+
+function buildQs(id) {
+  if (id === "lvl1") return [
+    { type: "mcq", q: "Which is SHORTER?", hint: "Look for the smaller length!", opts: [["Big Pen","🖊️"],["Tiny Pencil","✏️"]], ans: 1 },
+    { type: "mcq", q: "Which is LONGER?", hint: "Scissors stretch further!", opts: [["Small Pin","📌"],["Big Scissors","✂️"]], ans: 1 },
+    { type: "mcq", q: "Which is HEAVIER?", hint: "Elephants are gigantic!", opts: [["Ant","🐜"],["Elephant","🐘"]], ans: 1 },
+    { type: "mcq", q: "Which is LIGHTER?", hint: "It floats in the air!", opts: [["Balloon","🎈"],["Brick","🧱"]], ans: 0 },
+    { type: "mcq", q: "Which holds MORE water?", opts: [["Half Cup","🥛"],["Full Jug","🫗"]], ans: 1 },
+    { type: "match", q: "Match body parts to their measuring name!", pairs: [
+      { id: "h", l: "🖐️ Open Hand", r: "handspan" },
+      { id: "f", l: "🦶 One Foot", r: "footspan" },
+      { id: "c", l: "💪 Elbow-Fingers", r: "cubit" },
+      { id: "s", l: "🏃 Big Step", r: "stride" }
+    ]}
+  ];
+  if (id === "lvl2") return [
+    { type: "mcq", q: "Read the ruler: ERASER length?", visual: buildRulerSvg(3, "eraser"), hint: "Follow the red line down!", opts: [["2 cm"],["3 cm"],["4 cm"],["5 cm"]], ans: 1 },
+    { type: "mcq", q: "Read the ruler: SHARPENER length?", visual: buildRulerSvg(1, "sharpener"), opts: [["1 cm"],["2 cm"],["3 cm"]], ans: 0 },
+    { type: "mcq", q: "Read the ruler: MARKER length?", visual: buildRulerSvg(6, "marker"), opts: [["5 cm"],["6 cm"],["7 cm"],["8 cm"]], ans: 1 },
+    { type: "mcq", q: "Read the ruler: CRAYON length?", visual: buildRulerSvg(4, "crayon"), opts: [["3 cm"],["4 cm"],["5 cm"]], ans: 1 },
+    { type: "mcq", q: "Which is MORE than 1 metre long?", opts: [["Shoe","👟"],["Book","📕"],["Aeroplane","✈️"],["Bowl","🥣"]], ans: 2 },
+    { type: "mcq", q: "Thickness of a book?", opts: [["cm"],["m"]], ans: 0 },
+    { type: "mcq", q: "Height of a building?", opts: [["cm"],["m"]], ans: 1 },
+    { type: "mcq", q: "How many cm make 1 metre?", opts: [["10 cm"],["100 cm"],["1000 cm"]], ans: 1 }
+  ];
+  if (id === "lvl3") return [
+    { type: "mcq", q: "Weight unit for a FEATHER?", opts: [["g","🪶"],["kg","🪶"]], ans: 0 },
+    { type: "mcq", q: "Weight unit for a BUS?", opts: [["g","🚌"],["kg","🚌"]], ans: 1 },
+    { type: "mcq", q: "Phone weighs about...", opts: [["150 g","📱"],["150 kg","📱"]], ans: 0 },
+    { type: "mcq", q: "Giraffe weighs about...", opts: [["800 g","🦒"],["800 kg","🦒"]], ans: 1 },
+    { type: "mcq", q: "Needle weighs about...", opts: [["2 g","🪡"],["2 kg","🪡"]], ans: 0 },
+    { type: "mcq", q: "200g + 500g = 300g + [ ? ]", visual: buildSeesawSvg("q3a","700 g","300g + ?","📦","❓",700,700), hint: "700 − 300 = ?", opts: [["200 g"],["400 g"],["700 g"]], ans: 1 },
+    { type: "mcq", q: "40g + 10g = 20g + [ ? ]", visual: buildSeesawSvg("q3b","50 g","20g + ?","📦","❓",50,50), hint: "50 − 20 = ?", opts: [["30 g"],["50 g"],["90 g"]], ans: 0 },
+    { type: "mcq", q: "400g + 400g = 600g + [ ? ]", visual: buildSeesawSvg("q3c","800 g","600g + ?","📦","❓",800,800), hint: "800 − 600 = ?", opts: [["200 g"],["300 g"],["500 g"]], ans: 0 }
+  ];
+  if (id === "lvl4") return [
+    { type: "mcq", q: "Unit for medicine in a spoon?", opts: [["mL","🥄"],["L","🥄"]], ans: 0 },
+    { type: "mcq", q: "Unit for water in a bathtub?", opts: [["mL","🛁"],["L","🛁"]], ans: 1 },
+    { type: "paint", q: "Paint RED (> 1 L) or GREEN (< 1 L)!", items: [
+      { em: "🏊", l: "Pool", t: "red" }, { em: "🥄", l: "Spoon", t: "green" },
+      { em: "🪣", l: "Bucket", t: "red" }, { em: "🥤", l: "Cup", t: "green" },
+      { em: "🐠", l: "Fish Tank", t: "red" }, { em: "🧴", l: "Med Bottle", t: "green" }
+    ]},
+    { type: "pour8", q: "Fill the 8 L jar with 2 L and 1 L jugs!" },
+    { type: "mcq", q: "Need 10 L milk. Packets are 1 L each. How many?", opts: [["5"],["8"],["10"],["12"]], ans: 2 }
+  ];
+  if (id === "lvl5") return [
+    { type: "seesaw", q: "Balance Sunny (30 kg) on the live seesaw!", target: 30, friends: [
+      { n: "Ram", kg: 15, em: "👦" }, { n: "Danny", kg: 15, em: "🧒" },
+      { n: "Rosy", kg: 5, em: "👧" }, { n: "Nayan", kg: 12, em: "🧑" },
+      { n: "Ann", kg: 8, em: "👧" }, { n: "Sita", kg: 10, em: "👩" }
+    ]},
+    { type: "mcq", q: "Anil gave 3 mugs of milk, but the NEW pot isn't full! Why?", visual: `<div style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;"><span style="font-size:2.4rem;" class="float-slow">🚲🥛</span>${buildSplashSvg("pot", 600, 1000, "mL")}</div>`, hint: "Did the milk disappear or is the pot bigger?", opts: [["Less milk"],["New pot is BIGGER!"],["Mugs shrank"]], ans: 1 },
+    { type: "mcq", q: "SCHOOL → LIBRARY (2) → POOL (4) → HOME (1) = ? km", visual: buildMapSvg([["SCHOOL","LIBRARY"],["LIBRARY","POOL"],["POOL","HOME"]], "HOME"), hint: "2 + 4 + 1 = ?", opts: [["5 km"],["6 km"],["7 km"],["8 km"]], ans: 2 },
+    { type: "mcq", q: "HOME → PARK: Pool route (3 km) vs Gym route (5 km). Shorter?", visual: buildMapSvg([["HOME","POOL"],["POOL","PARK"]], "PARK"), opts: [["Lalitha via Pool (3 km)"],["Arun via Gym (5 km)"]], ans: 0 }
+  ];
+  return [];
+}
+
+function startLevel(id) {
+  sfxPop();
+  curLvl = LEVELS.find(l => l.id === id);
+  qs = buildQs(id); qi = 0; mistakes = 0;
+  openStage(`${curLvl.em} ${curLvl.t}`, true);
+  renderQ();
+}
+
+function renderQ() {
+  locked = false;
+  if (qi >= qs.length) return finishLevel();
+  const item = qs[qi];
+  document.getElementById("progFill").style.width = Math.round((qi / qs.length) * 100) + "%";
+  document.getElementById("qPill").textContent = `${qi + 1}/${qs.length}`;
+  setRobo(item.q);
+
+  const pz = document.getElementById("playZone");
+  const ft = document.getElementById("stageFoot");
+  ft.innerHTML = item.hint ? `<button class="act-btn orange" onclick="showToast('💡 ${item.hint.replace(/'/g,'')}','hint')">💡 Hint</button>` : "";
+
+  if (item.type === "mcq") {
+    const cls = item.opts.length === 2 ? "opt-grid two" : "opt-grid";
+    pz.innerHTML = `
+      <p class="q-heading">${item.q}</p>
+      ${item.visual || ""}
+      <div class="${cls}">
+        ${item.opts.map((o, i) => `<button class="opt-btn" id="o-${i}" onclick="pick(${i})">${o[1] ? `<span class="opt-em">${o[1]}</span>` : ""}<span>${o[0]}</span></button>`).join("")}
+      </div>`;
+  } else if (item.type === "match") {
+    setupMatch(pz, item);
+  } else if (item.type === "paint") {
+    setupPaint(pz, item);
+  } else if (item.type === "pour8") {
+    setupPour8(pz, item);
+  } else if (item.type === "seesaw") {
+    setupSeesaw(pz, item);
+  }
+}
+
+function nextBtnHtml() {
+  return `<button class="act-btn green" onclick="qi++;sfxPop();renderQ()">Next ➡️</button>`;
+}
+
+function pick(i) {
+  if (locked) return;
+  const item = qs[qi], b = document.getElementById("o-" + i);
+  if (i === item.ans) {
+    locked = true; b.classList.add("ok"); sfxGood();
+    showToast("🎉 Yay! Correct!", "good");
+    document.getElementById("stageFoot").innerHTML = nextBtnHtml();
+  } else {
+    mistakes++; b.classList.add("no"); sfxBad();
+    showToast("😅 Try another one!", "bad");
+    setTimeout(() => b.classList.remove("no"), 450);
+  }
+}
+
+// MATCH
+let mSel = null, mDone = {};
+function setupMatch(pz, item) {
+  mSel = null; mDone = {};
+  const sr = [...item.pairs].sort((a, b) => a.r.localeCompare(b.r));
+  pz.innerHTML = `<p class="q-heading">${item.q}</p>
+    <div class="match-grid">
+      <div class="match-col">${item.pairs.map(p => `<button class="opt-btn" id="ml-${p.id}" onclick="tapML('${p.id}')">${p.l}</button>`).join("")}</div>
+      <div class="match-col">${sr.map(p => `<button class="opt-btn" id="mr-${p.id}" onclick="tapMR('${p.id}')">${p.r}</button>`).join("")}</div>
+    </div>`;
+}
+function tapML(id) {
+  if (mDone[id]) return; sfxPop();
+  document.querySelectorAll("[id^='ml-']").forEach(x => x.classList.remove("sel"));
+  mSel = id; document.getElementById("ml-" + id).classList.add("sel");
+}
+function tapMR(id) {
+  if (!mSel || mDone[id]) return;
+  if (mSel === id) {
+    mDone[id] = true;
+    document.getElementById("ml-" + id).classList.replace("sel", "ok");
+    document.getElementById("mr-" + id).classList.add("ok");
+    mSel = null; sfxGood();
+    if (Object.keys(mDone).length === qs[qi].pairs.length) {
+      showToast("🎉 All matched!", "good");
+      document.getElementById("stageFoot").innerHTML = nextBtnHtml();
+    }
+  } else { mistakes++; sfxBad(); showToast("😅 Nope, try again!", "bad"); }
+}
+
+// PAINT
+let brush = "red", pDone = {};
+function setupPaint(pz, item) {
+  brush = "red"; pDone = {};
+  pz.innerHTML = `<p class="q-heading">${item.q}</p>
+    <div class="tray">
+      <button class="act-btn red" id="brR" onclick="brush='red';sfxPop();this.style.outline='4px solid #ffca28';document.getElementById('brG').style.outline='none'" style="outline:4px solid #ffca28;">🔴 > 1 L</button>
+      <button class="act-btn green" id="brG" onclick="brush='green';sfxPop();this.style.outline='4px solid #ffca28';document.getElementById('brR').style.outline='none'">🟢 < 1 L</button>
+    </div>
+    <div class="opt-grid" style="grid-template-columns:repeat(3,1fr);">
+      ${item.items.map((it, i) => `<button class="opt-btn" id="pt-${i}" onclick="tapPaint(${i},'${it.t}')"><span class="opt-em">${it.em}</span><span>${it.l}</span></button>`).join("")}
+    </div>`;
+}
+function tapPaint(i, target) {
+  if (brush === target) {
+    pDone[i] = true; sfxGood();
+    const b = document.getElementById("pt-" + i);
+    b.classList.remove("paint-red", "paint-green");
+    b.classList.add(target === "red" ? "paint-red" : "paint-green");
+    if (Object.keys(pDone).length === qs[qi].items.length) {
+      showToast("🎉 All painted!", "good");
+      document.getElementById("stageFoot").innerHTML = nextBtnHtml();
+    }
+  } else {
+    mistakes++; sfxBad();
+    showToast(brush === "red" ? "Try the GREEN brush (< 1 L)!" : "Try the RED brush (> 1 L)!", "bad");
+  }
+}
+
+// POUR 8 L
+let p8 = 0;
+function setupPour8(pz, item) {
+  p8 = 0;
+  pz.innerHTML = `<p class="q-heading">${item.q}</p>
+    ${buildSplashSvg("q8", 0, 8, "L")}
+    <div class="tray">
+      <button class="act-btn blue" onclick="addP8(2)">🫗 +2 L</button>
+      <button class="act-btn purple" onclick="addP8(1)">🫗 +1 L</button>
+      <button class="act-btn gray" onclick="p8=0;sfxPop();animateSplash('q8',0,8,'L');document.getElementById('stageFoot').innerHTML=''">Empty</button>
+    </div>`;
+}
+function addP8(l) {
+  p8 += l; sfxPour(); animateSplash("q8", p8, 8, "L");
+  if (p8 === 8) { setTimeout(() => { sfxGood(); confetti(); showToast("🎉 Exactly 8 L!", "good"); document.getElementById("stageFoot").innerHTML = nextBtnHtml(); }, 220); }
+  else if (p8 > 8) { mistakes++; setTimeout(() => { sfxBad(); showToast("💦 Too much! Tap Empty.", "bad"); }, 220); }
+}
+
+// LIVE SUNNY SEESAW (SMOOTH PHYSICS MOTION!)
+let selFr = [];
+function setupSeesaw(pz, item) {
+  selFr = [];
+  pz.innerHTML = `<p class="q-heading">${item.q}</p>
+    ${buildSeesawSvg("sun", "30 kg", "0 kg", "🧒", "❓", 30, 0)}
+    <div class="opt-grid" style="grid-template-columns:repeat(3,1fr);">
+      ${item.friends.map((f, i) => `<button class="opt-btn" id="fr-${i}" onclick="toggleFr(${i})"><span class="opt-em">${f.em}</span><span>${f.n} ${f.kg}kg</span></button>`).join("")}
+    </div>`;
+}
+function toggleFr(i) {
+  const item = qs[qi];
+  const pos = selFr.indexOf(i);
+  const b = document.getElementById("fr-" + i);
+  if (pos >= 0) { selFr.splice(pos, 1); b.classList.remove("sel"); }
+  else { selFr.push(i); b.classList.add("sel"); }
+  const sum = selFr.reduce((s, idx) => s + item.friends[idx].kg, 0);
+  sfxThud(sum >= 25);
+  updateSeesawLive("sun", "30 kg", sum + " kg", "🧒", sum === 30 ? "🎉" : (selFr.length ? "👦" : "❓"), 30, sum);
+  if (sum === 30) {
+    sfxGood(); confetti(); showToast("🎉 BALANCED AT 30 kg!", "good");
+    document.getElementById("stageFoot").innerHTML = nextBtnHtml();
+  } else {
+    document.getElementById("stageFoot").innerHTML = "";
+    if (sum > 30) { mistakes++; showToast("Too heavy (" + sum + " kg)!", "bad"); }
+  }
+}
+
+// FINISH LEVEL
+function finishLevel() {
+  const stars = mistakes <= 1 ? 3 : (mistakes <= 3 ? 2 : 1);
+  if (stars > (state.stars[curLvl.id] || 0)) state.stars[curLvl.id] = stars;
+  saveL10(); addGems(curLvl.gems);
+  sfxWin(); confetti();
+  document.getElementById("progFill").style.width = "100%";
+  setRobo(`You beat ${curLvl.t} and won ${stars} stars and ${curLvl.gems} gems!`);
+  const ni = LEVELS.findIndex(l => l.id === curLvl.id) + 1;
+  const nLv = LEVELS[ni];
+  document.getElementById("playZone").innerHTML = `
+    <div style="font-size:3rem;letter-spacing:6px;">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</div>
+    <h2 style="margin:0;color:#4a148c;font-size:1.6rem;">🎉 ${curLvl.t} Complete!</h2>
+    <div class="q-chip">+${curLvl.gems} 💎 Shared Gems Won!</div>`;
+  document.getElementById("stageFoot").innerHTML = `
+    <button class="act-btn purple" onclick="startLevel('${curLvl.id}')">🔁 Again</button>
+    ${nLv ? `<button class="act-btn green" onclick="startLevel('${nLv.id}')">▶️ ${nLv.t}</button>` : `<button class="act-btn orange" onclick="goMenu()">🏆 Menu</button>`}`;
+}
+
+renderMenu();
+</script>
+</body>
+</html>
