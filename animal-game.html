@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Safari Jeep Animal Adventure! 🚙🦁</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Fredoka", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      min-height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #29b6f6 0%, #81d4fa 38%, #66bb6a 38%, #2e7d32 100%);
+      display: flex;
+      flex-direction: column;
+      touch-action: manipulation;
+      position: relative;
+    }
+
+    body.disco {
+      animation: discoGlow 0.5s infinite alternate;
+    }
+    @keyframes discoGlow {
+      from { filter: hue-rotate(0deg) saturate(1.25); }
+      to   { filter: hue-rotate(42deg) saturate(1.4); }
+    }
+
+    /* Camera flash overlay */
+    #flash {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      transition: opacity 0.12s;
+    }
+    #flash.snap { opacity: 0.85; }
+
+    /* Top Bar */
+    .topbar {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mode-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.96);
+      border: 4px solid #fff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #1b5e20;
+      cursor: pointer;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-btn.active {
+      background: linear-gradient(180deg, #ffea00, #ff9100);
+      color: #4e342e;
+      transform: scale(1.06);
+      box-shadow: 0 5px 0 #e65100;
+    }
+    .score-pill {
+      background: linear-gradient(135deg, #fff8e1, #ffca28);
+      border: 4px solid #fff;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #4e342e;
+      box-shadow: 0 5px 0 #e65100;
+    }
+
+    /* Live Banner */
+    .banner {
+      position: relative;
+      z-index: 25;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border: 4px solid #ffea00;
+      border-radius: 999px;
+      padding: 7px 22px;
+      font-size: clamp(1.1rem, 3.4vw, 1.55rem);
+      font-weight: 900;
+      color: #e65100;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.14);
+      text-align: center;
+    }
+
+    /* ===========================
+       MODE 1: LIVE SAFARI WORLD
+       =========================== */
+    .safari-world {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      display: none;
+    }
+    .safari-world.active { display: block; }
+
+    .sun {
+      position: absolute;
+      top: 12px;
+      right: 40px;
+      font-size: 4.2rem;
+      animation: spinSun 12s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spinSun {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .scroll-layer {
+      position: absolute;
+      left: 0;
+      display: flex;
+      white-space: nowrap;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .clouds-layer {
+      top: 8px;
+      font-size: 3.4rem;
+      gap: 110px;
+      animation: scrollX 22s linear infinite;
+    }
+
+    .hills-layer {
+      top: 24%;
+      width: 200%;
+      height: 110px;
+      background-image:
+        radial-gradient(ellipse 140px 80px at 90px 110px, #66bb6a 98%, transparent 100%),
+        radial-gradient(ellipse 190px 95px at 310px 110px, #43a047 98%, transparent 100%),
+        radial-gradient(ellipse 150px 75px at 540px 110px, #66bb6a 98%, transparent 100%);
+      background-size: 640px 110px;
+      background-repeat: repeat-x;
+      animation: scrollHills 14s linear infinite;
+    }
+
+    .trees-layer {
+      top: 22%;
+      font-size: 4.6rem;
+      gap: 80px;
+      animation: scrollX 9s linear infinite;
+    }
+
+    .dirt-road {
+      position: absolute;
+      bottom: 18%;
+      left: 0;
+      right: 0;
+      height: 110px;
+      background: linear-gradient(180deg, #d7a86e 0%, #b07d47 100%);
+      border-top: 8px solid #8bc34a;
+      border-bottom: 8px solid #5d4037;
+    }
+
+    .road-pebbles {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 200%;
+      height: 8px;
+      background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 40px, transparent 40px 96px);
+      animation: scrollPebbles 2s linear infinite;
+    }
+
+    body.speed-turbo .trees-layer { animation-duration: 3.2s; }
+    body.speed-turbo .road-pebbles { animation-duration: 0.55s; }
+    body.speed-turbo .hills-layer { animation-duration: 5s; }
+
+    @keyframes scrollX {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes scrollHills {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-640px); }
+    }
+    @keyframes scrollPebbles {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-96px); }
+    }
+
+    /* Moving Jungle Animals! */
+    .roam-animal {
+      position: absolute;
+      right: -140px;
+      font-size: 5.2rem;
+      cursor: pointer;
+      z-index: 15;
+      filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.28));
+      animation: walkLeft linear forwards;
+      transition: transform 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .roam-animal .animal-tag {
+      font-size: 0.95rem;
+      font-weight: 900;
+      background: #fff;
+      color: #1b5e20;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 2px solid #66bb6a;
+      margin-top: -8px;
+    }
+    .roam-animal.snapped {
+      animation: jumpCheer 0.6s ease forwards !important;
+    }
+    @keyframes walkLeft {
+      0%   { transform: translateX(0) translateY(0) rotate(-3deg); }
+      25%  { transform: translateX(-30vw) translateY(-18px) rotate(4deg); }
+      50%  { transform: translateX(-60vw) translateY(0) rotate(-3deg); }
+      75%  { transform: translateX(-90vw) translateY(-18px) rotate(4deg); }
+      100% { transform: translateX(-130vw) translateY(0); }
+    }
+    @keyframes jumpCheer {
+      0%   { transform: scale(1) translateY(0); opacity: 1; }
+      45%  { transform: scale(1.45) translateY(-60px) rotate(12deg); opacity: 1; }
+      100% { transform: scale(1.1) translateY(-100px); opacity: 0; }
+    }
+
+    /* Bouncing Safari Jeep! */
+    .jeep-wrap {
+      position: absolute;
+      bottom: 20%;
+      left: 16px;
+      z-index: 18;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      cursor: pointer;
+      animation: jeepBounce 0.36s infinite alternate ease-in-out;
+    }
+    .rescue-trailer {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 3px solid #ff9800;
+      border-radius: 18px;
+      padding: 2px 8px;
+      font-size: 2rem;
+      min-height: 44px;
+      box-shadow: 0 5px 8px rgba(0, 0, 0, 0.2);
+    }
+    .rescue-badge {
+      position: absolute;
+      top: -18px;
+      background: #ff1744;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      animation: pulseRescue 0.45s infinite alternate;
+    }
+    @keyframes pulseRescue {
+      from { transform: scale(1); }
+      to   { transform: scale(1.18); }
+    }
+    .gift-drop {
+      position: absolute;
+      top: -90px;
+      font-size: 4rem;
+      cursor: pointer;
+      z-index: 22;
+      filter: drop-shadow(0 8px 8px rgba(0,0,0,0.28));
+      animation: dropGift 6.5s linear forwards;
+    }
+    @keyframes dropGift {
+      0%   { transform: translateY(0) rotate(-10deg); }
+      50%  { transform: translateY(42vh) rotate(10deg); }
+      100% { transform: translateY(105vh) rotate(-8deg); }
+    }
+    .jeep-body {
+      font-size: 5.5rem;
+      transform: scaleX(-1);
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+    }
+    @keyframes jeepBounce {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-5px); }
+    }
+    body.speed-turbo .jeep-wrap {
+      animation-duration: 0.14s;
+    }
+
+    /* Safari Bottom Controls & Sticker Album */
+    .safari-controls {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ctrl-btn {
+      border: 4px solid #fff;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22);
+    }
+    .ctrl-btn:active { transform: translateY(4px); }
+    .btn-honk { background: linear-gradient(180deg, #ffca28, #f57c00); }
+    .btn-turbo { background: linear-gradient(180deg, #ff5252, #d50000); }
+
+    .album {
+      background: rgba(255, 255, 255, 0.92);
+      border: 4px solid #fff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.55rem;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14);
+      min-height: 48px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    /* ===========================
+       MODE 2: DANCE PARTY!
+       =========================== */
+    .dance-stage {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 16px;
+      z-index: 10;
+    }
+    .dance-stage.active { display: flex; }
+
+    .dancers-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      max-width: 780px;
+      width: 100%;
+    }
+    .dancer {
+      background: rgba(255, 255, 255, 0.95);
+      border: 5px solid #fff;
+      border-radius: 28px;
+      padding: 14px 8px;
+      font-size: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.16);
+      animation: idleDance 0.8s infinite alternate ease-in-out;
+    }
+    .dancer:nth-child(2n) { animation-delay: 0.2s; }
+    .dancer:nth-child(3n) { animation-delay: 0.4s; }
+    @keyframes idleDance {
+      from { transform: rotate(-7deg) translateY(0); }
+      to   { transform: rotate(7deg) translateY(-10px); }
+    }
+    .dancer.super-spin {
+      animation: spinBurst 0.55s ease !important;
+      border-color: #ffea00;
+    }
+    @keyframes spinBurst {
+      0%   { transform: scale(1) rotate(0deg); }
+      50%  { transform: scale(1.35) rotate(180deg); }
+      100% { transform: scale(1) rotate(360deg); }
+    }
+
+    /* ===========================
+       MODE 3: BUSH SURPRISE
+       =========================== */
+    .bush-stage {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 16px;
+      z-index: 10;
+    }
+    .bush-stage.active { display: flex; }
+
+    .bush-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 660px;
+      width: 100%;
+    }
+    .bush {
+      height: 155px;
+      background: linear-gradient(180deg, #66bb6a, #2e7d32);
+      border: 6px solid #fff;
+      border-radius: 34px;
+      font-size: 4.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.16);
+      animation: bushShake 0.85s infinite ease-in-out;
+    }
+    .bush.open {
+      background: #fffde7;
+      border-color: #ffca28;
+      animation: spinBurst 0.5s ease;
+    }
+    @keyframes bushShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg) scale(1.03); }
+      75% { transform: rotate(6deg) scale(1.03); }
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    @media (max-width: 600px) {
+      .dancers-grid { grid-template-columns: repeat(2, 1fr); }
+      .bush-grid { grid-template-columns: repeat(2, 1fr); }
+      .roam-animal { font-size: 4rem; }
+      .jeep-body { font-size: 4.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="flash"></div>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="topbar">
+    <div class="mode-pills">
+      <button class="pill-btn active" data-mode="safari">🚙 Safari Ride!</button>
+      <button class="pill-btn" data-mode="dance">💃 Dance Party!</button>
+      <button class="pill-btn" data-mode="bush">🌿 Bush Surprise!</button>
+      <a class="pill-btn" href="index.html" style="color: #0277bd;">🏎️ Games</a>
+    </div>
+    <div class="score-pill">📷 <span id="photoCount">0</span></div>
+  </div>
+
+  <div class="banner" id="banner">Tap the jungle animals as we drive! 🚙🦁</div>
+
+  <!-- MODE 1: LIVE SAFARI JEEP RIDE -->
+  <div class="safari-world active" id="modeSafari">
+    <div class="sun">🌞</div>
+    <div class="scroll-layer clouds-layer">☁️ ☁️ ☁️ ☁️ ☁️ ☁️ ☁️ ☁️</div>
+    <div class="hills-layer"></div>
+    <div class="scroll-layer trees-layer">🌴 🌳 🌲 🌴 🌳 🌲 🌴 🌳 🌲 🌴 🌳</div>
+    <div class="dirt-road"><div class="road-pebbles"></div></div>
+
+    <div class="jeep-wrap" id="safariJeep" title="Beep beep!">
+      <div class="rescue-trailer" id="rescueTrailer" title="Rescued Animals!">
+        <span style="font-size: 0.85rem; font-weight: 900; color: #e65100;">🚑</span>
+      </div>
+      <div class="jeep-body">🚙</div>
+    </div>
+
+    <div class="safari-controls">
+      <div style="display: flex; gap: 10px;">
+        <button class="ctrl-btn btn-honk" id="btnHonk">📯 BEEP BEEP!</button>
+        <button class="ctrl-btn btn-turbo" id="btnTurbo">🔥 TURBO JEEP!</button>
+      </div>
+      <div class="album" id="album" title="Animals you snapped!">
+        <span style="font-size: 0.95rem; font-weight: 900; color: #64748b;">Album:</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODE 2: DANCE PARTY -->
+  <div class="dance-stage" id="modeDance">
+    <div class="dancers-grid" id="dancersGrid"></div>
+    <button class="ctrl-btn btn-turbo" id="btnBeat" style="font-size: 1.35rem; padding: 14px 30px;">🎵 PARTY JUMP!! 🎉</button>
+  </div>
+
+  <!-- MODE 3: BUSH SURPRISE -->
+  <div class="bush-stage" id="modeBush">
+    <div class="bush-grid" id="bushGrid"></div>
+    <button class="ctrl-btn btn-honk" id="btnHideAgain" style="font-size: 1.25rem; padding: 12px 26px;">🌿 Hide Animals Again!</button>
+  </div>
+
+  <script>
+    const ANIMALS = [
+      { name: "Lion",     emoji: "🦁", sound: "ROOOAAR!",     treat: "🥩" },
+      { name: "Monkey",   emoji: "🐵", sound: "Ooh ooh ah!",  treat: "🍌" },
+      { name: "Elephant", emoji: "🐘", sound: "PAWOOO!",      treat: "🥜" },
+      { name: "Giraffe",  emoji: "🦒", sound: "Yum leaves!",  treat: "🌿" },
+      { name: "Zebra",    emoji: "🦓", sound: "Neigh!",       treat: "🌾" },
+      { name: "Tiger",    emoji: "🐯", sound: "Grrrr!",       treat: "⭐" },
+      { name: "Hippo",    emoji: "🦛", sound: "Splash!",      treat: "🍉" },
+      { name: "Panda",    emoji: "🐼", sound: "Yippee!",      treat: "🎋" }
+    ];
+
+    let photos = 0;
+    let mode = "safari";
+    let turbo = false;
+    let spawnTimer = null;
+    const collected = new Set();
+
+    // Audio
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playTone(freq, dur, type = "triangle", vol = 0.16, slide = null) {
+      const ctx = getCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, now);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + dur);
+    }
+
+    function honkSound() {
+      playTone(392, 0.12, "sawtooth", 0.08);
+      playTone(494, 0.12, "sawtooth", 0.08);
+      setTimeout(() => {
+        playTone(392, 0.15, "sawtooth", 0.08);
+        playTone(494, 0.15, "sawtooth", 0.08);
+      }, 150);
+    }
+
+    function cameraSnapSound() {
+      playTone(900, 0.05, "square", 0.1, 200);
+      setTimeout(() => playTone(660, 0.16, "triangle", 0.16, 1046), 70);
+    }
+
+    function engineRoarSound() {
+      const ctx = getCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(65, now);
+      o.frequency.exponentialRampToValueAtTime(160, now + 0.32);
+      o.frequency.exponentialRampToValueAtTime(85, now + 0.6);
+      g.gain.setValueAtTime(0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 0.64);
+    }
+
+    function rescueSirenSound() {
+      playTone(640, 0.14, "sine", 0.14, 880);
+      setTimeout(() => playTone(880, 0.16, "sine", 0.14, 640), 150);
+      setTimeout(() => playTone(784, 0.22, "triangle", 0.16, 1046), 310);
+    }
+
+    function speak(text) {
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.rate = 1.02;
+          u.pitch = 1.3;
+          window.speechSynthesis.speak(u);
+        }
+      } catch {}
+    }
+
+    // Sparkles + emoji treats burst
+    const fx = document.getElementById("fxCanvas");
+    const ctx = fx.getContext("2d");
+    let parts = [];
+    let raf = null;
+
+    function burst(x, y, emoji = "⭐", n = 28) {
+      fx.width = window.innerWidth;
+      fx.height = window.innerHeight;
+      const cols = ["#ffea00", "#00e676", "#ff4081", "#40c4ff", "#ff9100"];
+      for (let i = 0; i < n; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 4 + Math.random() * 8;
+        parts.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 3,
+          r: 6 + Math.random() * 6,
+          c: cols[Math.floor(Math.random() * cols.length)],
+          emoji: i < 7 ? emoji : null,
+          life: 1
+        });
+      }
+      if (!raf) tickFX();
+    }
+    function tickFX() {
+      ctx.clearRect(0, 0, fx.width, fx.height);
+      parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.24; p.life -= 0.025; });
+      parts = parts.filter(p => p.life > 0);
+      parts.forEach(p => {
+        ctx.globalAlpha = p.life;
+        if (p.emoji) {
+          ctx.font = "34px sans-serif";
+          ctx.fillText(p.emoji, p.x, p.y);
+        } else {
+          ctx.fillStyle = p.c;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.globalAlpha = 1;
+      if (parts.length) raf = requestAnimationFrame(tickFX);
+      else raf = null;
+    }
+
+    function flashScreen() {
+      const f = document.getElementById("flash");
+      f.classList.add("snap");
+      setTimeout(() => f.classList.remove("snap"), 120);
+    }
+
+    function addPhoto(animal) {
+      photos++;
+      document.getElementById("photoCount").textContent = photos;
+      if (!collected.has(animal.emoji)) {
+        collected.add(animal.emoji);
+        const span = document.createElement("span");
+        span.textContent = animal.emoji;
+        document.getElementById("album").appendChild(span);
+      }
+    }
+
+    // ===========================
+    // MODE 1: LIVE SAFARI SPAWNER
+    // ===========================
+    let giftTimer = null;
+
+    function spawnGift() {
+      if (mode !== "safari") return;
+      const world = document.getElementById("modeSafari");
+      const g = document.createElement("div");
+      g.className = "gift-drop";
+      g.style.left = (22 + Math.random() * 58) + "vw";
+      g.textContent = "🎁";
+      g.onpointerdown = () => {
+        const a = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+        const r = g.getBoundingClientRect();
+        flashScreen();
+        rescueSirenSound();
+        burst(r.left + r.width / 2, r.top + r.height / 2, a.emoji, 50);
+        addPhoto(a);
+        document.getElementById("banner").textContent = `SURPRISE!! ${a.emoji} ${a.name} popped out! 🎉`;
+        speak(`Surprise! It's a ${a.name}! ${a.sound}`);
+        g.remove();
+      };
+      g.addEventListener("animationend", () => g.remove());
+      world.appendChild(g);
+    }
+
+    function spawnSafariAnimal() {
+      if (mode !== "safari") return;
+      const world = document.getElementById("modeSafari");
+      const a = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+      const needsRescue = Math.random() < 0.45;
+      const el = document.createElement("div");
+      el.className = "roam-animal";
+      el.style.bottom = (20 + Math.random() * 22) + "%";
+      el.style.animationDuration = (turbo ? 4.2 : 7.5 + Math.random() * 2.5) + "s";
+      el.innerHTML = `${needsRescue ? '<span class="rescue-badge">🆘 RESCUE!</span>' : ''}<span>${a.emoji}</span><span class="animal-tag">${a.name}</span>`;
+
+      el.onpointerdown = () => {
+        if (el.classList.contains("snapped")) return;
+        el.classList.add("snapped");
+        const r = el.getBoundingClientRect();
+        flashScreen();
+        if (needsRescue) {
+          rescueSirenSound();
+          burst(r.left + r.width / 2, r.top + r.height / 2, "❤️", 42);
+          const trailer = document.getElementById("rescueTrailer");
+          if (trailer.children.length < 7) {
+            const rider = document.createElement("span");
+            rider.textContent = a.emoji;
+            trailer.appendChild(rider);
+          }
+          document.getElementById("banner").textContent = `RESCUED!! ${a.emoji} ${a.name} is safe in the Jeep! 🚑❤️`;
+          speak(`Yay! You rescued the ${a.name}!`);
+        } else {
+          cameraSnapSound();
+          burst(r.left + r.width / 2, r.top + r.height / 2, a.treat, 34);
+          document.getElementById("banner").textContent = `SNAP! ${a.emoji} ${a.name} says "${a.sound}"!`;
+          speak(`${a.name}! ${a.sound}`);
+        }
+        addPhoto(a);
+        setTimeout(() => el.remove(), 600);
+      };
+
+      el.addEventListener("animationend", () => el.remove());
+      world.appendChild(el);
+    }
+
+    function startSafari() {
+      stopSafari();
+      document.getElementById("banner").textContent = "RESCUE animals & pop 🎁 gifts! 🚙🦁";
+      spawnSafariAnimal();
+      setTimeout(spawnSafariAnimal, 900);
+      spawnTimer = setInterval(spawnSafariAnimal, turbo ? 1250 : 1950);
+      giftTimer = setInterval(spawnGift, 4600);
+    }
+    function stopSafari() {
+      if (spawnTimer) clearInterval(spawnTimer);
+      if (giftTimer) clearInterval(giftTimer);
+      spawnTimer = null;
+      giftTimer = null;
+    }
+
+    function honkAction() {
+      honkSound();
+      document.getElementById("banner").textContent = "BEEP BEEP!! Watch out animals! 📯🚙";
+      speak("Beep beep!");
+      burst(100, window.innerHeight * 0.65, "🎶", 18);
+    }
+    document.getElementById("btnHonk").onclick = honkAction;
+    document.getElementById("safariJeep").onclick = honkAction;
+
+    document.getElementById("btnTurbo").onclick = () => {
+      turbo = !turbo;
+      document.body.classList.toggle("speed-turbo", turbo);
+      document.getElementById("btnTurbo").textContent = turbo ? "🐢 NORMAL SPEED" : "🔥 TURBO JEEP!";
+      engineRoarSound();
+      if (mode === "safari") startSafari();
+    };
+
+    // ===========================
+    // MODE 2: ANIMAL DANCE PARTY!
+    // ===========================
+    function buildDancers() {
+      const grid = document.getElementById("dancersGrid");
+      grid.innerHTML = "";
+      ANIMALS.forEach(a => {
+        const d = document.createElement("div");
+        d.className = "dancer";
+        d.textContent = a.emoji;
+        d.onpointerdown = () => {
+          d.classList.remove("super-spin");
+          void d.offsetWidth;
+          d.classList.add("super-spin");
+          const r = d.getBoundingClientRect();
+          playTone(440 + Math.random() * 440, 0.2, "triangle", 0.18, 980);
+          burst(r.left + r.width / 2, r.top + r.height / 2, "🎵", 26);
+          document.getElementById("banner").textContent = `${a.emoji} ${a.name} DANCE!! ${a.sound}`;
+          speak(`${a.name}! ${a.sound}`);
+        };
+        grid.appendChild(d);
+      });
+    }
+
+    document.getElementById("btnBeat").onclick = () => {
+      document.body.classList.add("disco");
+      document.querySelectorAll(".dancer").forEach(d => {
+        d.classList.remove("super-spin");
+        void d.offsetWidth;
+        d.classList.add("super-spin");
+      });
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18, "triangle", 0.18), i * 90));
+      burst(window.innerWidth / 2, window.innerHeight / 2, "🎉", 50);
+      speak("Dance party! Woohoo!");
+      setTimeout(() => document.body.classList.remove("disco"), 1400);
+    };
+
+    // ===========================
+    // MODE 3: BUSH SURPRISE
+    // ===========================
+    function buildBushes() {
+      const grid = document.getElementById("bushGrid");
+      grid.innerHTML = "";
+      const list = [...ANIMALS].sort(() => Math.random() - 0.5).slice(0, 6);
+      list.forEach(a => {
+        const b = document.createElement("div");
+        b.className = "bush";
+        b.textContent = "🌿";
+        b.onpointerdown = () => {
+          if (b.classList.contains("open")) {
+            speak(`${a.name}! ${a.sound}`);
+            burst(b.getBoundingClientRect().left + 70, b.getBoundingClientRect().top + 70, a.treat, 18);
+            return;
+          }
+          b.classList.add("open");
+          b.textContent = a.emoji;
+          flashScreen();
+          cameraSnapSound();
+          addPhoto(a);
+          const r = b.getBoundingClientRect();
+          burst(r.left + r.width / 2, r.top + r.height / 2, "⭐", 32);
+          document.getElementById("banner").textContent = `PEEK-A-BOO! ${a.name}! ${a.sound}`;
+          speak(`Peek a boo! ${a.name}! ${a.sound}`);
+        };
+        grid.appendChild(b);
+      });
+    }
+    document.getElementById("btnHideAgain").onclick = buildBushes;
+
+    // Mode switching
+    document.querySelectorAll(".pill-btn[data-mode]").forEach(btn => {
+      btn.onclick = () => {
+        mode = btn.dataset.mode;
+        document.querySelectorAll(".pill-btn[data-mode]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".safari-world, .dance-stage, .bush-stage").forEach(s => s.classList.remove("active"));
+
+        if (mode === "safari") {
+          document.getElementById("modeSafari").classList.add("active");
+          startSafari();
+        } else {
+          stopSafari();
+          document.querySelectorAll(".roam-animal").forEach(a => a.remove());
+          if (mode === "dance") {
+            document.getElementById("modeDance").classList.add("active");
+            document.getElementById("banner").textContent = "Tap the animals to dance! 💃🎵";
+          } else {
+            document.getElementById("modeBush").classList.add("active");
+            document.getElementById("banner").textContent = "Tap a shaking bush! 🌿👀";
+            buildBushes();
+          }
+        }
+      };
+    });
+
+    buildDancers();
+    startSafari();
+  </script>
+</body>
+</html>
