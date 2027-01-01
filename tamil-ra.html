@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>தமிழ் ர • ற விளையாட்டு! 🌺</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%; overflow-x: hidden;
+      font-family: "Noto Sans Tamil", "Nirmala UI", "Latha", "Fredoka", system-ui, sans-serif;
+      background: linear-gradient(135deg, #2e7d32 0%, #00897b 50%, #ff6f00 100%);
+      color: #fff;
+    }
+    .app {
+      min-height: 100vh; min-height: 100dvh;
+      display: flex; flex-direction: column;
+      padding: 12px 16px 18px; gap: 12px;
+      max-width: 960px; margin: 0 auto;
+    }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 15px;
+      border-radius: 999px; border: 3px solid #fff; font-weight: 900;
+      font-size: clamp(0.85rem, 1.4vw, 1.02rem); box-shadow: 0 4px 0 rgba(0,0,0,0.22);
+      white-space: nowrap; font-family: inherit;
+    }
+    .btn-pill { background: #fff; color: #2e7d32; text-decoration: none; cursor: pointer; }
+    .score-pill { background: linear-gradient(135deg, #fff8e1, #ffca28); color: #4e342e; }
+    .streak-pill { background: linear-gradient(135deg, #b9f6ca, #00e676); color: #004d40; }
+
+    .title-row { text-align: center; }
+    .title-row h1 { margin: 0; font-size: clamp(1.55rem, 3.6vw, 2.45rem); font-weight: 900; text-shadow: 0 4px 0 rgba(0,0,0,0.25); }
+    .title-row p  { margin: 4px 0 0; font-size: clamp(0.9rem, 1.6vw, 1.08rem); font-weight: 700; color: #fff9c4; }
+
+    .tabs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .tab-btn {
+      font-family: inherit; font-size: clamp(0.92rem, 1.5vw, 1.1rem); font-weight: 900;
+      padding: 10px 22px; border-radius: 999px; border: 4px solid #fff;
+      background: rgba(255,255,255,0.25); color: #fff; cursor: pointer;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+    }
+    .tab-btn.active { background: #fff; color: #2e7d32; }
+
+    .panel { display: none; flex: 1; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .learn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; flex: 1; }
+    .letter-card {
+      background: rgba(255,255,255,0.97); color: #1e293b;
+      border: 6px solid #fff; border-radius: 26px; padding: 18px 16px;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+      box-shadow: 0 10px 0 rgba(0,0,0,0.22);
+    }
+    .lc-ra  { border-top: 10px solid #2e7d32; }
+    .lc-rra { border-top: 10px solid #d84315; }
+    .big-char { font-size: clamp(3.6rem, 6.5vw, 5.2rem); font-weight: 900; line-height: 1; cursor: pointer; }
+    .lc-ra  .big-char { color: #2e7d32; }
+    .lc-rra .big-char { color: #d84315; }
+    .char-name { font-size: 1.05rem; font-weight: 900; padding: 4px 14px; border-radius: 999px; color: #fff; }
+    .lc-ra  .char-name { background: #2e7d32; }
+    .lc-rra .char-name { background: #d84315; }
+    .tip-box { font-size: 0.92rem; font-weight: 700; color: #475569; background: #f8fafc; border-radius: 14px; padding: 8px 12px; width: 100%; }
+    .forms-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; width: 100%; }
+    .form-chip {
+      font-family: inherit; font-size: 1.05rem; font-weight: 900; padding: 7px 2px;
+      border-radius: 12px; border: 2px solid #e2e8f0; background: #fff; color: #1e293b; cursor: pointer;
+    }
+    .form-chip:hover { background: #fff9c4; }
+    .example-list { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+    .ex-btn {
+      font-family: inherit; display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px; border-radius: 14px; border: 2px solid #e2e8f0;
+      background: #fff8e1; color: #3e2723; font-size: 1.02rem; font-weight: 900; cursor: pointer;
+    }
+
+    .lvl-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .lvl-btn {
+      font-family: inherit; font-size: 0.92rem; font-weight: 900; padding: 8px 16px;
+      border-radius: 999px; border: 3px solid #fff; background: rgba(255,255,255,0.25); color: #fff; cursor: pointer;
+    }
+    .lvl-btn.active { background: #ffea00; color: #1b5e20; }
+
+    .quiz-card {
+      background: rgba(255,255,255,0.97); color: #1e293b;
+      border: 6px solid #fff; border-radius: 30px; padding: 24px 20px;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;
+      box-shadow: 0 12px 0 rgba(0,0,0,0.24); flex: 1; justify-content: center;
+    }
+    .q-progress { font-size: 0.95rem; font-weight: 900; color: #2e7d32; background: #e8f5e9; padding: 5px 14px; border-radius: 999px; }
+    .q-emoji { font-size: clamp(4rem, 9vw, 5.8rem); line-height: 1.05; }
+    .q-word { font-size: clamp(2.1rem, 6vw, 3.6rem); font-weight: 900; letter-spacing: 0.04em; color: #1e293b; }
+    .q-blank { display: inline-block; min-width: 1.25em; border-bottom: 6px dashed #d84315; color: #d84315; padding: 0 6px; }
+    .q-meaning { font-size: 1.08rem; font-weight: 800; color: #64748b; }
+    .choices-row { display: grid; grid-template-columns: repeat(2, minmax(120px, 190px)); gap: 18px; margin-top: 6px; }
+    .choice-btn {
+      font-family: inherit; font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 900;
+      padding: 18px 16px; border-radius: 26px; border: 5px solid #fff; color: #fff; cursor: pointer;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.22);
+    }
+    .c-0 { background: linear-gradient(180deg, #66bb6a, #2e7d32); }
+    .c-1 { background: linear-gradient(180deg, #ff8a65, #d84315); }
+    .choice-btn.correct { background: linear-gradient(180deg, #00e676, #00695c) !important; transform: scale(1.08); }
+    .choice-btn.wrong   { background: linear-gradient(180deg, #ff5252, #b71c1c) !important; opacity: 0.7; }
+    .feedback-box { min-height: 44px; font-size: 1.25rem; font-weight: 900; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .next-btn {
+      font-family: inherit; font-size: 1.1rem; font-weight: 900; padding: 10px 24px;
+      border-radius: 999px; border: 4px solid #fff;
+      background: linear-gradient(180deg, #2e7d32, #1b5e20); color: #fff; cursor: pointer;
+    }
+    @media (max-width: 720px) { .learn-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <a href="index.html" class="pill btn-pill">🏠 Home</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div class="pill score-pill">⭐ <span id="scoreTxt">0</span></div>
+        <div class="pill streak-pill">🔥 <span id="streakTxt">0</span></div>
+        <button class="pill btn-pill" onclick="toggleFullscreen()">⛶ Full</button>
+      </div>
+    </div>
+
+    <div class="title-row">
+      <h1>🌺 தமிழ் ர • ற விளையாட்டு!</h1>
+      <p>மெல்லிய ‘ர’ &amp; வல்லின ‘ற’ எழுத்துகளை எளிதாகக் கற்றுக்கொண்டு விளையாடலாம்!</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabLearn" onclick="switchTab('learn')">📖 கற்றுக்கொள் (Learn)</button>
+      <button class="tab-btn" id="tabQuiz" onclick="switchTab('quiz')">🎮 விளையாடு (Quiz)</button>
+    </div>
+
+    <section class="panel active" id="panelLearn">
+      <div class="learn-grid" id="learnGrid"></div>
+    </section>
+
+    <section class="panel" id="panelQuiz">
+      <div class="lvl-row">
+        <button class="lvl-btn active" id="lvl1" onclick="startLevel(1)">⭐ நிலை 1: ர / ற</button>
+        <button class="lvl-btn" id="lvl2" onclick="startLevel(2)">⭐⭐ நிலை 2: ரை / றை / று</button>
+        <button class="lvl-btn" id="lvl3" onclick="startLevel(3)">👑 நிலை 3: ர் / ற் + கலவை</button>
+      </div>
+
+      <div class="quiz-card">
+        <div class="q-progress" id="qProgress">கேள்வி 1 / 10</div>
+        <div class="q-emoji" id="qEmoji">🌳</div>
+        <div class="q-word" id="qWord">ம<span class="q-blank">?</span>ம்</div>
+        <div class="q-meaning" id="qMeaning">Tree</div>
+        <div class="choices-row" id="choicesRow"></div>
+        <div class="feedback-box" id="feedbackBox"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SAVE_KEY = "theeran_tamil_ra_rra_v1";
+    const GEM_KEY = "turbo_math_race_save_v1";
+    let audioCtx = null;
+    function getAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playTone(f, d = 0.1, type = "triangle", v = 0.12) {
+      const ac = getAudio(); if (!ac) return;
+      const now = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, now);
+      g.gain.setValueAtTime(v, now); g.gain.exponentialRampToValueAtTime(0.001, now + d);
+      o.connect(g); g.connect(ac.destination); o.start(now); o.stop(now + d + 0.02);
+    }
+    const sfxCorrect = () => { playTone(523, 0.1); setTimeout(() => playTone(659, 0.1), 75); setTimeout(() => playTone(784, 0.18), 150); };
+    const sfxWrong   = () => { playTone(220, 0.16, "sawtooth", 0.08); };
+    const sfxWin     = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18), i * 80));
+
+    function speakTamil(text) {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ta-IN"; u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+    function awardSharedGems(n) {
+      try {
+        const s = JSON.parse(localStorage.getItem(GEM_KEY) || "{}");
+        s.gems = (typeof s.gems === "number" ? s.gems : 30) + n;
+        localStorage.setItem(GEM_KEY, JSON.stringify(s));
+      } catch {}
+    }
+
+    const LEARN_DATA = [
+      {
+        cls: "lc-ra",
+        char: "ர",
+        name: "இடையின ரகரம் (Soft R)",
+        tip: "நாக்கை மென்மையாக மேல் அண்ணத்தில் தட்டிச் சொல்லவும்.",
+        forms: ["ர","ரா","ரி","ரீ","ரு","ரூ","ரெ","ரே","ரை","ரொ","ரோ","ர்"],
+        examples: [
+          { word: "மரம்", emoji: "🌳", en: "Tree" },
+          { word: "கரடி", emoji: "🐻", en: "Bear" },
+          { word: "விரல்", emoji: "☝️", en: "Finger" },
+          { word: "கரை", emoji: "🏖️", en: "Shore" },
+        ]
+      },
+      {
+        cls: "lc-rra",
+        char: "ற",
+        name: "வல்லின றகரம் (Hard R)",
+        tip: "நாக்கை சற்று அழுத்தி, கடினமாகச் சொல்லவும்!",
+        forms: ["ற","றா","றி","றீ","று","றூ","றெ","றே","றை","றொ","றோ","ற்"],
+        examples: [
+          { word: "பறவை", emoji: "🐦", en: "Bird" },
+          { word: "சிறகு", emoji: "🪶", en: "Wing" },
+          { word: "கிணறு", emoji: "💧", en: "Well" },
+          { word: "புறா", emoji: "🕊️", en: "Pigeon" },
+        ]
+      }
+    ];
+
+    function renderLearn() {
+      const grid = document.getElementById("learnGrid");
+      grid.innerHTML = "";
+      LEARN_DATA.forEach(item => {
+        const card = document.createElement("div");
+        card.className = `letter-card ${item.cls}`;
+        card.innerHTML = `
+          <div class="big-char" onclick="playTone(580,0.08);speakTamil('${item.char}')">${item.char}</div>
+          <div class="char-name">${item.name}</div>
+          <div class="tip-box">${item.tip}</div>
+          <div class="forms-grid">
+            ${item.forms.map(f => `<button class="form-chip" onclick="playTone(520,0.06);speakTamil('${f}')">${f}</button>`).join("")}
+          </div>
+          <div class="example-list">
+            ${item.examples.map(e => `<button class="ex-btn" onclick="playTone(620,0.08);speakTamil('${e.word}')"><span>${e.emoji} ${e.word}</span><span style="font-size:0.85rem;color:#64748b;">${e.en} 🔊</span></button>`).join("")}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    const BANK_1 = [
+      { before: "ம", after: "ம்", ans: "ர", full: "மரம்", emoji: "🌳", en: "Tree", opts: ["ர","ற"] },
+      { before: "ப", after: "வை", ans: "ற", full: "பறவை", emoji: "🐦", en: "Bird", opts: ["ர","ற"] },
+      { before: "க", after: "டி", ans: "ர", full: "கரடி", emoji: "🐻", en: "Bear", opts: ["ர","ற"] },
+      { before: "சி", after: "கு", ans: "ற", full: "சிறகு", emoji: "🪶", en: "Wing", opts: ["ர","ற"] },
+      { before: "வி", after: "ல்", ans: "ர", full: "விரல்", emoji: "☝️", en: "Finger", opts: ["ர","ற"] },
+      { before: "உ", after: "வு", ans: "ற", full: "உறவு", emoji: "🤝", en: "Bond / Relative", opts: ["ர","ற"] },
+      { before: "கு", after: "ங்கு", ans: "ர", full: "குரங்கு", emoji: "🐒", en: "Monkey", opts: ["ர","ற"] },
+      { before: "இ", after: "கு", ans: "ற", full: "இறகு", emoji: "🪶", en: "Feather", opts: ["ர","ற"] },
+      { before: "க", after: "ம்", ans: "ர", full: "கரம்", emoji: "✋", en: "Hand", opts: ["ர","ற"] },
+      { before: "அ", after: "ம்", ans: "ற", full: "அறம்", emoji: "✨", en: "Virtue / Good deed", opts: ["ர","ற"] },
+    ];
+
+    const BANK_2 = [
+      { before: "க", after: "", ans: "ரை", full: "கரை", emoji: "🏖️", en: "Shore / Edge", opts: ["ரை","றை"] },
+      { before: "அ", after: "", ans: "றை", full: "அறை", emoji: "🏠", en: "Room", opts: ["ரை","றை"] },
+      { before: "பு", after: "", ans: "றா", full: "புறா", emoji: "🕊️", en: "Pigeon", opts: ["ரா","றா"] },
+      { before: "கிண", after: "", ans: "று", full: "கிணறு", emoji: "💧", en: "Well", opts: ["ரு","று"] },
+      { before: "க", after: "", ans: "றை", full: "கறை", emoji: "🫟", en: "Stain", opts: ["ரை","றை"] },
+      { before: "ப", after: "", ans: "றை", full: "பறை", emoji: "🥁", en: "Drum", opts: ["ரை","றை"] },
+      { before: "ஆ", after: "", ans: "று", full: "ஆறு", emoji: "🌊", en: "River", opts: ["ரு","று"] },
+      { before: "சோ", after: "", ans: "று", full: "சோறு", emoji: "🍚", en: "Cooked Rice", opts: ["ரு","று"] },
+      { before: "கு", after: "", ans: "றி", full: "குறி", emoji: "🎯", en: "Target / Aim", opts: ["ரி","றி"] },
+      { before: "க", after: "", ans: "றி", full: "கறி", emoji: "🍛", en: "Curry", opts: ["ரி","றி"] },
+    ];
+
+    const BANK_3 = [
+      { before: "மல", after: "", ans: "ர்", full: "மலர்", emoji: "🌸", en: "Flower", opts: ["ர்","ற்"] },
+      { before: "கா", after: "று", ans: "ற்", full: "காற்று", emoji: "💨", en: "Wind", opts: ["ர்","ற்"] },
+      { before: "நீ", after: "", ans: "ர்", full: "நீர்", emoji: "💧", en: "Water", opts: ["ர்","ற்"] },
+      { before: "வே", after: "", ans: "ர்", full: "வேர்", emoji: "🌱", en: "Root", opts: ["ர்","ற்"] },
+      { before: "தே", after: "", ans: "ர்", full: "தேர்", emoji: "🛕", en: "Chariot", opts: ["ர்","ற்"] },
+      { before: "ஏ", after: "று", ans: "ற்", full: "ஏற்று", emoji: "⬆️", en: "Lift / Load", opts: ["ர்","ற்"] },
+      BANK_1[0], BANK_1[1], BANK_2[2], BANK_2[3],
+    ];
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let curLvl = 1, questions = [], qIdx = 0, score = 0, streak = 0, answered = false;
+
+    function switchTab(tab) {
+      document.getElementById("tabLearn").classList.toggle("active", tab === "learn");
+      document.getElementById("tabQuiz").classList.toggle("active", tab === "quiz");
+      document.getElementById("panelLearn").classList.toggle("active", tab === "learn");
+      document.getElementById("panelQuiz").classList.toggle("active", tab === "quiz");
+      if (tab === "quiz" && questions.length === 0) startLevel(1);
+    }
+
+    function startLevel(lvl) {
+      curLvl = lvl;
+      [1, 2, 3].forEach(n => document.getElementById("lvl" + n).classList.toggle("active", n === lvl));
+      const pool = lvl === 1 ? BANK_1 : lvl === 2 ? BANK_2 : BANK_3;
+      questions = shuffle(pool).slice(0, 10);
+      qIdx = 0; score = 0; streak = 0;
+      updateStats(); showQuestion();
+    }
+
+    function updateStats() {
+      document.getElementById("scoreTxt").textContent = score;
+      document.getElementById("streakTxt").textContent = streak;
+    }
+
+    function showQuestion() {
+      answered = false;
+      const fb = document.getElementById("feedbackBox"); fb.innerHTML = "";
+      if (qIdx >= questions.length) {
+        sfxWin(); awardSharedGems(5);
+        try {
+          const prev = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+          prev["lvl" + curLvl] = Math.max(prev["lvl" + curLvl] || 0, score);
+          localStorage.setItem(SAVE_KEY, JSON.stringify(prev));
+        } catch {}
+        document.getElementById("qProgress").textContent = "🎉 முடிந்தது!";
+        document.getElementById("qEmoji").textContent = "🏆";
+        document.getElementById("qWord").innerHTML = `மதிப்பெண்: ${score} / ${questions.length}`;
+        document.getElementById("qMeaning").textContent = "அருமை! +5 Shared Gems 💎";
+        document.getElementById("choicesRow").innerHTML = "";
+        fb.innerHTML = `<button class="next-btn" onclick="startLevel(${curLvl})">🔄 மீண்டும் விளையாடு</button>`;
+        return;
+      }
+
+      const q = questions[qIdx];
+      document.getElementById("qProgress").textContent = `கேள்வி ${qIdx + 1} / ${questions.length}`;
+      document.getElementById("qEmoji").textContent = q.emoji;
+      document.getElementById("qWord").innerHTML = `${q.before}<span class="q-blank">?</span>${q.after}`;
+      document.getElementById("qMeaning").textContent = q.en;
+
+      const row = document.getElementById("choicesRow"); row.innerHTML = "";
+      q.opts.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = `choice-btn c-${i}`;
+        btn.textContent = opt;
+        btn.onclick = () => pickAnswer(btn, opt, q);
+        row.appendChild(btn);
+      });
+    }
+
+    function pickAnswer(btn, opt, q) {
+      if (answered) return; answered = true;
+      document.querySelectorAll(".choice-btn").forEach(b => {
+        b.disabled = true;
+        if (b.textContent === q.ans) b.classList.add("correct");
+      });
+      const fb = document.getElementById("feedbackBox");
+      if (opt === q.ans) {
+        score++; streak++; sfxCorrect(); speakTamil(q.full);
+        document.getElementById("qWord").innerHTML = `<span style="color:#2e7d32;">${q.full}</span>`;
+        fb.innerHTML = `<span style="color:#2e7d32;">🎉 அருமை! சரியான பதில்!</span> <button class="next-btn" onclick="nextQ()">அடுத்தது ➡️</button>`;
+      } else {
+        streak = 0; btn.classList.add("wrong"); sfxWrong(); speakTamil(q.full);
+        document.getElementById("qWord").innerHTML = `<span style="color:#d84315;">${q.full}</span>`;
+        fb.innerHTML = `<span style="color:#d84315;">சரியானது: ${q.full}</span> <button class="next-btn" onclick="nextQ()">அடுத்தது ➡️</button>`;
+      }
+      updateStats();
+    }
+    function nextQ() { qIdx++; showQuestion(); }
+    renderLearn();
+  </script>
+</body>
+</html>
