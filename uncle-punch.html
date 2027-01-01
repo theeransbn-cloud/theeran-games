@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cartoon Uncle Punch — Ultimate Edition! (No Ads • No Gems)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    font-family: 'Segoe UI', system-ui, 'Trebuchet MS', sans-serif;
+    background: linear-gradient(180deg, #38bdf8 0%, #60a5fa 60%, #fde68a 100%);
+    color: #fff; overflow: hidden; height: 100vh; width: 100vw;
+  }
+  #gameCanvas { display: block; width: 100vw; height: 100vh; cursor: pointer; }
+
+  .hud-top {
+    position: fixed; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; z-index: 12; gap: 8px; flex-wrap: wrap;
+  }
+  .pill {
+    background: rgba(15, 23, 42, 0.88); border: 3px solid #fde047;
+    border-radius: 999px; padding: 7px 16px; font-weight: 900; font-size: 15px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); pointer-events: auto;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .pill b { color: #fde047; font-size: 20px; }
+  .badge { background: #16a34a; color: #fff; font-size: 10.5px; padding: 3px 9px; border-radius: 999px; font-weight: 900; }
+  .hp-wrap {
+    width: 110px; height: 14px; background: rgba(255,255,255,0.2);
+    border: 2px solid #fff; border-radius: 999px; overflow: hidden;
+  }
+  .hp-bar {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #22c55e, #4ade80);
+    transition: width 0.18s ease, background 0.2s ease;
+  }
+  #koOverlay {
+    position: fixed; inset: 0; display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(15, 23, 42, 0.55); z-index: 25; text-align: center;
+  }
+  #koOverlay.show { display: flex; }
+  .ko-box {
+    background: #1e293b; border: 5px solid #fde047; border-radius: 28px;
+    padding: 26px 36px; box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+  }
+  .ko-title {
+    font-size: clamp(34px, 6vw, 54px); font-weight: 900; color: #fde047;
+    text-shadow: 0 4px 0 #b91c1c;
+  }
+  .ko-btn {
+    margin-top: 16px; background: linear-gradient(180deg, #4ade80, #16a34a);
+    border: 4px solid #dcfce7; color: #fff; font-weight: 900; font-size: 20px;
+    padding: 12px 30px; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 6px 0 #14532d;
+  }
+
+  .outfit-bar {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    background: rgba(15, 23, 42, 0.85); border: 2.5px solid #fff;
+    border-radius: 999px; padding: 5px 10px; pointer-events: auto;
+  }
+  .mini-btn {
+    background: rgba(255, 255, 255, 0.14); border: 2px solid rgba(255,255,255,0.7);
+    color: #fff; font-weight: 900; font-size: 12px;
+    padding: 6px 11px; border-radius: 999px; cursor: pointer; pointer-events: auto;
+  }
+  .mini-btn:hover { background: rgba(255,255,255,0.28); }
+  .mini-btn.active { background: #fde047; color: #0f172a; border-color: #fff; }
+  .swatch {
+    width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid #fff; cursor: pointer;
+  }
+  .swatch.active { box-shadow: 0 0 0 3px #fde047; transform: scale(1.15); }
+
+  /* BIG colorful buttons for all 9 silly gadgets! */
+  .controls {
+    position: fixed; bottom: 10px; left: 8px; right: 8px;
+    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+    z-index: 15;
+  }
+  .tool-btn {
+    min-width: 106px; height: 84px;
+    border-radius: 20px; border: 4px solid #fff;
+    color: #fff; font-weight: 900; font-size: 13.5px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), 0 5px 0 rgba(0, 0, 0, 0.35);
+    transition: transform 0.1s ease; touch-action: none;
+  }
+  .tool-btn .ico { font-size: 30px; line-height: 1; }
+  .tool-btn:hover { transform: translateY(-3px) scale(1.04); }
+  .tool-btn:active { transform: translateY(3px) scale(0.95); }
+
+  .t-bag { background: linear-gradient(180deg, #ef4444, #b91c1c); }
+  .t-web { background: linear-gradient(180deg, #6366f1, #3730a3); }
+  .t-rope { background: linear-gradient(180deg, #f59e0b, #b45309); }
+  .t-shock { background: linear-gradient(180deg, #06b6d4, #0369a1); }
+  .t-pie { background: linear-gradient(180deg, #ec4899, #be185d); }
+  .t-balloon { background: linear-gradient(180deg, #fb7185, #e11d48); }
+  .t-banana { background: linear-gradient(180deg, #eab308, #a16207); }
+  .t-fan { background: linear-gradient(180deg, #14b8a6, #0f766e); }
+  .t-chicken { background: linear-gradient(180deg, #f97316, #c2410c); }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<div class="hud-top">
+  <div class="pill">
+    🏆 Level: <b id="lvlText">1</b>
+    <button class="mini-btn" id="jumpLvlBtn" title="Jump to any level (1 - 15,000+)">Jump</button>
+    🎯 Hits: <b id="score">0</b>
+    <div class="hp-wrap" title="Uncle Energy"><div class="hp-bar" id="hpBar"></div></div>
+    <b id="hpText" style="font-size:14px">100%</b>
+    <span class="badge">10,001+ LEVELS • NO ADS</span>
+  </div>
+
+  <div class="outfit-bar" id="outfitBar">
+    <button class="mini-btn active" data-hat="none">No Hat</button>
+    <button class="mini-btn" data-hat="clown">🤡 Wig</button>
+    <button class="mini-btn" data-hat="crown">👑 Crown</button>
+    <button class="mini-btn" data-hat="shades">🕶️ Shades</button>
+    <button class="mini-btn" data-hat="tophat">🎩 Hat</button>
+    <button class="mini-btn" id="stacheBtn">👨 Big Stache</button>
+    <span class="swatch active" data-col="#22c55e" style="background:#22c55e"></span>
+    <span class="swatch" data-col="#3b82f6" style="background:#3b82f6"></span>
+    <span class="swatch" data-col="#a855f7" style="background:#a855f7"></span>
+    <span class="swatch" data-col="#f97316" style="background:#f97316"></span>
+  </div>
+
+  <div style="display:flex;gap:6px;">
+    <button class="mini-btn" style="background:rgba(15,23,42,0.88)" id="resetBtn">↺ Reset</button>
+    <button class="mini-btn" style="background:rgba(15,23,42,0.88)" id="muteBtn">🔊 Sound</button>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="tool-btn t-bag" id="btnBag"><span class="ico">🥊</span>Punch Bag</button>
+  <button class="tool-btn t-web" id="btnWeb"><span class="ico">🕸️</span>Spider Web</button>
+  <button class="tool-btn t-rope" id="btnRope"><span class="ico">🪢</span>Rope Spin</button>
+  <button class="tool-btn t-shock" id="btnShock"><span class="ico">⚡</span>Shock Zap</button>
+  <button class="tool-btn t-pie" id="btnPie"><span class="ico">🥧</span>Pie Splat</button>
+  <button class="tool-btn t-balloon" id="btnBalloon"><span class="ico">🎈</span>Balloon</button>
+  <button class="tool-btn t-banana" id="btnBanana"><span class="ico">🍌</span>Banana</button>
+  <button class="tool-btn t-fan" id="btnFan"><span class="ico">💨</span>Giant Fan</button>
+  <button class="tool-btn t-chicken" id="btnChicken"><span class="ico">🐔</span>Chicken</button>
+</div>
+
+<div id="koOverlay">
+  <div class="ko-box">
+    <div class="ko-title" id="koTitle">💫 Level 1 Clear!</div>
+    <div style="font-size:18px;font-weight:800;margin-top:8px;color:#e2e8f0" id="koSub">He's seeing spinning stars! 😂</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="ko-btn" id="nextLvlBtn">▶ Next Level!</button>
+      <button class="ko-btn" id="wakeBtn" style="background:linear-gradient(180deg,#38bdf8,#0284c7);box-shadow:0 6px 0 #075985;">↺ Replay</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0;
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+
+  const AudioFX = {
+    ctx: null, muted: false,
+    ensure() {
+      if (this.muted) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    },
+    tone(f1, f2, dur, type = 'triangle', vol = 0.14) {
+      const c = this.ensure(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f1, c.currentTime);
+      o.frequency.exponentialRampToValueAtTime(f2, c.currentTime + dur);
+      g.gain.setValueAtTime(vol, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur);
+    },
+    boing() { this.tone(180, 520, 0.22, 'sine', 0.18); setTimeout(() => this.tone(420, 140, 0.18, 'triangle', 0.14), 100); },
+    web() { this.tone(720, 220, 0.18, 'triangle', 0.13); },
+    rope() { this.tone(260, 480, 0.25, 'sine', 0.14); },
+    zap() {
+      this.tone(880, 160, 0.08, 'sawtooth', 0.12);
+      setTimeout(() => this.tone(1040, 210, 0.08, 'square', 0.11), 85);
+      setTimeout(() => this.tone(920, 140, 0.1, 'sawtooth', 0.12), 170);
+    },
+    splat() { this.tone(320, 75, 0.2, 'sawtooth', 0.15); },
+    slip() { this.tone(900, 180, 0.26, 'sine', 0.15); },
+    fan() { this.tone(120, 260, 0.35, 'triangle', 0.14); },
+    squawk() { this.tone(680, 420, 0.12, 'square', 0.13); setTimeout(() => this.tone(780, 340, 0.2, 'square', 0.14), 110); },
+    pop() { this.tone(540, 960, 0.14, 'sine', 0.12); }
+  };
+
+  let level = Math.max(1, parseInt(localStorage.getItem('unclePunchLevel') || '1', 10) || 1);
+  let maxHp = 100;
+  let hits = 0, hp = 100, ko = false, shake = 0, particles = [], speech = { text: 'Tap any big button below!', timer: 2.6 };
+  let hatStyle = 'none', shirtColor = '#22c55e', bigStache = false;
+
+  const LEVEL_THEMES = [
+    ['#38bdf8', '#60a5fa', '#fde68a'],
+    ['#f472b6', '#fb7185', '#fef08a'],
+    ['#4ade80', '#2dd4bf', '#fde68a'],
+    ['#a78bfa', '#818cf8', '#fecdd3'],
+    ['#fb923c', '#facc15', '#fed7aa'],
+    ['#1e293b', '#334155', '#475569']
+  ];
+  function applyLevelTheme() {
+    const th = LEVEL_THEMES[(level - 1) % LEVEL_THEMES.length];
+    document.body.style.background = `linear-gradient(180deg, ${th[0]} 0%, ${th[1]} 60%, ${th[2]} 100%)`;
+    document.getElementById('lvlText').textContent = level.toLocaleString();
+    maxHp = 100 + Math.floor((level - 1) * 8);
+    // Fun automatic hat changes on milestone levels!
+    if (level % 5 === 0) hatStyle = 'crown';
+    else if (level % 3 === 0) hatStyle = 'clown';
+  }
+
+  const uncle = {
+    x: 0, y: 0, vx: 0, vy: 0, angle: 0, vAngle: 0,
+    dizzy: 0, webTimer: 0, ropeTimer: 0, shockTimer: 0,
+    bagSwing: 0, bagSide: -1,
+    pieTimer: 0, balloonTimer: 0, fanTimer: 0, chickenTimer: 0, bananaTimer: 0,
+    face: 'happy'
+  };
+
+  function centerPos() { return { x: W / 2, y: H * 0.44 }; }
+  function updateHpUI() {
+    const bar = document.getElementById('hpBar');
+    const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
+    bar.style.width = `${Math.round(pct)}%`;
+    bar.style.background = pct > 55 ? 'linear-gradient(90deg,#22c55e,#4ade80)' : pct > 25 ? 'linear-gradient(90deg,#f59e0b,#facc15)' : 'linear-gradient(90deg,#dc2626,#ef4444)';
+    document.getElementById('hpText').textContent = `${Math.max(0, Math.round(hp))}/${maxHp}`;
+  }
+
+  function resetUncle() {
+    applyLevelTheme();
+    const c = centerPos();
+    hp = maxHp; ko = false;
+    document.getElementById('koOverlay').classList.remove('show');
+    updateHpUI();
+    uncle.x = c.x; uncle.y = c.y; uncle.vx = 0; uncle.vy = 0;
+    uncle.angle = 0; uncle.vAngle = 0;
+    uncle.dizzy = uncle.webTimer = uncle.ropeTimer = uncle.shockTimer = 0;
+    uncle.pieTimer = uncle.balloonTimer = uncle.fanTimer = uncle.chickenTimer = uncle.bananaTimer = 0;
+    uncle.face = 'happy';
+    say(`Level ${level.toLocaleString()}! Ready!`);
+  }
+  resetUncle();
+
+  function say(txt, dur = 1.7) { speech = { text: txt, timer: dur }; }
+  function addHit(dmg = 18) {
+    if (ko) return;
+    hits++; document.getElementById('score').textContent = hits;
+    const scaledDmg = dmg + Math.floor(level * 1.1);
+    hp = Math.max(0, hp - scaledDmg);
+    updateHpUI();
+    if (hp <= 0) triggerKO();
+  }
+  function triggerKO() {
+    ko = true;
+    uncle.face = 'ouch';
+    uncle.dizzy = 99;
+    uncle.webTimer = uncle.ropeTimer = uncle.balloonTimer = uncle.fanTimer = 0;
+    uncle.angle = Math.PI / 2;
+    uncle.y = H * 0.62;
+    AudioFX.tone(360, 140, 0.35, 'triangle', 0.16);
+    setTimeout(() => AudioFX.tone(240, 80, 0.45, 'sawtooth', 0.14), 260);
+    document.getElementById('koTitle').textContent = `💫 Level ${level.toLocaleString()} K.O.!`;
+    document.getElementById('koSub').textContent = level >= 10000 ? '🏆 LEGENDARY! Over 10,000 Levels!' : 'Uncle is seeing spinning stars! 😂';
+    say('X_X  K.O.!! I fainted!', 9);
+    setTimeout(() => document.getElementById('koOverlay').classList.add('show'), 650);
+  }
+  function nextLevel() {
+    level++;
+    localStorage.setItem('unclePunchLevel', String(level));
+    resetUncle();
+  }
+  function burst(x, y, col, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, spd = 80 + Math.random() * 220;
+      particles.push({ x, y, vx: Math.cos(a)*spd, vy: Math.sin(a)*spd, life: 0.6 + Math.random()*0.4, col, size: 5 + Math.random()*7 });
+    }
+  }
+
+  // 9 Silly Cartoon Gadgets!
+  function doPunchBag() { addHit(); AudioFX.boing(); uncle.bagSide = -uncle.bagSide; uncle.bagSwing = 1; uncle.vx += -uncle.bagSide*440; uncle.vy -= 210; uncle.vAngle += -uncle.bagSide*7; uncle.dizzy = 1.6; uncle.face = 'ouch'; shake = 12; burst(uncle.x, uncle.y, '#fde047', 16); say(['BOING!!','WHOA!','BONK!'][hits%3]); }
+  function doSpiderWeb() { addHit(); AudioFX.web(); uncle.webTimer = 3.2; uncle.vx *= 0.2; uncle.vy = -100; uncle.face = 'silly'; shake = 6; burst(uncle.x, uncle.y, '#fff', 18); say(['THWIP! Sticky!','Help! Spider web!','I am stuck!'][hits%3]); }
+  function doRopeSpin() { addHit(); AudioFX.rope(); uncle.ropeTimer = 2.6; uncle.dizzy = 3.0; uncle.face = 'dizzy'; shake = 8; burst(uncle.x, uncle.y, '#fbbf24', 12); say(['YEE-HAW! Dizzy!','Wheee! Spinning!'][hits%2]); }
+  function doShock() { addHit(); AudioFX.zap(); uncle.shockTimer = 1.15; uncle.vy = -160; uncle.dizzy = 1.5; uncle.face = 'shock'; shake = 15; burst(uncle.x, uncle.y, '#38bdf8', 22); say(['BZZT-ZAP!!','ZAPPY HAIR!','SO TINGLY!'][hits%3]); }
+  function doPie() { addHit(); AudioFX.splat(); uncle.pieTimer = 3.2; uncle.vx += (Math.random()-0.5)*200; uncle.face = 'silly'; shake = 9; burst(uncle.x, uncle.y - 45, '#ffffff', 22); say(['SPLAT! Yummy pie!','Cream on my nose!'][hits%2]); }
+  function doBalloon() { addHit(); AudioFX.pop(); uncle.balloonTimer = 3.4; uncle.vy = -260; uncle.face = 'happy'; shake = 4; burst(uncle.x, uncle.y - 80, '#fb7185', 14); say(['Wheee! I am floating!','Look, colorful balloons!'][hits%2]); }
+  function doBanana() { addHit(); AudioFX.slip(); uncle.bananaTimer = 1.6; uncle.vx += (Math.random()>0.5?1:-1)*380; uncle.vy = -340; uncle.vAngle = 15; uncle.dizzy = 2.2; uncle.face = 'dizzy'; shake = 10; burst(uncle.x, uncle.y + 80, '#fde047', 16); say(['WHOA! Banana peel!','Slip-sliding away!'][hits%2]); }
+  function doFan() { addHit(); AudioFX.fan(); uncle.fanTimer = 2.4; uncle.vx += 560; uncle.vAngle += 5; uncle.face = 'ouch'; shake = 8; burst(uncle.x - 100, uncle.y, '#e0f2fe', 16); say(['WHOOOSH! So windy!','Hold onto my hat!'][hits%2]); }
+  function doChicken() { addHit(); AudioFX.squawk(); uncle.chickenTimer = 1.0; uncle.vx -= 280; uncle.vy -= 180; uncle.vAngle -= 8; uncle.dizzy = 1.4; uncle.face = 'silly'; shake = 10; burst(uncle.x, uncle.y - 30, '#facc15', 14); say(['SQUAWK! Rubber chicken!','Bwak-bwak-bonk!'][hits%2]); }
+
+  document.getElementById('btnBag').onclick = doPunchBag;
+  document.getElementById('btnWeb').onclick = doSpiderWeb;
+  document.getElementById('btnRope').onclick = doRopeSpin;
+  document.getElementById('btnShock').onclick = doShock;
+  document.getElementById('btnPie').onclick = doPie;
+  document.getElementById('btnBalloon').onclick = doBalloon;
+  document.getElementById('btnBanana').onclick = doBanana;
+  document.getElementById('btnFan').onclick = doFan;
+  document.getElementById('btnChicken').onclick = doChicken;
+  document.getElementById('resetBtn').onclick = resetUncle;
+  document.getElementById('wakeBtn').onclick = resetUncle;
+  document.getElementById('nextLvlBtn').onclick = nextLevel;
+  document.getElementById('jumpLvlBtn').onclick = () => {
+    const val = prompt('Jump to any Level (1 to 100,000+):', String(level));
+    const n = parseInt(val, 10);
+    if (!isNaN(n) && n >= 1) {
+      level = n;
+      localStorage.setItem('unclePunchLevel', String(level));
+      resetUncle();
+    }
+  };
+  document.getElementById('muteBtn').onclick = (e) => {
+    AudioFX.muted = !AudioFX.muted;
+    e.target.textContent = AudioFX.muted ? '🔇 Muted' : '🔊 Sound';
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (Math.hypot(e.clientX - uncle.x, e.clientY - uncle.y) < 110) doPunchBag();
+  });
+
+  // Outfit bar handlers
+  document.querySelectorAll('[data-hat]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-hat]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      hatStyle = btn.dataset.hat;
+      AudioFX.pop();
+    };
+  });
+  document.querySelectorAll('[data-col]').forEach(sw => {
+    sw.onclick = () => {
+      document.querySelectorAll('[data-col]').forEach(s => s.classList.remove('active'));
+      sw.classList.add('active');
+      shirtColor = sw.dataset.col;
+      AudioFX.pop();
+    };
+  });
+  document.getElementById('stacheBtn').onclick = (e) => {
+    bigStache = !bigStache;
+    e.target.classList.toggle('active', bigStache);
+    AudioFX.boing();
+  };
+
+  function update(dt) {
+    const c = centerPos();
+    if (ko) {
+      uncle.y += (H * 0.62 - uncle.y) * Math.min(1, dt * 8);
+      uncle.angle += (Math.PI / 2 - uncle.angle) * Math.min(1, dt * 8);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      shake = Math.max(0, shake - dt * 36);
+      return;
+    }
+    if (uncle.ropeTimer > 0) {
+      uncle.ropeTimer -= dt;
+      const t = performance.now() * 0.011;
+      uncle.x = c.x + Math.cos(t) * 140;
+      uncle.y = c.y + Math.sin(t * 2) * 52;
+      uncle.angle += 10 * dt;
+    } else if (uncle.balloonTimer > 0) {
+      uncle.balloonTimer -= dt;
+      uncle.x += (c.x + Math.sin(performance.now() * 0.003) * 70 - uncle.x) * Math.min(1, dt * 4);
+      uncle.y += (H * 0.25 - uncle.y) * Math.min(1, dt * 3.5);
+      uncle.angle = Math.sin(performance.now() * 0.004) * 0.16;
+    } else if (uncle.webTimer > 0) {
+      uncle.webTimer -= dt;
+      uncle.x += (c.x - uncle.x) * Math.min(1, dt * 6);
+      uncle.y += (c.y - 26 - uncle.y) * Math.min(1, dt * 6);
+      uncle.angle = Math.sin(performance.now() * 0.012) * 0.14;
+    } else {
+      const k = 10, damp = 0.88;
+      uncle.vx += (c.x - uncle.x) * k * dt;
+      uncle.vy += (c.y - uncle.y) * k * dt;
+      uncle.vx *= Math.pow(damp, dt * 60);
+      uncle.vy *= Math.pow(damp, dt * 60);
+      uncle.x += uncle.vx * dt; uncle.y += uncle.vy * dt;
+      uncle.vAngle += (-uncle.angle) * 12 * dt;
+      uncle.vAngle *= Math.pow(0.86, dt * 60);
+      uncle.angle += uncle.vAngle * dt;
+    }
+
+    ['bagSwing','shockTimer','pieTimer','fanTimer','chickenTimer','bananaTimer'].forEach(k => {
+      if (uncle[k] > 0) uncle[k] = Math.max(0, uncle[k] - dt * (k === 'bagSwing' ? 2.4 : 1));
+    });
+    if (uncle.dizzy > 0) uncle.dizzy = Math.max(0, uncle.dizzy - dt);
+    else if (uncle.shockTimer<=0 && uncle.webTimer<=0 && uncle.ropeTimer<=0 && uncle.pieTimer<=0) uncle.face = 'happy';
+    if (speech.timer > 0) speech.timer -= dt;
+    shake = Math.max(0, shake - dt * 36);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake);
+
+    // Room floor
+    ctx.fillStyle = '#fde68a'; ctx.fillRect(0, H * 0.64, W, H * 0.36);
+    ctx.fillStyle = '#f59e0b'; ctx.fillRect(0, H * 0.64, W, 8);
+
+    // Giant Fan on left when blowing!
+    if (uncle.fanTimer > 0) {
+      ctx.save();
+      ctx.translate(70, H * 0.44);
+      ctx.fillStyle = '#0f766e'; ctx.beginPath(); ctx.roundRect(-24, -66, 48, 132, 16); ctx.fill();
+      ctx.strokeStyle = '#99f6e4'; ctx.lineWidth = 4;
+      for (let i = -2; i <= 2; i++) {
+        const off = ((performance.now() * 0.6) + i * 70) % 280;
+        ctx.beginPath(); ctx.moveTo(30 + off, i * 24); ctx.lineTo(100 + off, i * 24); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath(); ctx.ellipse(uncle.x, H * 0.69, 62, 15, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Banana peel on floor
+    if (uncle.bananaTimer > 0) {
+      ctx.font = '48px sans-serif'; ctx.fillText('🍌', uncle.x - 24, H * 0.68);
+    }
+
+    // Rope line
+    if (uncle.ropeTimer > 0) {
+      ctx.strokeStyle = '#92400e'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(W/2, 0); ctx.lineTo(uncle.x, uncle.y - 35); ctx.stroke();
+    }
+    // Spider web
+    if (uncle.webTimer > 0) {
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5;
+      for (const ox of [-90, 0, 90]) { ctx.beginPath(); ctx.moveTo(uncle.x+ox, 0); ctx.lineTo(uncle.x, uncle.y); ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(uncle.x, uncle.y, 68, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(uncle.x, uncle.y, 44, 0, Math.PI*2); ctx.stroke();
+    }
+    // Swinging Punching Bag
+    if (uncle.bagSwing > 0) {
+      const s = uncle.bagSide, sx = uncle.x + s * (40 + (1 - uncle.bagSwing) * 190);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(W/2 + s*220, 0); ctx.lineTo(sx, uncle.y - 30); ctx.stroke();
+      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.roundRect(sx-30, uncle.y-45, 60, 88, 22); ctx.fill();
+      ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 4; ctx.stroke();
+    }
+    // Balloons!
+    if (uncle.balloonTimer > 0) {
+      [[-40, '#ef4444'], [0, '#facc15'], [40, '#38bdf8']].forEach(([ox, col]) => {
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(uncle.x, uncle.y - 84); ctx.lineTo(uncle.x + ox, uncle.y - 148); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.ellipse(uncle.x + ox, uncle.y - 166, 22, 26, 0, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    // Cartoon Uncle character!
+    ctx.save();
+    ctx.translate(uncle.x, uncle.y);
+    ctx.rotate(uncle.angle);
+    if (uncle.shockTimer > 0) ctx.translate((Math.random()-0.5)*12, (Math.random()-0.5)*12);
+    const shockBlink = uncle.shockTimer > 0 && Math.floor(performance.now() / 60) % 2 === 0;
+
+    // Legs & shoes
+    ctx.fillStyle = shockBlink ? '#0f172a' : '#1e3a8a';
+    ctx.fillRect(-30, 52, 22, 54); ctx.fillRect(8, 52, 22, 54);
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath(); ctx.ellipse(-22, 108, 20, 10, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(22, 108, 20, 10, 0, 0, Math.PI*2); ctx.fill();
+
+    // Tummy / shirt
+    ctx.fillStyle = shockBlink ? '#38bdf8' : shirtColor;
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(0, 16, 52, 48, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.moveTo(0,-18); ctx.lineTo(-10,26); ctx.lineTo(0,38); ctx.lineTo(10,26); ctx.closePath(); ctx.fill();
+
+    // Arms
+    ctx.strokeStyle = shockBlink ? '#0f172a' : shirtColor; ctx.lineWidth = 18; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-44, 0); ctx.lineTo(-76, uncle.webTimer > 0 ? -10 : 32); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(44, 0); ctx.lineTo(76, uncle.webTimer > 0 ? -10 : 32); ctx.stroke();
+
+    // Head
+    ctx.fillStyle = shockBlink ? '#fef08a' : '#fdba74';
+    ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, -48, 42, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+    // Hair / Shock hair
+    ctx.fillStyle = '#475569';
+    if (uncle.shockTimer > 0) {
+      for (let i = -3; i <= 3; i++) {
+        ctx.beginPath(); ctx.moveTo(i*10-6, -82); ctx.lineTo(i*12, -128 - Math.random()*14); ctx.lineTo(i*10+6, -82); ctx.fill();
+      }
+    } else if (hatStyle === 'none' || hatStyle === 'shades') {
+      ctx.beginPath(); ctx.arc(0, -78, 30, Math.PI, 0); ctx.fill();
+    }
+
+    // Silly Hats!
+    if (hatStyle === 'clown') {
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(-32, -78, 18, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, -90, 18, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(32, -78, 18, 0, Math.PI*2); ctx.fill();
+    } else if (hatStyle === 'crown') {
+      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-28,-78); ctx.lineTo(-28,-112); ctx.lineTo(-10,-94); ctx.lineTo(0,-118); ctx.lineTo(10,-94); ctx.lineTo(28,-112); ctx.lineTo(28,-78); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (hatStyle === 'tophat') {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-36, -84, 72, 10); ctx.fillRect(-24, -128, 48, 46);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(-24, -96, 48, 9);
+    }
+
+    // Eyes
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-14, -52, 10, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(14, -52, 10, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    if (uncle.face === 'ouch') {
+      ctx.lineWidth = 3.5; ctx.strokeStyle = '#0f172a';
+      ctx.beginPath(); ctx.moveTo(-19,-57); ctx.lineTo(-9,-47); ctx.moveTo(-9,-57); ctx.lineTo(-19,-47); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(9,-57); ctx.lineTo(19,-47); ctx.moveTo(19,-57); ctx.lineTo(9,-47); ctx.stroke();
+    } else if (uncle.face === 'dizzy') {
+      ctx.beginPath(); ctx.arc(-14 + Math.sin(performance.now()*0.02)*4, -52, 4, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(14 - Math.sin(performance.now()*0.02)*4, -52, 4, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.arc(-14, -52, 4.5, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(14, -52, 4.5, 0, Math.PI*2); ctx.fill();
+    }
+
+    // Sunglasses!
+    if (hatStyle === 'shades') {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-28, -62, 24, 16); ctx.fillRect(4, -62, 24, 16); ctx.fillRect(-6, -57, 12, 4);
+    }
+
+    // Mustache (normal or BIG!)
+    const sw = bigStache ? 24 : 14, sh = bigStache ? 10 : 6;
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.ellipse(-sw * 0.72, -34, sw, sh, -0.2, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(sw * 0.72, -34, sw, sh, 0.2, 0, Math.PI*2); ctx.fill();
+
+    // Whipped cream Pie splat on face!
+    if (uncle.pieTimer > 0) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, -44, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-20, -34, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(20, -56, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, -68, 7, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Mouth
+    if (uncle.pieTimer <= 0) {
+      if (uncle.face === 'shock' || uncle.face === 'ouch') {
+        ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.arc(0, -22, 9, 0, Math.PI*2); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(0, -26, 12, 0.1, Math.PI - 0.1); ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3.5; ctx.stroke();
+      }
+    }
+
+    // Rubber chicken bonk icon!
+    if (uncle.chickenTimer > 0) {
+      ctx.font = '56px sans-serif'; ctx.fillText('🐔', 30, -45);
+    }
+
+    // Dizzy stars
+    if (uncle.dizzy > 0) {
+      for (let i = 0; i < 4; i++) {
+        const a = performance.now() * 0.008 + (i * Math.PI) / 2;
+        ctx.font = '24px sans-serif'; ctx.fillText('⭐', Math.cos(a)*48 - 10, -96 + Math.sin(a)*14);
+      }
+    }
+    // Electric zaps
+    if (uncle.shockTimer > 0) {
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 5;
+      for (let k = 0; k < 4; k++) {
+        const sd = k % 2 === 0 ? -1 : 1;
+        ctx.beginPath(); ctx.moveTo(sd*64, -70+k*28); ctx.lineTo(sd*86, -54+k*28); ctx.lineTo(sd*66, -42+k*28); ctx.lineTo(sd*96, -24+k*28); ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Speech bubble
+    if (speech.timer > 0) {
+      ctx.save(); ctx.font = '900 19px sans-serif';
+      const tw = ctx.measureText(speech.text).width + 30, bx = uncle.x - tw/2, by = uncle.y - 166;
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.roundRect(bx, by, tw, 42, 21); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(speech.text, uncle.x, by + 21);
+      ctx.restore();
+    }
+
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    update(dt); draw(); requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
