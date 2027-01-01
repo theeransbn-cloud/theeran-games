@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Avengers Hero Battle! ⚡🛡️</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: "Fredoka", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      background: #0b1020; color: #fff;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
+
+    .hud-top {
+      position: fixed; top: 10px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      z-index: 20; pointer-events: none; flex-wrap: wrap;
+    }
+    .group { display: flex; gap: 8px; align-items: center; pointer-events: auto; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+      border-radius: 999px; border: 3px solid #fff; font-weight: 900;
+      font-size: clamp(0.84rem, 1.3vw, 1rem); font-family: inherit;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.3); text-decoration: none; white-space: nowrap;
+    }
+    .btn-pill { background: #fff; color: #1a237e; cursor: pointer; }
+    .hp-pill  { background: linear-gradient(135deg, #ff5252, #b71c1c); color: #fff; }
+    .lvl-pill { background: linear-gradient(135deg, #ffd54f, #ff6f00); color: #3e2723; }
+    .foe-pill { background: linear-gradient(135deg, #80deea, #0277bd); color: #fff; }
+
+    .boss-bar-wrap {
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
+      width: min(460px, 88vw); display: none; flex-direction: column; align-items: center; gap: 4px;
+      z-index: 19; pointer-events: none;
+    }
+    .boss-bar-wrap.show { display: flex; }
+    .boss-name { font-size: 0.95rem; font-weight: 900; color: #ff80ab; text-shadow: 0 2px 0 #000; }
+    .boss-track {
+      width: 100%; height: 18px; background: rgba(0,0,0,0.65);
+      border: 3px solid #ffea00; border-radius: 999px; overflow: hidden;
+    }
+    .boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #aa00ff, #ff1744); transition: width 0.08s; }
+
+    .hud-bottom {
+      position: fixed; bottom: 12px; left: 12px; right: 12px;
+      display: none; justify-content: center; gap: 12px; z-index: 20; flex-wrap: wrap;
+    }
+    .hud-bottom.show { display: flex; }
+    .pow-btn {
+      font-family: inherit; font-size: clamp(0.95rem, 1.8vw, 1.15rem); font-weight: 900;
+      padding: 12px 22px; border-radius: 999px; border: 4px solid #fff; color: #fff;
+      cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,0.35);
+    }
+    .pow-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ult { background: linear-gradient(180deg, #ffea00, #ff6f00); color: #3e2723; }
+    .btn-ult.ready { animation: glow 0.8s infinite alternate; }
+    .btn-team { background: linear-gradient(180deg, #42a5f5, #1565c0); }
+    @keyframes glow {
+      from { transform: scale(1); box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 0 8px #ffea00; }
+      to   { transform: scale(1.06); box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 0 22px #ffea00; }
+    }
+
+    .overlay {
+      position: fixed; inset: 0; background: rgba(7, 10, 24, 0.86);
+      display: none; align-items: center; justify-content: center; z-index: 40; padding: 16px;
+    }
+    .overlay.show { display: flex; }
+    .card {
+      background: linear-gradient(180deg, #1a237e, #0d1338);
+      border: 6px solid #ffea00; border-radius: 30px; padding: 24px 26px;
+      max-width: 680px; width: 100%; text-align: center;
+      box-shadow: 0 14px 0 rgba(0,0,0,0.45);
+    }
+    .card h2 { margin: 4px 0; font-size: clamp(1.7rem, 4vw, 2.3rem); color: #ffea00; }
+    .card p  { margin: 6px 0 16px; font-size: 1.05rem; font-weight: 700; color: #e8eaf6; }
+
+    .hero-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px; margin-bottom: 16px;
+    }
+    @media (max-width: 600px) { .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .hero-card {
+      background: rgba(255,255,255,0.12); border: 4px solid rgba(255,255,255,0.5);
+      border-radius: 22px; padding: 12px 8px; cursor: pointer; color: #fff; font-family: inherit;
+      transition: transform 0.12s, background 0.12s;
+    }
+    .hero-card:hover { transform: translateY(-3px); }
+    .hero-card.selected { background: rgba(255,234,0,0.28); border-color: #ffea00; transform: scale(1.04); }
+    .hero-ico { font-size: 2.8rem; line-height: 1.05; }
+    .hero-nm  { font-size: 1rem; font-weight: 900; margin-top: 4px; }
+    .mv-row {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .mv-input {
+      width: 120px; padding: 8px 10px; border-radius: 14px;
+      border: 3px solid #ffea00; background: #0d1338; color: #fff;
+      font-family: inherit; font-weight: 900; font-size: 0.95rem; text-align: center;
+    }
+    .mv-btn {
+      font-family: inherit; font-weight: 900; font-size: 0.88rem;
+      padding: 8px 14px; border-radius: 14px; border: 3px solid #fff;
+      background: linear-gradient(180deg, #7c4dff, #4a148c); color: #fff; cursor: pointer;
+    }
+
+    .go-btn {
+      font-family: inherit; font-size: 1.25rem; font-weight: 900; padding: 12px 32px;
+      border-radius: 999px; border: 4px solid #fff;
+      background: linear-gradient(180deg, #00e676, #00897b); color: #fff;
+      cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div class="hud-top">
+    <div class="group">
+      <a class="pill btn-pill" href="index.html">🏠 Home</a>
+      <div class="pill hp-pill" id="hpTxt">❤️❤️❤️❤️❤️</div>
+      <div class="pill lvl-pill">⚔️ Lv.<span id="lvlTxt">1</span> / 1,000,000</div>
+      <div class="pill foe-pill" id="foeTxt">👾 10 left</div>
+    </div>
+    <div class="group">
+      <button class="pill btn-pill" id="btnSound" onclick="toggleSound()">🔊</button>
+    </div>
+  </div>
+
+  <div class="boss-bar-wrap" id="bossWrap">
+    <div class="boss-name">👾 GIANT TITAN BOSS</div>
+    <div class="boss-track"><div class="boss-fill" id="bossFill"></div></div>
+  </div>
+
+  <div class="hud-bottom" id="hudBottom">
+    <button class="pow-btn btn-ult" id="btnUlt" onclick="triggerUlt()" disabled>⚡ ULTIMATE 0%</button>
+    <button class="pow-btn btn-team" id="btnTeam" onclick="triggerTeamUp()">🤝 TEAM-UP!</button>
+  </div>
+
+  <!-- Hero Select / Level / End Overlay -->
+  <div class="overlay show" id="overlay">
+    <div class="card">
+      <h2 id="ovTitle">⚡ AVENGERS HERO BATTLE! 🛡️</h2>
+      <p id="ovDesc">Pick your hero! Move with Arrow Keys / WASD (or tap/drag). Your hero auto-blasts enemies — charge your <b>⚡ ULTIMATE</b> &amp; call a <b>🤝 TEAM-UP</b> hero!</p>
+      <div class="hero-grid" id="heroGrid"></div>
+      <div class="mv-row">
+        <span style="font-size:0.86rem;font-weight:900;color:#fff9c4;">🌌 100,000 Heroes:</span>
+        <input class="mv-input" id="mvNum" type="number" min="1" max="100000" value="95" placeholder="1–100000" />
+        <button class="mv-btn" onclick="pickMultiverseHero()">⚡ Pick #</button>
+        <button class="mv-btn" style="background:linear-gradient(180deg,#ff4081,#ad1457);" onclick="randomMultiverseHero()">🎲 Random Hero!</button>
+      </div>
+      <button class="go-btn" id="ovBtn" onclick="startLevel(1)">⚔️ START BATTLE!</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+    const GEM_KEY = "turbo_math_race_save_v1";
+
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resize);
+    resize();
+
+    let muted = false, audioCtx = null;
+    function getAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function tone(f, d = 0.1, type = "triangle", v = 0.12, slide = null) {
+      if (muted) return;
+      const ac = getAudio(); if (!ac) return;
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+    }
+    const sfxShoot = () => tone(620, 0.07, "square", 0.06, 320);
+    const sfxHit   = () => tone(240, 0.08, "sawtooth", 0.08, 110);
+    const sfxHurt  = () => tone(160, 0.18, "sawtooth", 0.14, 70);
+    const sfxUlt   = () => { tone(220, 0.45, "sawtooth", 0.16, 980); setTimeout(() => tone(880, 0.35, "triangle", 0.14, 220), 120); };
+    const sfxWin   = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.18), i * 80));
+
+    function toggleSound() {
+      muted = !muted;
+      document.getElementById("btnSound").textContent = muted ? "🔇" : "🔊";
+    }
+    function awardGems(n) {
+      try {
+        const s = JSON.parse(localStorage.getItem(GEM_KEY) || "{}");
+        s.gems = (typeof s.gems === "number" ? s.gems : 30) + n;
+        localStorage.setItem(GEM_KEY, JSON.stringify(s));
+      } catch {}
+    }
+
+    const HEROES = [
+      { id: "ironman", name: "Iron Man",      emoji: "🤖", color: "#e53935", bolt: "#ffea00", power: "Laser • Unibeam!",   spd: 320, fireRate: 0.24, dmg: 18 },
+      { id: "thor",    name: "Thor",          emoji: "⚡", color: "#1e88e5", bolt: "#40c4ff", power: "Hammer • Storm!",    spd: 300, fireRate: 0.30, dmg: 24 },
+      { id: "cap",     name: "Captain A.",    emoji: "🛡️", color: "#1565c0", bolt: "#ef5350", power: "Shield • Whirl!",    spd: 335, fireRate: 0.28, dmg: 20 },
+      { id: "hulk",    name: "Hulk",          emoji: "💚", color: "#2e7d32", bolt: "#69f0ae", power: "Smash • Quake!",     spd: 280, fireRate: 0.36, dmg: 30 },
+      { id: "spidey",  name: "Spider-Man",    emoji: "🕷️", color: "#d32f2f", bolt: "#e0f7fa", power: "Web Shots • Fast!",  spd: 375, fireRate: 0.20, dmg: 16 },
+      { id: "panther", name: "Black Panther", emoji: "🐾", color: "#212121", bolt: "#e040fb", power: "Claws • Vibranium!", spd: 360, fireRate: 0.22, dmg: 22 },
+      { id: "strange", name: "Dr. Strange",   emoji: "🔮", color: "#1a237e", bolt: "#ffab00", power: "Mystic • Portal!",   spd: 315, fireRate: 0.25, dmg: 23 },
+      { id: "hawkeye", name: "Hawkeye",       emoji: "🏹", color: "#4a148c", bolt: "#ff80ab", power: "Arrows • Rapid!",    spd: 345, fireRate: 0.19, dmg: 17 },
+    ];
+
+    let selectedHero = HEROES[0];
+
+    const MV_PREFIX = ["Solar","Cosmic","Mega","Turbo","Quantum","Shadow","Plasma","Thunder","Golden","Cyber","Omega","Hyper","Star","Nova","Iron","Storm","Frost","Flame","Sonic","Titan"];
+    const MV_CORE   = ["Knight","Panther","Spider","Archer","Wizard","Titan","Guardian","Falcon","Striker","Blazer","Vortex","Shield","Hammer","Runner","Ranger","Ninja","Spark","Comet","Phoenix","Wolf"];
+    const MV_WEAPON = ["ironman","thor","cap","hulk","spidey","panther","strange","hawkeye"];
+    const MV_EMOJI  = ["🤖","⚡","🛡️","💚","🕷️","🐾","🔮","🏹","🔥","❄️","🌟","⚔️"];
+    const MV_COLORS = ["#e53935","#1e88e5","#00acc1","#43a047","#8e24aa","#ff6f00","#d81b60","#3949ab","#00897b","#f9a825"];
+    const MV_BOLTS  = ["#ffea00","#00e5ff","#69f0ae","#e040fb","#ff80ab","#40c4ff","#ffffff","#ffab00"];
+
+    function getMultiverseHero(num) {
+      const n = Math.max(1, Math.min(100000, Math.floor(Number(num) || 1)));
+      if (n <= HEROES.length) return HEROES[n - 1];
+      const p = MV_PREFIX[(n * 7) % MV_PREFIX.length];
+      const c = MV_CORE[(n * 13 + 3) % MV_CORE.length];
+      const baseId = MV_WEAPON[(n * 5) % MV_WEAPON.length];
+      return {
+        id: baseId,
+        name: `${p} ${c} #${n.toLocaleString()}`,
+        emoji: MV_EMOJI[(n * 3) % MV_EMOJI.length],
+        color: MV_COLORS[(n * 11) % MV_COLORS.length],
+        bolt: MV_BOLTS[(n * 17) % MV_BOLTS.length],
+        power: `Hero #${n.toLocaleString()} / 100,000`,
+        spd: 295 + (n % 9) * 12,
+        fireRate: Math.max(0.16, 0.32 - (n % 8) * 0.02),
+        dmg: 18 + (n % 12) * 2,
+      };
+    }
+
+    function pickMultiverseHero() {
+      const val = document.getElementById("mvNum").value;
+      selectedHero = getMultiverseHero(val);
+      document.getElementById("ovDesc").innerHTML = `Selected: <b>${selectedHero.emoji} ${selectedHero.name}</b> — Ready for battle!`;
+      renderHeroPicker();
+      tone(660, 0.1);
+    }
+
+    function randomMultiverseHero() {
+      const r = 9 + Math.floor(Math.random() * 99992);
+      document.getElementById("mvNum").value = r;
+      pickMultiverseHero();
+    }
+
+    function renderHeroPicker() {
+      const g = document.getElementById("heroGrid"); g.innerHTML = "";
+      HEROES.forEach(h => {
+        const b = document.createElement("button");
+        b.className = "hero-card" + (h.id === selectedHero.id ? " selected" : "");
+        b.innerHTML = `<div class="hero-ico">${h.emoji}</div><div class="hero-nm">${h.name}</div><div class="hero-pw">${h.power}</div>`;
+        b.onclick = () => { selectedHero = h; renderHeroPicker(); tone(560, 0.08); };
+        g.appendChild(b);
+      });
+    }
+    renderHeroPicker();
+
+    // Game State
+    let running = false, level = 1, hp = 5, maxHp = 5, ult = 0;
+    let spawnLeft = 0, spawnT = 0, teamTimer = 0, teamCooldown = 0, hurtFlash = 0;
+    let player = { x: 400, y: 300, fireT: 0, target: null };
+    let ally = null;
+    let enemies = [], bullets = [], beams = [], enemyShots = [], pickups = [], particles = [];
+    let boss = null;
+
+    const keys = {};
+    window.addEventListener("keydown", e => {
+      keys[e.key.toLowerCase()] = true;
+      if (e.key === " ") { e.preventDefault(); triggerUlt(); }
+      player.target = null;
+    });
+    window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+    let dragging = false;
+    canvas.addEventListener("pointerdown", e => { dragging = true; player.target = { x: e.clientX, y: e.clientY }; });
+    canvas.addEventListener("pointermove", e => { if (dragging) player.target = { x: e.clientX, y: e.clientY }; });
+    window.addEventListener("pointerup", () => { dragging = false; });
+
+    function burst(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2, spd = 70 + Math.random() * 170;
+        particles.push({ x, y, vx: Math.cos(a)*spd, vy: Math.sin(a)*spd, r: 4+Math.random()*5, color, life: 0.5, maxLife: 0.5 });
+      }
+    }
+
+    function updateHUD() {
+      document.getElementById("hpTxt").textContent = "❤️".repeat(Math.max(0, hp)) || "💔";
+      document.getElementById("lvlTxt").textContent = level;
+      document.getElementById("foeTxt").textContent = boss
+        ? "👾 BOSS!"
+        : `👾 ${spawnLeft + enemies.length} left`;
+
+      const bu = document.getElementById("btnUlt");
+      bu.disabled = ult < 100;
+      bu.textContent = ult >= 100 ? "⚡ ULTIMATE READY!" : `⚡ ULTIMATE ${Math.floor(ult)}%`;
+      bu.classList.toggle("ready", ult >= 100);
+
+      const bt = document.getElementById("btnTeam");
+      bt.disabled = teamCooldown > 0;
+      bt.textContent = teamCooldown > 0 ? `🤝 ${Math.ceil(teamCooldown)}s` : "🤝 TEAM-UP!";
+
+      const bw = document.getElementById("bossWrap");
+      bw.classList.toggle("show", !!boss);
+      if (boss) {
+        document.querySelector(".boss-name").textContent = boss.kind === "ultron" ? "🤖 ULTRON PRIME BOSS" : "👾 GIANT TITAN BOSS";
+        document.getElementById("bossFill").style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+      }
+    }
+
+    const MAX_LEVEL = 1000000;
+    const SAVE_KEY = "theeran_avengers_v1";
+    let bestLevel = 1;
+    try {
+      const sv = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+      if (sv.bestLevel >= 1) bestLevel = Math.min(MAX_LEVEL, sv.bestLevel);
+    } catch {}
+    function saveProgress(lvl) {
+      if (lvl > bestLevel) {
+        bestLevel = Math.min(MAX_LEVEL, lvl);
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify({ bestLevel })); } catch {}
+      }
+    }
+
+    function startLevel(lvl) {
+      getAudio();
+      level = Math.max(1, Math.min(MAX_LEVEL, lvl));
+      saveProgress(level);
+      if (level === 1 || hp <= 0) hp = maxHp;
+      else hp = Math.min(maxHp, hp + 1); // heal 1 heart each new level!
+      ult = Math.max(ult, 30);
+      teamTimer = 0; teamCooldown = 0; ally = null;
+      enemies = []; bullets = []; beams = []; enemyShots = []; pickups = []; particles = []; boss = null;
+      player.x = canvas.width / 2; player.y = canvas.height / 2; player.target = null;
+
+      const isBossLevel = (level % 3 === 0);
+      spawnLeft = isBossLevel ? Math.min(18, 5 + Math.floor(level / 4)) : Math.min(35, 8 + Math.floor(level * 1.4));
+      spawnT = 0.6;
+      if (isBossLevel) {
+        const bHp = 480 + level * 95;
+        const kind = (level % 6 === 3) ? "ultron" : "titan";
+        boss = { kind, x: canvas.width / 2, y: 150, hp: bHp, maxHp: bHp, shootT: 1.4, phase: 0 };
+      }
+      running = true;
+      document.getElementById("overlay").classList.remove("show");
+      document.getElementById("hudBottom").classList.add("show");
+      updateHUD();
+    }
+
+    function showEnd(title, desc, btnText, fn) {
+      running = false;
+      document.getElementById("hudBottom").classList.remove("show");
+      document.getElementById("ovTitle").textContent = title;
+      document.getElementById("ovDesc").textContent = desc;
+      const b = document.getElementById("ovBtn");
+      b.textContent = btnText; b.onclick = fn;
+      document.getElementById("overlay").classList.add("show");
+    }
+
+    function triggerUlt() {
+      if (!running || ult < 100) return;
+      ult = 0; sfxUlt();
+      burst(player.x, player.y, selectedHero.bolt, 36);
+      enemies.forEach(e => { e.hp -= 120; burst(e.x, e.y, "#ffea00", 12); });
+      if (boss) { boss.hp -= 130; burst(boss.x, boss.y, "#ffea00", 22); }
+      enemyShots = [];
+      updateHUD();
+    }
+
+    function triggerTeamUp() {
+      if (!running || teamCooldown > 0) return;
+      const helper = HEROES.find(h => h.id !== selectedHero.id) || HEROES[1];
+      ally = { hero: helper, x: player.x + 70, y: player.y, fireT: 0 };
+      teamTimer = 10; teamCooldown = 20;
+      sfxWin(); burst(ally.x, ally.y, helper.bolt, 18);
+      updateHUD();
+    }
+
+    function spawnEnemy() {
+      const edge = Math.floor(Math.random() * 4);
+      let x = edge === 0 ? -30 : edge === 1 ? canvas.width + 30 : Math.random() * canvas.width;
+      let y = edge === 2 ? -30 : edge === 3 ? canvas.height + 30 : Math.random() * canvas.height;
+      const shooter = level >= 2 && Math.random() < 0.35;
+      enemies.push({
+        x, y, hp: shooter ? 52 : 42, maxHp: shooter ? 52 : 42,
+        spd: (shooter ? 95 : 120) + level * 15,
+        emoji: shooter ? "🛸" : "🤖",
+        shooter, shootT: 1.5 + Math.random(),
+      });
+    }
+
+    function fireFrom(x, y, hero) {
+      let target = boss;
+      let bestD = boss ? Math.hypot(boss.x - x, boss.y - y) : Infinity;
+      for (const e of enemies) {
+        const d = Math.hypot(e.x - x, e.y - y);
+        if (d < bestD) { bestD = d; target = e; }
+      }
+      if (!target) return;
+      const ang = Math.atan2(target.y - y, target.x - x);
+      if (hero.id === "ironman") {
+        // Real instant glowing Repulsor Laser Beam from Iron Man's hand/chest to the target!
+        const ox = x + Math.cos(ang) * 18;
+        const oy = y + Math.sin(ang) * 10;
+        beams.push({ x1: ox, y1: oy, x2: target.x, y2: target.y, life: 0.14, maxLife: 0.14, color: "#00e5ff" });
+        target.hp -= hero.dmg;
+        ult = Math.min(100, ult + 6);
+        burst(target.x, target.y, "#00e5ff", 8);
+        sfxShoot();
+        return;
+      }
+      bullets.push({
+        x, y, vx: Math.cos(ang) * 560, vy: Math.sin(ang) * 560,
+        ang, rot: 0, heroId: hero.id,
+        color: hero.bolt, dmg: hero.dmg, r: hero.id === "hulk" ? 16 : 10,
+      });
+      sfxShoot();
+    }
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+
+      // Arena City Skyline Background
+      const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      bg.addColorStop(0, "#101935"); bg.addColorStop(1, "#1e293b");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // Grid arena floor lines
+      ctx.strokeStyle = "rgba(100,181,246,0.12)"; ctx.lineWidth = 2;
+      for (let gx = 0; gx < canvas.width; gx += 64) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke(); }
+      for (let gy = 0; gy < canvas.height; gy += 64) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke(); }
+
+      if (running) {
+        // Player move
+        let vx = 0, vy = 0;
+        if (keys["arrowleft"] || keys["a"]) vx -= 1;
+        if (keys["arrowright"] || keys["d"]) vx += 1;
+        if (keys["arrowup"] || keys["w"]) vy -= 1;
+        if (keys["arrowdown"] || keys["s"]) vy += 1;
+        if (vx || vy) {
+          const l = Math.hypot(vx, vy);
+          player.x += (vx / l) * selectedHero.spd * dt;
+          player.y += (vy / l) * selectedHero.spd * dt;
+        } else if (player.target) {
+          const dx = player.target.x - player.x, dy = player.target.y - player.y, d = Math.hypot(dx, dy);
+          if (d > 6) {
+            player.x += (dx / d) * selectedHero.spd * dt;
+            player.y += (dy / d) * selectedHero.spd * dt;
+          }
+        }
+        player.x = Math.max(36, Math.min(canvas.width - 36, player.x));
+        player.y = Math.max(76, Math.min(canvas.height - 86, player.y));
+
+        // Auto-fire
+        player.fireT -= dt;
+        if (player.fireT <= 0 && (enemies.length > 0 || boss)) {
+          fireFrom(player.x, player.y, selectedHero);
+          player.fireT = selectedHero.fireRate;
+        }
+
+        // Team-up Ally
+        if (teamCooldown > 0) teamCooldown = Math.max(0, teamCooldown - dt);
+        if (ally) {
+          teamTimer -= dt;
+          ally.x += (player.x + 68 - ally.x) * dt * 4;
+          ally.y += (player.y - 24 - ally.y) * dt * 4;
+          ally.fireT -= dt;
+          if (ally.fireT <= 0 && (enemies.length > 0 || boss)) {
+            fireFrom(ally.x, ally.y, ally.hero);
+            ally.fireT = ally.hero.fireRate * 1.15;
+          }
+          if (teamTimer <= 0) ally = null;
+        }
+
+        // Spawn enemies
+        if (spawnLeft > 0) {
+          spawnT -= dt;
+          if (spawnT <= 0) { spawnEnemy(); spawnLeft--; spawnT = boss ? 3.2 : 1.05; }
+        }
+
+        // Boss AI
+        if (boss) {
+          boss.phase += dt * 1.3;
+          boss.x = canvas.width / 2 + Math.sin(boss.phase) * Math.min(260, canvas.width * 0.3);
+          boss.y = 165 + Math.cos(boss.phase * 1.6) * 28;
+          boss.shootT -= dt;
+          if (boss.shootT <= 0) {
+            boss.shootT = 1.6;
+            const ang = Math.atan2(player.y - boss.y, player.x - boss.x);
+            [-0.28, 0, 0.28].forEach(off => {
+              enemyShots.push({ x: boss.x, y: boss.y, vx: Math.cos(ang + off) * 240, vy: Math.sin(ang + off) * 240 });
+            });
+          }
+        }
+
+        // Bullets
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const b = bullets[i]; b.x += b.vx * dt; b.y += b.vy * dt;
+          let hit = false;
+          for (const e of enemies) {
+            if (Math.hypot(b.x - e.x, b.y - e.y) < 30) {
+              e.hp -= b.dmg; ult = Math.min(100, ult + 6);
+              sfxHit(); burst(b.x, b.y, b.color, 6); hit = true; break;
+            }
+          }
+          if (!hit && boss && Math.hypot(b.x - boss.x, b.y - boss.y) < 58) {
+            boss.hp -= b.dmg; ult = Math.min(100, ult + 4);
+            sfxHit(); burst(b.x, b.y, b.color, 6); hit = true;
+          }
+          if (hit || b.x < -40 || b.x > canvas.width + 40 || b.y < -40 || b.y > canvas.height + 40) bullets.splice(i, 1);
+        }
+
+        // Enemies
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          if (e.hp <= 0) {
+            burst(e.x, e.y, "#ffca28", 14);
+            if (Math.random() < 0.28) pickups.push({ x: e.x, y: e.y, kind: Math.random() < 0.55 ? "heart" : "gem" });
+            enemies.splice(i, 1); continue;
+          }
+          const ang = Math.atan2(player.y - e.y, player.x - e.x);
+          e.x += Math.cos(ang) * e.spd * dt; e.y += Math.sin(ang) * e.spd * dt;
+          if (e.shooter) {
+            e.shootT -= dt;
+            if (e.shootT <= 0) {
+              e.shootT = 2.4;
+              enemyShots.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 210, vy: Math.sin(ang) * 210 });
+            }
+          }
+          if (Math.hypot(e.x - player.x, e.y - player.y) < 34) {
+            enemies.splice(i, 1);
+            if (hurtFlash <= 0) { hp--; hurtFlash = 0.8; sfxHurt(); burst(player.x, player.y, "#ff5252", 14); }
+          }
+        }
+
+        // Enemy shots
+        for (let i = enemyShots.length - 1; i >= 0; i--) {
+          const s = enemyShots[i]; s.x += s.vx * dt; s.y += s.vy * dt;
+          if (Math.hypot(s.x - player.x, s.y - player.y) < 28) {
+            enemyShots.splice(i, 1);
+            if (hurtFlash <= 0) { hp--; hurtFlash = 0.8; sfxHurt(); burst(player.x, player.y, "#ff5252", 14); }
+            continue;
+          }
+          if (s.x < -30 || s.x > canvas.width + 30 || s.y < -30 || s.y > canvas.height + 30) enemyShots.splice(i, 1);
+        }
+
+        // Pickups
+        for (let i = pickups.length - 1; i >= 0; i--) {
+          const pk = pickups[i];
+          if (Math.hypot(pk.x - player.x, pk.y - player.y) < 42) {
+            if (pk.kind === "heart") hp = Math.min(maxHp, hp + 1);
+            else awardGems(2);
+            tone(880, 0.1, "sine", 0.12); pickups.splice(i, 1);
+          }
+        }
+
+        if (hurtFlash > 0) hurtFlash -= dt;
+
+        // Check lose / win
+        if (hp <= 0) {
+          showEnd("💥 HERO DOWN!", `Reached Level ${level.toLocaleString()} / 1,000,000!`, "🔄 Retry Level " + level, () => startLevel(level));
+        } else if (boss && boss.hp <= 0) {
+          burst(boss.x, boss.y, "#ffea00", 45); boss = null; sfxWin(); awardGems(10);
+          if (level >= MAX_LEVEL) {
+            showEnd("🏆 LEGEND OF 1,000,000!", "You beat ALL 1,000,000 Levels!! +100 Shared Gems 💎", "🔄 Play Again!", () => startLevel(1));
+          } else {
+            saveProgress(level + 1);
+            const bName = (level % 6 === 3) ? "Ultron Prime" : "Giant Titan";
+            showEnd(`🏆 BOSS LEVEL ${level.toLocaleString()} CLEAR!`, `${bName} Defeated! +10 Shared Gems 💎`, `▶️ Level ${(level + 1).toLocaleString()}!`, () => startLevel(level + 1));
+          }
+        } else if (!boss && spawnLeft <= 0 && enemies.length === 0) {
+          sfxWin(); awardGems(5);
+          if (level >= MAX_LEVEL) {
+            showEnd("🏆 LEGEND OF 1,000,000!", "You beat ALL 1,000,000 Levels!!", "🔄 Play Again!", () => startLevel(1));
+          } else {
+            saveProgress(level + 1);
+            showEnd(`🎉 LEVEL ${level.toLocaleString()} CLEAR!`, "Awesome battle! +5 Shared Gems 💎", `▶️ Level ${(level + 1).toLocaleString()}!`, () => startLevel(level + 1));
+          }
+        }
+        updateHUD();
+      }
+
+      // Draw Pickups
+      pickups.forEach(pk => {
+        ctx.font = "30px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(pk.kind === "heart" ? "❤️" : "💎", pk.x, pk.y);
+      });
+
+      // Draw Iron Man Repulsor Laser Beams!
+      for (let i = beams.length - 1; i >= 0; i--) {
+        const bm = beams[i];
+        bm.life -= dt;
+        const a = Math.max(0, bm.life / bm.maxLife);
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.lineCap = "round";
+        // Outer golden-cyan glow
+        ctx.shadowColor = bm.color; ctx.shadowBlur = 18;
+        ctx.strokeStyle = "#00e5ff"; ctx.lineWidth = 12 * a + 4;
+        ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke();
+        // Hot white core
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5 * a + 2;
+        ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke();
+        // Impact flare ring
+        ctx.fillStyle = "#ffea00";
+        ctx.beginPath(); ctx.arc(bm.x2, bm.y2, 16 * a + 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        if (bm.life <= 0) beams.splice(i, 1);
+      }
+
+      // Draw Signature Hero Weapons!
+      bullets.forEach(b => {
+        b.rot += 0.25;
+        ctx.save(); ctx.translate(b.x, b.y);
+        if (b.heroId === "ironman") {
+          ctx.rotate(b.ang);
+          ctx.shadowColor = "#00e5ff"; ctx.shadowBlur = 12;
+          ctx.fillStyle = "#ffea00"; ctx.fillRect(-18, -5, 36, 10);
+          ctx.fillStyle = "#e0f7fa"; ctx.fillRect(-16, -2.5, 34, 5);
+        } else if (b.heroId === "thor") {
+          ctx.rotate(b.rot);
+          ctx.fillStyle = "#6d4c41"; ctx.fillRect(-3, 0, 6, 16);
+          ctx.fillStyle = "#b0bec5"; ctx.strokeStyle = "#40c4ff"; ctx.lineWidth = 2;
+          ctx.fillRect(-11, -12, 22, 13); ctx.strokeRect(-11, -12, 22, 13);
+        } else if (b.heroId === "cap") {
+          ctx.rotate(b.rot);
+          ctx.fillStyle = "#d32f2f"; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = "#fff";    ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = "#d32f2f"; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = "#1565c0"; ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI*2); ctx.fill();
+        } else if (b.heroId === "hulk") {
+          ctx.rotate(b.ang);
+          ctx.strokeStyle = "#69f0ae"; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(-4, 0, 16, -1.1, 1.1); ctx.stroke();
+          ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(-4, 0, 16, -0.9, 0.9); ctx.stroke();
+        } else if (b.heroId === "spidey") {
+          ctx.rotate(b.ang);
+          ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(14, 0); ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.beginPath(); ctx.arc(10, 0, 6, 0, Math.PI*2); ctx.fill();
+        } else if (b.heroId === "panther") {
+          ctx.rotate(b.ang);
+          ctx.strokeStyle = "#e040fb"; ctx.lineWidth = 3.5;
+          [-7, 0, 7].forEach(oy => { ctx.beginPath(); ctx.moveTo(-14, oy); ctx.lineTo(14, oy); ctx.stroke(); });
+        } else if (b.heroId === "strange") {
+          ctx.rotate(b.rot);
+          ctx.strokeStyle = "#ffab00"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI*2); ctx.stroke();
+          ctx.strokeRect(-8, -8, 16, 16);
+        } else if (b.heroId === "hawkeye") {
+          ctx.rotate(b.ang);
+          ctx.strokeStyle = "#ff80ab"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(14, 0); ctx.stroke();
+          ctx.fillStyle = "#fff";
+          ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(8, -5); ctx.lineTo(8, 5); ctx.closePath(); ctx.fill();
+        } else {
+          ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      });
+      enemyShots.forEach(s => {
+        ctx.fillStyle = "#ff4081"; ctx.beginPath(); ctx.arc(s.x, s.y, 9, 0, Math.PI * 2); ctx.fill();
+      });
+
+      function drawHeroSprite(hero, x, y, nowMs, isAlly = false) {
+        ctx.save(); ctx.translate(x, y);
+        const bob = Math.sin(nowMs * 0.008) * 3;
+        ctx.translate(0, bob);
+        // Ground shadow
+        ctx.fillStyle = "rgba(0,0,0,0.4)";
+        ctx.beginPath(); ctx.ellipse(0, 34 - bob, 26, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+        if (hero.id === "ironman") {
+          // Thruster glow
+          ctx.fillStyle = "rgba(64,196,255,0.65)";
+          ctx.beginPath(); ctx.moveTo(-10, 26); ctx.lineTo(0, 44 + Math.random()*10); ctx.lineTo(10, 26); ctx.fill();
+          // Armored red/gold torso
+          ctx.fillStyle = "#d32f2f"; ctx.strokeStyle = "#ffd600"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(-20, -10, 40, 38, 12); ctx.fill(); ctx.stroke();
+          // Gold shoulder pads
+          ctx.fillStyle = "#ffd600";
+          ctx.beginPath(); ctx.arc(-20, -4, 9, 0, Math.PI * 2); ctx.arc(20, -4, 9, 0, Math.PI * 2); ctx.fill();
+          // Helmet
+          ctx.fillStyle = "#d32f2f"; ctx.beginPath(); ctx.arc(0, -22, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffd600"; ctx.beginPath(); ctx.roundRect(-12, -30, 24, 18, 6); ctx.fill();
+          // Glowing cyan eyes
+          ctx.fillStyle = "#80deea";
+          ctx.fillRect(-9, -24, 7, 4); ctx.fillRect(2, -24, 7, 4);
+          // Arc reactor chest core
+          ctx.fillStyle = "#80deea"; ctx.shadowColor = "#00e5ff"; ctx.shadowBlur = 14;
+          ctx.beginPath(); ctx.arc(0, 8, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+        } else if (hero.id === "thor") {
+          // Flowing red cape
+          ctx.fillStyle = "#c62828";
+          ctx.beginPath(); ctx.moveTo(-18, -8); ctx.lineTo(18, -8); ctx.lineTo(28 + Math.sin(nowMs*0.01)*6, 34); ctx.lineTo(-28 + Math.sin(nowMs*0.01)*6, 34); ctx.closePath(); ctx.fill();
+          // Dark armor with silver discs
+          ctx.fillStyle = "#263238"; ctx.strokeStyle = "#90caf9"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(-19, -10, 38, 38, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#cfd8dc";
+          [-8, 8].forEach(cx => [0, 14].forEach(cy => { ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI*2); ctx.fill(); }));
+          // Head & golden hair + winged helmet
+          ctx.fillStyle = "#ffcc99"; ctx.beginPath(); ctx.arc(0, -22, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffca28"; ctx.beginPath(); ctx.arc(0, -26, 16, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = "#40c4ff"; ctx.shadowColor = "#40c4ff"; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.arc(-5, -22, 3, 0, Math.PI*2); ctx.arc(5, -22, 3, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+          // Mjolnir Hammer
+          ctx.fillStyle = "#6d4c41"; ctx.fillRect(22, -6, 6, 22);
+          ctx.fillStyle = "#b0bec5"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+          ctx.fillRect(15, -18, 22, 14); ctx.strokeRect(15, -18, 22, 14);
+        } else if (hero.id === "cap") {
+          // Blue suit + white chest star
+          ctx.fillStyle = "#1565c0"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(-19, -10, 38, 38, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#e53935"; ctx.fillRect(-16, 14, 32, 6);
+          ctx.fillStyle = "#fff"; ctx.font = "900 16px sans-serif"; ctx.textAlign = "center"; ctx.fillText("★", 0, 8);
+          // Helmet with A
+          ctx.fillStyle = "#1565c0"; ctx.beginPath(); ctx.arc(0, -22, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffcc99"; ctx.beginPath(); ctx.roundRect(-10, -20, 20, 11, 4); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "900 12px sans-serif"; ctx.fillText("A", 0, -24);
+          // Real Vibranium Shield!
+          ctx.save(); ctx.translate(22, 6);
+          ctx.fillStyle = "#d32f2f"; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = "#fff";    ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = "#d32f2f"; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = "#1565c0"; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "900 9px sans-serif"; ctx.fillText("★", 0, 3);
+          ctx.restore();
+        } else if (hero.id === "spidey") {
+          // Red & Blue Spider-Man suit
+          ctx.fillStyle = "#1565c0"; ctx.strokeStyle = "#111"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(-18, -10, 36, 38, 12); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#e53935"; ctx.beginPath(); ctx.roundRect(-16, -10, 32, 22, 8); ctx.fill();
+          // Spider mask & big white eyes
+          ctx.fillStyle = "#e53935"; ctx.beginPath(); ctx.arc(0, -22, 16, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#fff"; ctx.strokeStyle = "#111"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(-6, -22, 5.5, 4, -0.35, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(6, -22, 5.5, 4, 0.35, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          // Web blast line
+          ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(16, 2); ctx.lineTo(32, -8); ctx.stroke();
+        } else if (hero.id === "panther") {
+          // Sleek Vibranium Black Panther
+          ctx.fillStyle = "#212121"; ctx.strokeStyle = "#e040fb"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(-19, -10, 38, 38, 12); ctx.fill(); ctx.stroke();
+          // Glowing purple kinetic necklace
+          ctx.strokeStyle = "#e040fb"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(0, -6, 13, 0.2, Math.PI - 0.2); ctx.stroke();
+          // Panther ears & mask
+          ctx.fillStyle = "#212121";
+          ctx.beginPath(); ctx.moveTo(-14, -30); ctx.lineTo(-10, -44); ctx.lineTo(-3, -32); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(14, -30); ctx.lineTo(10, -44); ctx.lineTo(3, -32); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, -22, 16, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#e040fb";
+          ctx.fillRect(-9, -24, 6, 3); ctx.fillRect(3, -24, 6, 3);
+        } else if (hero.id === "strange") {
+          // Flowing red Cloak of Levitation
+          ctx.fillStyle = "#c62828";
+          ctx.beginPath(); ctx.moveTo(-20, -10); ctx.lineTo(20, -10); ctx.lineTo(30, 34); ctx.lineTo(-30, 34); ctx.closePath(); ctx.fill();
+          // Blue tunic + Eye of Agamotto
+          ctx.fillStyle = "#1a237e"; ctx.strokeStyle = "#ffca28"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(-18, -10, 36, 38, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#00e676"; ctx.beginPath(); ctx.arc(0, 4, 5, 0, Math.PI*2); ctx.fill();
+          // Head & hair
+          ctx.fillStyle = "#ffcc99"; ctx.beginPath(); ctx.arc(0, -22, 15, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = "#212121"; ctx.beginPath(); ctx.arc(0, -26, 16, Math.PI, 0); ctx.fill();
+          // Spinning golden mystic mandala
+          ctx.save(); ctx.translate(26, 2); ctx.rotate(nowMs * 0.008);
+          ctx.strokeStyle = "#ffab00"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI*2); ctx.stroke();
+          ctx.strokeRect(-9, -9, 18, 18);
+          ctx.restore();
+        } else if (hero.id === "hawkeye") {
+          // Purple tactical suit
+          ctx.fillStyle = "#4a148c"; ctx.strokeStyle = "#f48fb1"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(-18, -10, 36, 38, 10); ctx.fill(); ctx.stroke();
+          // Head + cool purple shades
+          ctx.fillStyle = "#ffcc99"; ctx.beginPath(); ctx.arc(0, -22, 15, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = "#6d4c41"; ctx.beginPath(); ctx.arc(0, -27, 15, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = "#e91e63"; ctx.fillRect(-10, -24, 20, 5);
+          // Bow & glowing arrow
+          ctx.strokeStyle = "#fff"; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(16, 4, 18, -1.1, 1.1); ctx.stroke();
+          ctx.strokeStyle = "#ff80ab"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(8, 4); ctx.lineTo(36, 4); ctx.stroke();
+        } else {
+          // Giant muscular HULK!
+          ctx.fillStyle = "#2e7d32"; ctx.strokeStyle = "#1b5e20"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(-27, -14, 54, 42, 14); ctx.fill(); ctx.stroke();
+          // Purple shorts
+          ctx.fillStyle = "#6a1b9a"; ctx.fillRect(-24, 16, 48, 16);
+          // Huge arms
+          ctx.fillStyle = "#388e3c";
+          ctx.beginPath(); ctx.arc(-30, 0, 13, 0, Math.PI*2); ctx.arc(30, 0, 13, 0, Math.PI*2); ctx.fill();
+          // Head & black hair
+          ctx.fillStyle = "#43a047"; ctx.beginPath(); ctx.arc(0, -24, 18, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(0, -30, 16, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.fillRect(-9, -22, 18, 6);
+          ctx.fillStyle = "#111"; ctx.fillRect(-7, -26, 4, 4); ctx.fillRect(3, -26, 4, 4);
+        }
+
+        if (isAlly) {
+          ctx.fillStyle = "#80deea"; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("ALLY", 0, -44);
+        }
+        ctx.restore();
+      }
+
+      // Draw Enemies (Detailed Robot Drones & Alien Cruisers)
+      enemies.forEach(e => {
+        ctx.save(); ctx.translate(e.x, e.y);
+        ctx.fillStyle = e.shooter ? "#4a148c" : "#37474f";
+        ctx.strokeStyle = e.shooter ? "#ff4081" : "#ff5252";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-20, -18, 40, 36, 10); ctx.fill(); ctx.stroke();
+        // Glowing visor eye
+        ctx.fillStyle = e.shooter ? "#ff4081" : "#ff1744";
+        ctx.fillRect(-12, -8, 24, 7);
+        // HP mini bar
+        ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(-20, -28, 40, 6);
+        ctx.fillStyle = "#00e676"; ctx.fillRect(-20, -28, 40 * Math.max(0, e.hp / e.maxHp), 6);
+        ctx.restore();
+      });
+
+      // Draw Boss (ULTRON PRIME or GIANT TITAN!)
+      if (boss) {
+        ctx.save(); ctx.translate(boss.x, boss.y);
+        if (boss.kind === "ultron") {
+          ctx.fillStyle = "rgba(255,23,68,0.22)";
+          ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.fill();
+          // Metallic silver-titanium Ultron body
+          ctx.fillStyle = "#546e7a"; ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.roundRect(-44, -18, 88, 66, 18); ctx.fill(); ctx.stroke();
+          // Armored shoulder plates
+          ctx.fillStyle = "#37474f";
+          ctx.beginPath(); ctx.arc(-44, -6, 17, 0, Math.PI*2); ctx.arc(44, -6, 17, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          // Glowing red chest core
+          ctx.fillStyle = "#ff1744"; ctx.shadowColor = "#ff1744"; ctx.shadowBlur = 16;
+          ctx.beginPath(); ctx.arc(0, 12, 11, 0, Math.PI*2); ctx.fill();
+          ctx.shadowBlur = 0;
+          // Ultron Head
+          ctx.fillStyle = "#90a4ae"; ctx.beginPath(); ctx.arc(0, -34, 28, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          // Crimson eyes & mouth vent
+          ctx.fillStyle = "#ff1744"; ctx.shadowColor = "#ff1744"; ctx.shadowBlur = 14;
+          ctx.fillRect(-15, -40, 11, 6); ctx.fillRect(4, -40, 11, 6);
+          ctx.fillRect(-12, -22, 24, 5);
+          ctx.shadowBlur = 0;
+        } else {
+          ctx.fillStyle = "rgba(170,0,255,0.22)";
+          ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.fill();
+          // Armored gold/purple body
+          ctx.fillStyle = "#6a1b9a"; ctx.strokeStyle = "#ffd600"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.roundRect(-48, -20, 96, 70, 22); ctx.fill(); ctx.stroke();
+          // Shoulder armor
+          ctx.fillStyle = "#ffca28";
+          ctx.beginPath(); ctx.arc(-48, -8, 18, 0, Math.PI*2); ctx.arc(48, -8, 18, 0, Math.PI*2); ctx.fill();
+          // Titan head & helmet
+          ctx.fillStyle = "#8e24aa"; ctx.beginPath(); ctx.arc(0, -34, 30, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffea00"; ctx.shadowColor = "#ffea00"; ctx.shadowBlur = 12;
+          ctx.fillRect(-14, -38, 9, 6); ctx.fillRect(5, -38, 9, 6); ctx.shadowBlur = 0;
+          // Glowing Gauntlet Gems!
+          ["#ff1744","#29b6f6","#00e676","#ffea00","#aa00ff"].forEach((c, idx) => {
+            ctx.fillStyle = c;
+            ctx.beginPath(); ctx.arc(-24 + idx * 12, 26, 6, 0, Math.PI*2); ctx.fill();
+          });
+        }
+        ctx.restore();
+      }
+
+      // Draw Ally
+      if (ally) drawHeroSprite(ally.hero, ally.x, ally.y, now, true);
+
+      // Draw Player
+      ctx.save();
+      if (hurtFlash > 0 && Math.floor(now / 80) % 2 === 0) ctx.globalAlpha = 0.45;
+      drawHeroSprite(selectedHero, player.x, player.y, now, false);
+      ctx.restore();
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
