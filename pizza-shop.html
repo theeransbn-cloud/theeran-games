@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Theeran's Pizza Shop! 🍕🛵</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Fredoka", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      background: #2d1b14;
+      color: #fff;
+    }
+
+    #gameWrap {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: clamp(0.82rem, 1.3vw, 1.02rem);
+      border: 3px solid #fff;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+    }
+
+    .btn-pill {
+      cursor: pointer;
+      font-family: inherit;
+      color: #4e342e;
+      background: #fff;
+      text-decoration: none;
+      transition: transform 0.1s;
+    }
+
+    .btn-pill:active { transform: translateY(2px); }
+
+    .cash-pill { background: linear-gradient(135deg, #b9f6ca, #00e676); color: #004d40; }
+    .lvl-pill  { background: linear-gradient(135deg, #ffe082, #ff9800); color: #4e342e; }
+    .stat-pill { background: linear-gradient(135deg, #fff3e0, #ffccbc); color: #bf360c; }
+    .party-pill {
+      background: linear-gradient(135deg, #ff80ab, #ffea00);
+      color: #4a148c;
+      cursor: pointer;
+    }
+    .party-pill:disabled { opacity: 0.72; cursor: not-allowed; filter: grayscale(0.4); }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Bottom upgrade dock */
+    .hud-bottom {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+      flex-wrap: wrap;
+    }
+
+    .upg-btn {
+      pointer-events: auto;
+      font-family: inherit;
+      border: 4px solid #fff;
+      border-radius: 18px;
+      padding: 7px 12px;
+      min-width: 128px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: #fff;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.28);
+      transition: transform 0.1s, filter 0.15s;
+    }
+
+    .upg-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .upg-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28); }
+    .upg-btn:disabled { filter: grayscale(0.55) brightness(0.85); cursor: not-allowed; opacity: 0.9; }
+
+    .upg-btn.affordable { animation: pulseGlow 1.1s infinite ease-in-out; }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 5px 0 rgba(0,0,0,0.28), 0 0 0 0 rgba(255,255,255,0.7); }
+      50%      { box-shadow: 0 5px 0 rgba(0,0,0,0.28), 0 0 14px 4px rgba(255,241,118,0.95); }
+    }
+
+    .upg-machine { background: linear-gradient(180deg, #ff7043, #d84315); }
+    .upg-worker  { background: linear-gradient(180deg, #42a5f5, #1565c0); }
+    .upg-speed   { background: linear-gradient(180deg, #ab47bc, #6a1b9a); }
+    .upg-scooter { background: linear-gradient(180deg, #ff5252, #b71c1c); }
+    .upg-shop    { background: linear-gradient(180deg, #ffca28, #ef6c00); color: #3e2723; }
+
+    .upg-icon { font-size: 1.5rem; line-height: 1; }
+    .upg-info { display: flex; flex-direction: column; align-items: flex-start; text-align: left; line-height: 1.12; }
+    .upg-name { font-size: 0.88rem; font-weight: 900; }
+    .upg-sub  { font-size: 0.74rem; font-weight: 800; color: #fff9c4; }
+    .upg-shop .upg-sub { color: #4e342e; }
+
+    /* Modals (Shop/Hats & Math Bonus) */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 12, 8, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: linear-gradient(180deg, #fff8e1, #ffe0b2);
+      color: #3e2723;
+      border: 6px solid #fff;
+      border-radius: 28px;
+      padding: 20px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: 0 14px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      background: #e53935;
+      color: #fff;
+      border: 3px solid #fff;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+
+    .section-h {
+      margin: 12px 0 8px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #bf360c;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .shop-item {
+      background: #fff;
+      border: 4px solid #ffcc80;
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+    }
+
+    .shop-item.owned {
+      border-color: #00c853;
+      background: #e8f5e9;
+    }
+
+    .shop-item-btn {
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.85rem;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(180deg, #ff7043, #d84315);
+    }
+
+    .shop-item-btn.equip {
+      background: linear-gradient(180deg, #29b6f6, #0277bd);
+    }
+    .shop-item-btn.equipped {
+      background: #00c853;
+      cursor: default;
+    }
+    .shop-item-btn:disabled {
+      background: #bdbdbd;
+      cursor: not-allowed;
+    }
+
+    /* Math Bonus Popup */
+    .math-q {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 900;
+      color: #4a148c;
+      text-align: center;
+      margin: 12px 0 18px;
+    }
+    .math-choices {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .math-btn {
+      font-family: inherit;
+      font-size: 1.45rem;
+      font-weight: 900;
+      padding: 14px;
+      border-radius: 18px;
+      border: 4px solid #fff;
+      background: linear-gradient(180deg, #7c4dff, #4a148c);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.22);
+    }
+    .math-btn:active { transform: translateY(2px); }
+
+    @media (max-width: 720px) {
+      .upg-btn { min-width: 44%; padding: 6px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="gameWrap">
+    <div class="hud-top">
+      <div class="hud-group">
+        <a href="index.html" class="pill btn-pill">🏠 Home</a>
+        <div class="pill cash-pill">💵 $<span id="cashTxt">0</span></div>
+        <div class="pill stat-pill">🍕 <span id="soldTxt">0</span></div>
+        <div class="pill lvl-pill">🔥 Lv.<span id="ovenLvlTxt">1</span></div>
+        <button class="pill party-pill" id="partyBtn" onclick="triggerPartyBus()">🎉 Party Bus!</button>
+      </div>
+      <div class="hud-group">
+        <button class="pill btn-pill" id="mathBtn" style="display:none;background:#fff176;color:#4a148c;" onclick="openMathModal()">🧮 VIP Quiz!</button>
+        <button class="pill btn-pill" id="soundBtn" onclick="toggleSound()">🔊</button>
+        <button class="pill btn-pill" id="fsBtn" onclick="toggleFullscreen()">⛶</button>
+        <button class="pill btn-pill" onclick="resetGame()" title="Start fresh">🔄</button>
+      </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud-bottom" id="shopDock">
+      <button class="upg-btn upg-machine" id="btnMachine" onclick="buyUpgrade('machine')">
+        <span class="upg-icon">🔥</span>
+        <span class="upg-info">
+          <span class="upg-name">Big Machine</span>
+          <span class="upg-sub" id="subMachine">$50 • Lv.1→2</span>
+        </span>
+      </button>
+
+      <button class="upg-btn upg-worker" id="btnWorker" onclick="buyUpgrade('worker')">
+        <span class="upg-icon">👨‍🍳</span>
+        <span class="upg-info">
+          <span class="upg-name">Hire Worker</span>
+          <span class="upg-sub" id="subWorker">$60 • 0/4</span>
+        </span>
+      </button>
+
+      <button class="upg-btn upg-speed" id="btnCarry" onclick="buyUpgrade('carry')">
+        <span class="upg-icon">⚡</span>
+        <span class="upg-info">
+          <span class="upg-name">Speed &amp; Tray</span>
+          <span class="upg-sub" id="subCarry">$40 • Lv.1</span>
+        </span>
+      </button>
+
+      <button class="upg-btn upg-scooter" id="btnScooter" onclick="startScooterDelivery()">
+        <span class="upg-icon">🛵</span>
+        <span class="upg-info">
+          <span class="upg-name">Drive Scooter</span>
+          <span class="upg-sub" id="subScooter">Need 1 Pizza</span>
+        </span>
+      </button>
+
+      <button class="upg-btn upg-shop" id="btnShop" onclick="openShopModal()">
+        <span class="upg-icon">👑</span>
+        <span class="upg-info">
+          <span class="upg-name">Shop &amp; Hats</span>
+          <span class="upg-sub">Upgrades!</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Shop & Hats Modal -->
+    <div class="modal-backdrop" id="shopModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 class="modal-title">🏪 Shop Expansions &amp; 👑 Chef Hats!</h2>
+          <button class="close-btn" onclick="closeShopModal()">✖ Close</button>
+        </div>
+
+        <div class="section-h">🏪 Big Shop Expansions</div>
+        <div class="shop-grid" id="expansionsGrid"></div>
+
+        <div class="section-h">👑 Chef Hats &amp; Outfits</div>
+        <div class="shop-grid" id="hatsGrid"></div>
+      </div>
+    </div>
+
+    <!-- Optional Math Tip Bonus Modal -->
+    <div class="modal-backdrop" id="mathModal">
+      <div class="modal-card" style="max-width:460px;text-align:center;">
+        <div class="modal-head">
+          <h2 class="modal-title">🧮 VIP Math Tip Bonus!</h2>
+          <button class="close-btn" onclick="closeMathModal()">Skip</button>
+        </div>
+        <div style="font-weight:800;color:#5d4037;">Solve for a BIG Golden Tip + 3 Gems!</div>
+        <div class="math-q" id="mathQ">2 × $8 = ?</div>
+        <div class="math-choices" id="mathChoices"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = "theeran_pizza_shop_v2";
+    const GEM_KEY = "turbo_math_race_save_v1";
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const WORLD_W = 1120;
+    const WORLD_H = 640;
+    let viewScale = 1, offsetX = 0, offsetY = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      viewScale = Math.min(w / WORLD_W, h / WORLD_H);
+      offsetX = (w - WORLD_W * viewScale) / 2;
+      offsetY = (h - WORLD_H * viewScale) / 2;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Audio
+    let soundOn = true, audioCtx = null;
+    function getAudio() {
+      if (!soundOn) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playTone(freq, dur = 0.08, type = "sine", vol = 0.11, slideTo = null) {
+      const ac = getAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+    const sfxPickup  = () => playTone(380, 0.07, "triangle", 0.12, 580);
+    const sfxDrop    = () => playTone(300, 0.06, "sine", 0.1, 200);
+    const sfxDing    = () => { playTone(880, 0.12, "sine", 0.1); setTimeout(() => playTone(1174, 0.16, "sine", 0.09), 65); };
+    const sfxCash    = () => { playTone(987, 0.07, "triangle", 0.12); setTimeout(() => playTone(1318, 0.14, "triangle", 0.12), 55); };
+    const sfxHonk    = () => { playTone(440, 0.12, "square", 0.05); setTimeout(() => playTone(440, 0.12, "square", 0.05), 140); };
+    const sfxCoin    = () => playTone(1046, 0.07, "sine", 0.1, 1400);
+    const sfxBump    = () => playTone(180, 0.14, "sawtooth", 0.08, 90);
+    const sfxUpgrade = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.16, "triangle", 0.13), i * 70));
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    // Configs
+    const MACHINE_LEVELS = [
+      { level: 1, name: "Mini Oven",    price: 10, bakeTime: 2.9, maxIn: 3,  maxOut: 3,  cost: 0,   size: 0.95, pizzaKind: "cheese" },
+      { level: 2, name: "Big Oven",     price: 18, bakeTime: 2.2, maxIn: 5,  maxOut: 5,  cost: 50,  size: 1.1,  pizzaKind: "pepperoni" },
+      { level: 3, name: "Turbo Oven",   price: 30, bakeTime: 1.65,maxIn: 7,  maxOut: 7,  cost: 140, size: 1.25, pizzaKind: "supreme" },
+      { level: 4, name: "Mega Factory", price: 50, bakeTime: 1.2, maxIn: 10, maxOut: 10, cost: 300, size: 1.4,  pizzaKind: "golden" },
+      { level: 5, name: "Royal Oven",   price: 80, bakeTime: 0.85,maxIn: 14, maxOut: 14, cost: 580, size: 1.52, pizzaKind: "rainbow" },
+    ];
+    const WORKER_COSTS = [60, 130, 240, 420];
+    const CARRY_COSTS  = [40, 95, 190, 340];
+
+    const EXPANSIONS = [
+      { id: "toppings", icon: "🧀", name: "Cheese & Toppings", desc: "Adds Deluxe topping boost (+$10/pizza)!", cost: 120 },
+      { id: "tables",   icon: "🪑", name: "Dine-In Tables",    desc: "Customers sit, eat & leave bonus tips!", cost: 150 },
+      { id: "oven2",    icon: "🔥", name: "2nd Pizza Oven",    desc: "Double your baking speed with 2 ovens!", cost: 220 },
+      { id: "drivethru",icon: "🚗", name: "Drive-Thru Lane",   desc: "Cars pull up & pay big cash tips!",      cost: 280 },
+    ];
+
+    const HATS = [
+      { id: "classic",   icon: "👨‍🍳", name: "Classic Chef",  cost: 0,   shirt: "#e53935", hat: "#fffde7" },
+      { id: "bluecap",   icon: "🧢", name: "Cool Blue Cap", cost: 50,  shirt: "#1e88e5", hat: "#29b6f6" },
+      { id: "rainbow",   icon: "🌈", name: "Rainbow Hat",   cost: 120, shirt: "#8e24aa", hat: "rainbow" },
+      { id: "ninja",     icon: "🥷", name: "Ninja Chef",    cost: 220, shirt: "#263238", hat: "#ef5350" },
+      { id: "crown",     icon: "👑", name: "Golden Crown",  cost: 400, shirt: "#ff6f00", hat: "crown" },
+      { id: "astronaut", icon: "🚀", name: "Space Helmet",  cost: 650, shirt: "#eceff1", hat: "astro" },
+    ];
+
+    const defaultState = () => ({
+      cash: 0,
+      sold: 0,
+      machineLvl: 1,
+      workers: 0,
+      carryLvl: 1,
+      ownedExp: { toppings: false, tables: false, oven2: false, drivethru: false },
+      ownedHats: ["classic"],
+      equippedHat: "classic",
+      deliveries: 0,
+    });
+
+    let save = defaultState();
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          save = { ...defaultState(), ...d };
+          save.ownedExp = { ...defaultState().ownedExp, ...(d.ownedExp || {}) };
+          if (!Array.isArray(save.ownedHats)) save.ownedHats = ["classic"];
+        }
+      } catch {}
+    }
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+    }
+    function awardSharedGems(amount) {
+      try {
+        const raw = localStorage.getItem(GEM_KEY);
+        const data = raw ? JSON.parse(raw) : { gems: 30 };
+        data.gems = (typeof data.gems === "number" ? data.gems : 30) + amount;
+        localStorage.setItem(GEM_KEY, JSON.stringify(data));
+      } catch {}
+    }
+
+    function resetGame() {
+      if (!confirm("Start a brand new Pizza Shop from $0?")) return;
+      save = defaultState();
+      persistSave();
+      oven1.flour = oven1.pizzas = oven1.timer = 0;
+      oven2.flour = oven2.pizzas = oven2.timer = 0;
+      counter.pizzas = driveCounter.pizzas = 0;
+      cashPile.bills = 0;
+      customers.length = 0;
+      workers.length = 0;
+      cars.length = 0;
+      tables.forEach(t => { t.occupied = null; t.timer = 0; t.dirty = false; });
+      player.carrying = null; player.count = 0; player.topped = false;
+      spawnFloating(WORLD_W / 2, WORLD_H / 2, "Fresh Shop! 🍕", "#fff9c4", 1.5);
+      updateHUD();
+    }
+
+    loadSave();
+
+    // Game mode: 'shop' | 'scooter'
+    let mode = "shop";
+
+    // Stations
+    const flourStation   = { x: 115, y: 265, r: 72 };
+    const toppingStation = { x: 115, y: 405, r: 64 };
+    const scooterDock    = { x: 120, y: 515, r: 58 };
+    const oven1          = { x: 355, y: 245, r: 80, flour: 0, pizzas: 0, timer: 0 };
+    const oven2          = { x: 355, y: 410, r: 80, flour: 0, pizzas: 0, timer: 0 };
+    const counter        = { x: 635, y: 315, r: 74, pizzas: 0, maxPizzas: 14 };
+    const driveCounter   = { x: 635, y: 155, r: 68, pizzas: 0, maxPizzas: 6 };
+    const cashPile       = { x: 635, y: 465, r: 66, bills: 0 };
+
+    // Dine-in tables (unlocked when ownedExp.tables is true)
+    const tables = [
+      { x: 960, y: 270, occupied: null, timer: 0, dirty: false },
+      { x: 960, y: 390, occupied: null, timer: 0, dirty: false },
+      { x: 960, y: 510, occupied: null, timer: 0, dirty: false },
+    ];
+
+    // Player
+    const player = {
+      x: 245, y: 315,
+      carrying: null, // null | 'flour' | 'pizza'
+      count: 0,
+      topped: false,
+      facing: 1,
+      bob: 0,
+      cooldown: 0,
+      target: null,
+    };
+
+    // Workers
+    const WORKER_COLORS = ["#1e88e5", "#43a047", "#8e24aa", "#ef6c00"];
+    const workers = [];
+    function syncWorkers() {
+      while (workers.length < save.workers) {
+        const i = workers.length;
+        workers.push({
+          x: 230 + i * 28,
+          y: 200 + (i % 2) * 180,
+          color: WORKER_COLORS[i % WORKER_COLORS.length],
+          carrying: null,
+          count: 0,
+          topped: false,
+          facing: 1,
+          bob: Math.random() * 6,
+          cooldown: 0,
+        });
+      }
+    }
+    syncWorkers();
+
+    // Customers (WAIT FOREVER — relaxed mode!)
+    const customers = [];
+    const SKIN_TONES = ["#f5c6a5", "#e0a378", "#c68642", "#ffdbac", "#8d5524"];
+    const SHIRT_COLORS = ["#e91e63", "#3f51b5", "#009688", "#ff5722", "#673ab7", "#2196f3", "#7cb342"];
+    let spawnTimer = 1.0;
+
+    function spawnCustomer(isVIP = false) {
+      const line = customers.filter(c => c.state !== "leaving" && c.state !== "sitting");
+      if (line.length >= 6 && !isVIP) return;
+      const want = (isVIP || (save.machineLvl >= 3 && Math.random() < 0.35)) ? 2 : 1;
+      customers.push({
+        x: WORLD_W + 60,
+        y: 245 + line.length * 52,
+        want,
+        got: 0,
+        isVIP,
+        state: "entering", // entering | waiting | sitting | leaving
+        skin: SKIN_TONES[Math.floor(Math.random() * SKIN_TONES.length)],
+        shirt: isVIP ? "#ffd600" : SHIRT_COLORS[Math.floor(Math.random() * SHIRT_COLORS.length)],
+        bob: Math.random() * 6,
+        happyTimer: 0,
+      });
+    }
+
+    // Drive-Thru Cars
+    const cars = [];
+    const CAR_COLORS = ["#e53935", "#1e88e5", "#43a047", "#ffca28", "#8e24aa", "#00acc1"];
+    let carTimer = 3.5;
+    function spawnCar() {
+      if (!save.ownedExp.drivethru || cars.length >= 2) return;
+      cars.push({
+        x: WORLD_W + 90,
+        y: 120,
+        targetX: 745 + cars.length * 160,
+        want: 1,
+        got: 0,
+        state: "arriving", // arriving | waiting | leaving
+        color: CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)],
+        timer: 0,
+      });
+    }
+
+    // Party Bus Event!
+    let partyCooldown = 0;
+    let partyBus = null;
+    function triggerPartyBus() {
+      if (partyCooldown > 0 || mode !== "shop") return;
+      getAudio();
+      partyCooldown = 35;
+      partyBus = { x: WORLD_W + 180, y: 155, timer: 4.5, spawned: false };
+      sfxUpgrade();
+      spawnFloating(WORLD_W / 2, 120, "🎉 PIZZA PARTY BUS! 🎉", "#ffea00", 1.5);
+      spawnBurst(820, 210, ["#ff4081", "#ffea00", "#00e676", "#40c4ff", "#fff"], 35);
+      updateHUD();
+    }
+
+    // VIP Math Bonus Quiz (Optional!)
+    let mathBonusReady = false;
+    let currentMathAns = 0;
+    let currentMathReward = 0;
+    function openMathModal() {
+      if (!mathBonusReady) return;
+      const qty = 2 + Math.floor(Math.random() * 4);
+      const price = [5, 6, 7, 8, 9][Math.floor(Math.random() * 5)];
+      currentMathAns = qty * price;
+      currentMathReward = 35 + save.machineLvl * 12;
+      document.getElementById("mathQ").textContent = `${qty} pizzas × $${price} = ?`;
+      const opts = new Set([currentMathAns]);
+      while (opts.size < 4) {
+        const fake = currentMathAns + (Math.floor(Math.random() * 5) - 2) * (Math.random() < 0.5 ? 2 : 3);
+        if (fake > 0 && fake !== currentMathAns) opts.add(fake);
+      }
+      const choices = document.getElementById("mathChoices");
+      choices.innerHTML = "";
+      [...opts].sort(() => Math.random() - 0.5).forEach(val => {
+        const btn = document.createElement("button");
+        btn.className = "math-btn";
+        btn.textContent = `$${val}`;
+        btn.onclick = () => answerMath(val);
+        choices.appendChild(btn);
+      });
+      document.getElementById("mathModal").classList.add("open");
+    }
+    function closeMathModal() {
+      document.getElementById("mathModal").classList.remove("open");
+      mathBonusReady = false;
+      document.getElementById("mathBtn").style.display = "none";
+    }
+    function answerMath(val) {
+      if (val === currentMathAns) {
+        save.cash += currentMathReward;
+        awardSharedGems(3);
+        sfxUpgrade();
+        spawnBurst(WORLD_W / 2, WORLD_H / 2, ["#ffd600", "#00e676", "#ff4081", "#fff"], 30);
+        spawnFloating(WORLD_W / 2, WORLD_H / 2 - 40, `AWESOME! +$${currentMathReward} +3💎`, "#fff176", 1.45);
+        persistSave();
+        updateHUD();
+      } else {
+        sfxBump();
+        spawnFloating(WORLD_W / 2, WORLD_H / 2 - 40, `Good try! Answer was $${currentMathAns}`, "#ffccbc", 1.2);
+      }
+      closeMathModal();
+    }
+
+    // Visual effects
+    const floaters = [];
+    const particles = [];
+    function spawnFloating(x, y, text, color = "#fff", scale = 1) {
+      floaters.push({ x, y, text, color, scale, life: 1.2, maxLife: 1.2 });
+    }
+    function spawnBurst(x, y, colors, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const spd = 60 + Math.random() * 140;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 40,
+          size: 5 + Math.random() * 6,
+          color: colors[i % colors.length],
+          life: 0.65 + Math.random() * 0.35,
+          maxLife: 1.0,
+        });
+      }
+    }
+
+    function getMaxCarry() { return 2 + save.carryLvl; }
+    function getPlayerSpeed() { return 260 + (save.carryLvl - 1) * 38; }
+    function getMachineCfg() { return MACHINE_LEVELS[save.machineLvl - 1]; }
+    function getEquippedHat() { return HATS.find(h => h.id === save.equippedHat) || HATS[0]; }
+
+    // ================= SCOOTER DELIVERY MINI-GAME =================
+    const scooter = {
+      x: 160, y: 340,
+      progress: 0,
+      goal: 1500,
+      speed: 310,
+      boostTimer: 0,
+      bonusCoins: 0,
+      scrollX: 0,
+      obstacles: [],
+      coins: [],
+      boosts: [],
+      targetY: 340,
+    };
+
+    function getAvailablePizzasForScooter() {
+      return counter.pizzas + oven1.pizzas + (save.ownedExp.oven2 ? oven2.pizzas : 0);
+    }
+
+    function startScooterDelivery() {
+      if (mode === "scooter") return;
+      if (getAvailablePizzasForScooter() < 1) {
+        spawnFloating(scooterDock.x + 70, scooterDock.y - 30, "Bake 1 pizza first! 🍕", "#fff176", 1.15);
+        return;
+      }
+      // Take 1 pizza for the delivery!
+      if (counter.pizzas > 0) counter.pizzas--;
+      else if (oven1.pizzas > 0) oven1.pizzas--;
+      else oven2.pizzas--;
+
+      getAudio();
+      sfxHonk();
+      mode = "scooter";
+      scooter.x = 170;
+      scooter.y = 335;
+      scooter.targetY = 335;
+      scooter.progress = 0;
+      scooter.speed = 320;
+      scooter.boostTimer = 0;
+      scooter.bonusCoins = 0;
+      scooter.scrollX = 0;
+      scooter.obstacles = [];
+      scooter.coins = [];
+      scooter.boosts = [];
+
+      // Pre-populate fun road!
+      for (let d = 380; d < scooter.goal - 120; d += 190) {
+        const laneY = 200 + Math.floor(Math.random() * 3) * 115;
+        scooter.obstacles.push({ dist: d, y: laneY, hit: false });
+        const coinY = 200 + ((Math.floor(Math.random() * 3)) * 115);
+        if (Math.abs(coinY - laneY) > 40) {
+          scooter.coins.push({ dist: d + 40, y: coinY, got: false });
+          scooter.coins.push({ dist: d + 90, y: coinY, got: false });
+        }
+        if (Math.random() < 0.35) {
+          scooter.boosts.push({ dist: d + 120, y: 200 + Math.floor(Math.random() * 3) * 115, got: false });
+        }
+      }
+      document.getElementById("shopDock").style.display = "none";
+      updateHUD();
+    }
+
+    function finishScooterDelivery() {
+      const cfg = getMachineCfg();
+      const baseDouble = (cfg.price + (save.ownedExp.toppings ? 10 : 0)) * 2;
+      const total = baseDouble + scooter.bonusCoins;
+      save.cash += total;
+      save.sold++;
+      save.deliveries++;
+      awardSharedGems(2);
+      persistSave();
+      mode = "shop";
+      document.getElementById("shopDock").style.display = "flex";
+      sfxUpgrade();
+      spawnBurst(WORLD_W / 2, WORLD_H / 2, ["#ffd600", "#00e676", "#ff5252", "#fff"], 32);
+      spawnFloating(WORLD_W / 2, WORLD_H / 2 - 40, `DELIVERED! 2× CASH +$${total} +2💎`, "#69f0ae", 1.45);
+      updateHUD();
+    }
+
+    // Input
+    const keys = {};
+    window.addEventListener("keydown", e => {
+      keys[e.key.toLowerCase()] = true;
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+      }
+      player.target = null;
+      getAudio();
+    });
+    window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+    let pointerDown = false;
+    function setPointer(e) {
+      const rect = canvas.getBoundingClientRect();
+      const px = (e.clientX - rect.left - offsetX) / viewScale;
+      const py = (e.clientY - rect.top - offsetY) / viewScale;
+      if (mode === "scooter") {
+        scooter.targetY = Math.max(175, Math.min(460, py));
+      } else {
+        player.target = { x: Math.max(55, Math.min(WORLD_W - 60, px)), y: Math.max(105, Math.min(WORLD_H - 95, py)) };
+      }
+      getAudio();
+    }
+    canvas.addEventListener("pointerdown", e => { pointerDown = true; setPointer(e); });
+    canvas.addEventListener("pointermove", e => { if (pointerDown) setPointer(e); });
+    window.addEventListener("pointerup", () => { pointerDown = false; });
+
+    // Upgrades & Shop modal
+    function buyUpgrade(type) {
+      getAudio();
+      if (type === "machine") {
+        if (save.machineLvl >= MACHINE_LEVELS.length) return;
+        const next = MACHINE_LEVELS[save.machineLvl];
+        if (save.cash < next.cost) return;
+        save.cash -= next.cost;
+        save.machineLvl++;
+        sfxUpgrade();
+        awardSharedGems(5);
+        spawnBurst(oven1.x, oven1.y, ["#ffeb3b", "#ff7043", "#fff", "#00e676"], 28);
+        spawnFloating(oven1.x, oven1.y - 60, `${next.name.toUpperCase()}! +5💎`, "#fff176", 1.35);
+      } else if (type === "worker") {
+        if (save.workers >= WORKER_COSTS.length) return;
+        const cost = WORKER_COSTS[save.workers];
+        if (save.cash < cost) return;
+        save.cash -= cost;
+        save.workers++;
+        syncWorkers();
+        sfxUpgrade();
+        spawnBurst(240, 260, ["#42a5f5", "#fff", "#ffeb3b"], 22);
+        spawnFloating(240, 220, "NEW CHEF! 👨‍🍳", "#81d4fa", 1.3);
+      } else if (type === "carry") {
+        if (save.carryLvl >= 5) return;
+        const cost = CARRY_COSTS[save.carryLvl - 1];
+        if (save.cash < cost) return;
+        save.cash -= cost;
+        save.carryLvl++;
+        sfxUpgrade();
+        spawnBurst(player.x, player.y, ["#ea80fc", "#fff", "#ffeb3b"], 20);
+        spawnFloating(player.x, player.y - 45, "FASTER & BIGGER TRAY! ⚡", "#f3e5f5", 1.25);
+      }
+      persistSave();
+      updateHUD();
+    }
+
+    function openShopModal() {
+      renderShopModal();
+      document.getElementById("shopModal").classList.add("open");
+    }
+    function closeShopModal() {
+      document.getElementById("shopModal").classList.remove("open");
+    }
+
+    function buyExpansion(id) {
+      const exp = EXPANSIONS.find(e => e.id === id);
+      if (!exp || save.ownedExp[id] || save.cash < exp.cost) return;
+      save.cash -= exp.cost;
+      save.ownedExp[id] = true;
+      sfxUpgrade();
+      awardSharedGems(4);
+      spawnBurst(WORLD_W / 2, WORLD_H / 2, ["#ffd600", "#00e676", "#ff4081", "#fff"], 26);
+      spawnFloating(WORLD_W / 2, WORLD_H / 2 - 40, `UNLOCKED ${exp.name.toUpperCase()}!`, "#fff176", 1.35);
+      persistSave();
+      renderShopModal();
+      updateHUD();
+    }
+
+    function buyOrEquipHat(id) {
+      const hat = HATS.find(h => h.id === id);
+      if (!hat) return;
+      if (!save.ownedHats.includes(id)) {
+        if (save.cash < hat.cost) return;
+        save.cash -= hat.cost;
+        save.ownedHats.push(id);
+        sfxUpgrade();
+      } else {
+        sfxPickup();
+      }
+      save.equippedHat = id;
+      persistSave();
+      renderShopModal();
+      updateHUD();
+    }
+
+    function renderShopModal() {
+      const eg = document.getElementById("expansionsGrid");
+      eg.innerHTML = "";
+      EXPANSIONS.forEach(exp => {
+        const owned = !!save.ownedExp[exp.id];
+        const card = document.createElement("div");
+        card.className = "shop-item" + (owned ? " owned" : "");
+        card.innerHTML = `
+          <div style="font-size:2rem;">${exp.icon}</div>
+          <div style="font-weight:900;font-size:0.95rem;">${exp.name}</div>
+          <div style="font-size:0.78rem;color:#475569;font-weight:700;">${exp.desc}</div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "shop-item-btn" + (owned ? " equipped" : "");
+        btn.textContent = owned ? "✅ OWNED" : `BUY $${exp.cost}`;
+        btn.disabled = owned || save.cash < exp.cost;
+        btn.onclick = () => buyExpansion(exp.id);
+        card.appendChild(btn);
+        eg.appendChild(card);
+      });
+
+      const hg = document.getElementById("hatsGrid");
+      hg.innerHTML = "";
+      HATS.forEach(hat => {
+        const owned = save.ownedHats.includes(hat.id);
+        const equipped = save.equippedHat === hat.id;
+        const card = document.createElement("div");
+        card.className = "shop-item" + (owned ? " owned" : "");
+        card.innerHTML = `
+          <div style="font-size:2rem;">${hat.icon}</div>
+          <div style="font-weight:900;font-size:0.95rem;">${hat.name}</div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "shop-item-btn" + (equipped ? " equipped" : owned ? " equip" : "");
+        btn.textContent = equipped ? "⭐ WEARING" : owned ? "WEAR" : `BUY $${hat.cost}`;
+        btn.disabled = equipped || (!owned && save.cash < hat.cost);
+        btn.onclick = () => buyOrEquipHat(hat.id);
+        card.appendChild(btn);
+        hg.appendChild(card);
+      });
+    }
+
+    function updateHUD() {
+      document.getElementById("cashTxt").textContent = Math.floor(save.cash);
+      document.getElementById("soldTxt").textContent = save.sold;
+      document.getElementById("ovenLvlTxt").textContent = save.machineLvl;
+
+      // Party button
+      const pBtn = document.getElementById("partyBtn");
+      pBtn.disabled = partyCooldown > 0;
+      pBtn.textContent = partyCooldown > 0 ? `🎉 ${Math.ceil(partyCooldown)}s` : "🎉 Party Bus!";
+
+      // Machine button
+      const btnM = document.getElementById("btnMachine"), subM = document.getElementById("subMachine");
+      if (save.machineLvl >= MACHINE_LEVELS.length) {
+        subM.textContent = "MAX! 👑"; btnM.disabled = true; btnM.classList.remove("affordable");
+      } else {
+        const next = MACHINE_LEVELS[save.machineLvl];
+        subM.textContent = `$${next.cost} • Lv.${save.machineLvl}→${save.machineLvl + 1}`;
+        const can = save.cash >= next.cost;
+        btnM.disabled = !can; btnM.classList.toggle("affordable", can);
+      }
+
+      // Worker button
+      const btnW = document.getElementById("btnWorker"), subW = document.getElementById("subWorker");
+      if (save.workers >= WORKER_COSTS.length) {
+        subW.textContent = "MAX 4/4!"; btnW.disabled = true; btnW.classList.remove("affordable");
+      } else {
+        const cost = WORKER_COSTS[save.workers];
+        subW.textContent = `$${cost} • ${save.workers}/4`;
+        const can = save.cash >= cost;
+        btnW.disabled = !can; btnW.classList.toggle("affordable", can);
+      }
+
+      // Carry button
+      const btnC = document.getElementById("btnCarry"), subC = document.getElementById("subCarry");
+      if (save.carryLvl >= 5) {
+        subC.textContent = "MAX LV.5!"; btnC.disabled = true; btnC.classList.remove("affordable");
+      } else {
+        const cost = CARRY_COSTS[save.carryLvl - 1];
+        subC.textContent = `$${cost} • Carry ${getMaxCarry() + 1}`;
+        const can = save.cash >= cost;
+        btnC.disabled = !can; btnC.classList.toggle("affordable", can);
+      }
+
+      // Scooter button
+      const btnSc = document.getElementById("btnScooter"), subSc = document.getElementById("subScooter");
+      const avail = getAvailablePizzasForScooter();
+      subSc.textContent = avail > 0 ? "GO! 2× CASH!" : "Need 1 Pizza";
+      btnSc.classList.toggle("affordable", avail > 0);
+      btnSc.disabled = avail <= 0;
+    }
+
+    const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+
+    function moveTowards(actor, tx, ty, speed, dt) {
+      const dx = tx - actor.x, dy = ty - actor.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 4) {
+        const step = Math.min(d, speed * dt);
+        actor.x += (dx / d) * step;
+        actor.y += (dy / d) * step;
+        if (Math.abs(dx) > 2) actor.facing = dx > 0 ? 1 : -1;
+        actor.bob += dt * 13;
+        return false;
+      }
+      return true;
+    }
+
+    function tryInteract(actor, isPlayer, dt) {
+      actor.cooldown = Math.max(0, (actor.cooldown || 0) - dt);
+      if (actor.cooldown > 0) return;
+      const cap = isPlayer ? getMaxCarry() : Math.min(4, 2 + Math.floor(save.carryLvl / 2));
+      const cfg = getMachineCfg();
+
+      // 1. Flour pickup
+      if ((actor.carrying === null || actor.carrying === "flour") &&
+          actor.count < cap &&
+          dist(actor.x, actor.y, flourStation.x, flourStation.y) < flourStation.r + 16) {
+        actor.carrying = "flour"; actor.count++;
+        actor.cooldown = isPlayer ? 0.13 : 0.25;
+        if (isPlayer) sfxPickup();
+        return;
+      }
+
+      // 2. Ovens (drop flour / pick up pizzas)
+      const activeOvens = save.ownedExp.oven2 ? [oven1, oven2] : [oven1];
+      for (const ov of activeOvens) {
+        if (actor.carrying === "flour" && actor.count > 0 && ov.flour < cfg.maxIn &&
+            dist(actor.x, actor.y, ov.x - 40, ov.y) < cfg.size * 52 + 30) {
+          actor.count--; ov.flour++;
+          if (actor.count === 0) actor.carrying = null;
+          actor.cooldown = isPlayer ? 0.11 : 0.2;
+          if (isPlayer) sfxDrop();
+          return;
+        }
+        const tx = ov.x + 56 * cfg.size + 24, ty = ov.y + 8;
+        if ((actor.carrying === null || actor.carrying === "pizza") &&
+            actor.count < cap && ov.pizzas > 0 &&
+            dist(actor.x, actor.y, tx, ty) < 62) {
+          ov.pizzas--; actor.carrying = "pizza"; actor.count++;
+          actor.cooldown = isPlayer ? 0.12 : 0.22;
+          if (isPlayer) sfxPickup();
+          return;
+        }
+      }
+
+      // 3. Optional Toppings boost!
+      if (save.ownedExp.toppings && actor.carrying === "pizza" && !actor.topped &&
+          dist(actor.x, actor.y, toppingStation.x, toppingStation.y) < toppingStation.r + 16) {
+        actor.topped = true;
+        actor.cooldown = 0.2;
+        if (isPlayer) { sfxDing(); spawnFloating(actor.x, actor.y - 50, "DELUXE! +$10", "#ffd54f", 1.0); }
+        return;
+      }
+
+      // 4. Drop pizza at Walk-in Counter
+      if (actor.carrying === "pizza" && actor.count > 0 && counter.pizzas < counter.maxPizzas &&
+          dist(actor.x, actor.y, counter.x - 36, counter.y) < counter.r + 22) {
+        actor.count--; counter.pizzas++;
+        if (actor.count === 0) { actor.carrying = null; actor.topped = false; }
+        actor.cooldown = isPlayer ? 0.11 : 0.2;
+        if (isPlayer) sfxDrop();
+        return;
+      }
+
+      // 5. Drop pizza at Drive-Thru Window
+      if (save.ownedExp.drivethru && actor.carrying === "pizza" && actor.count > 0 &&
+          driveCounter.pizzas < driveCounter.maxPizzas &&
+          dist(actor.x, actor.y, driveCounter.x - 36, driveCounter.y) < driveCounter.r + 22) {
+        actor.count--; driveCounter.pizzas++;
+        if (actor.count === 0) { actor.carrying = null; actor.topped = false; }
+        actor.cooldown = isPlayer ? 0.11 : 0.2;
+        if (isPlayer) sfxDrop();
+        return;
+      }
+
+      // 6. Clean Dine-In Table box for bonus coins!
+      if (save.ownedExp.tables) {
+        for (const t of tables) {
+          if (t.dirty && dist(actor.x, actor.y, t.x, t.y) < 70) {
+            t.dirty = false;
+            save.cash += 8;
+            if (isPlayer) sfxCash();
+            spawnFloating(t.x, t.y - 25, "CLEAN! +$8", "#69f0ae", 1.05);
+            persistSave();
+            updateHUD();
+            return;
+          }
+        }
+      }
+
+      // 7. Collect Cash Pile
+      if (cashPile.bills > 0 && dist(actor.x, actor.y, cashPile.x - 24, cashPile.y) < cashPile.r + 30) {
+        const take = cashPile.bills;
+        cashPile.bills = 0;
+        save.cash += take;
+        if (isPlayer) sfxCash();
+        spawnFloating(cashPile.x - 20, cashPile.y - 28, `+$${take}`, "#69f0ae", 1.25);
+        spawnBurst(cashPile.x - 20, cashPile.y, ["#00e676", "#ffeb3b", "#fff"], 10);
+        persistSave();
+        updateHUD();
+      }
+    }
+
+    function updateShop(dt) {
+      if (partyCooldown > 0) {
+        partyCooldown = Math.max(0, partyCooldown - dt);
+        updateHUD();
+      }
+
+      // Player move
+      let vx = 0, vy = 0;
+      if (keys["arrowleft"] || keys["a"]) vx -= 1;
+      if (keys["arrowright"] || keys["d"]) vx += 1;
+      if (keys["arrowup"] || keys["w"]) vy -= 1;
+      if (keys["arrowdown"] || keys["s"]) vy += 1;
+      const spd = getPlayerSpeed();
+      if (vx !== 0 || vy !== 0) {
+        const len = Math.hypot(vx, vy);
+        player.x += (vx / len) * spd * dt;
+        player.y += (vy / len) * spd * dt;
+        if (vx !== 0) player.facing = vx > 0 ? 1 : -1;
+        player.bob += dt * 14;
+      } else if (player.target) {
+        if (moveTowards(player, player.target.x, player.target.y, spd, dt)) player.target = null;
+      }
+      // Allow walking over to clean dine-in tables if unlocked
+      const maxX = save.ownedExp.tables ? WORLD_W - 60 : counter.x - 50;
+      player.x = Math.max(55, Math.min(maxX, player.x));
+      player.y = Math.max(105, Math.min(WORLD_H - 95, player.y));
+      tryInteract(player, true, dt);
+
+      // Ovens baking
+      const cfg = getMachineCfg();
+      const activeOvens = save.ownedExp.oven2 ? [oven1, oven2] : [oven1];
+      for (const ov of activeOvens) {
+        if (ov.flour > 0 && ov.pizzas < cfg.maxOut) {
+          ov.timer += dt;
+          if (ov.timer >= cfg.bakeTime) {
+            ov.timer = 0; ov.flour--; ov.pizzas++;
+            sfxDing();
+            spawnBurst(ov.x + 56 * cfg.size + 24, ov.y, ["#ffeb3b", "#ff7043", "#fff"], 7);
+          }
+        } else ov.timer = 0;
+      }
+
+      // Workers AI
+      for (const wk of workers) {
+        const wSpd = 155 + (save.carryLvl - 1) * 18;
+        let tx = flourStation.x, ty = flourStation.y;
+        const needOven = activeOvens.find(o => o.flour < cfg.maxIn) || oven1;
+        const readyOven = activeOvens.find(o => o.pizzas > 0);
+        if (wk.carrying === "pizza") {
+          if (save.ownedExp.drivethru && driveCounter.pizzas < driveCounter.maxPizzas && cars.length > 0) {
+            tx = driveCounter.x - 42; ty = driveCounter.y;
+          } else {
+            tx = counter.x - 42; ty = counter.y;
+          }
+        } else if (wk.carrying === "flour") {
+          tx = needOven.x - 52; ty = needOven.y;
+        } else {
+          if (readyOven && counter.pizzas < counter.maxPizzas) {
+            tx = readyOven.x + 56 * cfg.size + 24; ty = readyOven.y + 8;
+          } else if (cashPile.bills >= 25) {
+            tx = cashPile.x - 28; ty = cashPile.y;
+          } else {
+            tx = flourStation.x; ty = flourStation.y;
+          }
+        }
+        moveTowards(wk, tx, ty, wSpd, dt);
+        tryInteract(wk, false, dt);
+      }
+
+      // Customers spawn (relaxed wait forever!)
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnCustomer(Math.random() < 0.22);
+        spawnTimer = 3.2;
+      }
+
+      // Party Bus update
+      if (partyBus) {
+        partyBus.timer -= dt;
+        if (partyBus.x > 790 && partyBus.timer > 1.2) partyBus.x -= 280 * dt;
+        else if (!partyBus.spawned) {
+          partyBus.spawned = true;
+          spawnCustomer(true); spawnCustomer(false); spawnCustomer(false);
+          cashPile.bills += 25;
+        } else if (partyBus.timer < 1.2) {
+          partyBus.x += 340 * dt;
+        }
+        if (partyBus.x > WORLD_W + 220) partyBus = null;
+      }
+
+      // Queue logic
+      const queue = customers.filter(c => c.state !== "leaving" && c.state !== "sitting");
+      queue.forEach((c, idx) => {
+        const targetX = 720;
+        const targetY = 235 + idx * 54;
+        if (moveTowards(c, targetX, targetY, 130, dt)) {
+          c.state = "waiting";
+          if (idx === 0 && counter.pizzas > 0 && c.got < c.want) {
+            c.happyTimer += dt;
+            if (c.happyTimer >= 0.3) {
+              c.happyTimer = 0;
+              counter.pizzas--; c.got++;
+              const earned = cfg.price + (save.ownedExp.toppings ? 10 : 0) + (c.isVIP ? 10 : 0);
+              cashPile.bills += earned;
+              save.sold++;
+              spawnFloating(c.x, c.y - 34, c.isVIP ? `VIP! +$${earned}` : `YUM! +$${earned}`, "#fff176", 1.0);
+              if (c.isVIP && !mathBonusReady && Math.random() < 0.65) {
+                mathBonusReady = true;
+                document.getElementById("mathBtn").style.display = "inline-flex";
+              }
+              persistSave(); updateHUD();
+              if (c.got >= c.want) {
+                // Sit at an open dine-in table if unlocked!
+                const freeT = save.ownedExp.tables ? tables.find(t => !t.occupied && !t.dirty) : null;
+                if (freeT) {
+                  c.state = "sitting";
+                  freeT.occupied = c;
+                  freeT.timer = 4.2;
+                } else {
+                  c.state = "leaving";
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // Dine-In tables update
+      for (const t of tables) {
+        if (t.occupied) {
+          moveTowards(t.occupied, t.x, t.y - 12, 120, dt);
+          t.timer -= dt;
+          if (t.timer <= 0) {
+            cashPile.bills += 12;
+            spawnFloating(t.x, t.y - 35, "TIP +$12! ❤️", "#ff80ab", 1.0);
+            t.occupied.state = "leaving";
+            t.occupied = null;
+            t.dirty = true;
+          }
+        }
+      }
+
+      // Leaving customers
+      for (let i = customers.length - 1; i >= 0; i--) {
+        const c = customers[i];
+        if (c.state === "leaving") {
+          moveTowards(c, WORLD_W + 90, c.y, 155, dt);
+          if (c.x > WORLD_W + 70) customers.splice(i, 1);
+        }
+      }
+
+      // Drive-Thru cars
+      carTimer -= dt;
+      if (carTimer <= 0) { spawnCar(); carTimer = 5.5; }
+      for (let i = cars.length - 1; i >= 0; i--) {
+        const car = cars[i];
+        if (car.state === "arriving") {
+          if (car.x > car.targetX) car.x -= 190 * dt;
+          else car.state = "waiting";
+        } else if (car.state === "waiting") {
+          if (i === 0 && driveCounter.pizzas > 0) {
+            driveCounter.pizzas--;
+            const earned = cfg.price + 12 + (save.ownedExp.toppings ? 10 : 0);
+            cashPile.bills += earned;
+            save.sold++;
+            sfxHonk();
+            spawnFloating(car.x, car.y - 40, `DRIVE-THRU +$${earned}!`, "#80deea", 1.1);
+            car.state = "leaving";
+            persistSave(); updateHUD();
+          }
+        } else {
+          car.x -= 260 * dt;
+          if (car.x < -120) cars.splice(i, 1);
+        }
+      }
+    }
+
+    function updateScooter(dt) {
+      if (scooter.boostTimer > 0) scooter.boostTimer -= dt;
+      const curSpd = scooter.speed + (scooter.boostTimer > 0 ? 220 : 0);
+      scooter.progress += curSpd * dt;
+      scooter.scrollX += curSpd * dt;
+
+      // Steer Y
+      if (keys["arrowup"] || keys["w"]) scooter.targetY = Math.max(175, scooter.targetY - 310 * dt);
+      if (keys["arrowdown"] || keys["s"]) scooter.targetY = Math.min(460, scooter.targetY + 310 * dt);
+      scooter.y += (scooter.targetY - scooter.y) * Math.min(1, dt * 10);
+
+      // Obstacles
+      for (const ob of scooter.obstacles) {
+        const sx = scooter.x + (ob.dist - scooter.progress);
+        if (!ob.hit && Math.abs(sx - scooter.x) < 42 && Math.abs(ob.y - scooter.y) < 36) {
+          ob.hit = true;
+          scooter.progress = Math.max(0, scooter.progress - 65);
+          sfxBump();
+          spawnFloating(scooter.x, scooter.y - 38, "BOING!", "#ff8a80", 1.1);
+        }
+      }
+      // Coins
+      for (const cn of scooter.coins) {
+        const sx = scooter.x + (cn.dist - scooter.progress);
+        if (!cn.got && Math.abs(sx - scooter.x) < 44 && Math.abs(cn.y - scooter.y) < 40) {
+          cn.got = true;
+          scooter.bonusCoins += 5;
+          sfxCoin();
+          spawnFloating(scooter.x, scooter.y - 34, "+$5", "#ffd600", 1.0);
+        }
+      }
+      // Boost pads
+      for (const bs of scooter.boosts) {
+        const sx = scooter.x + (bs.dist - scooter.progress);
+        if (!bs.got && Math.abs(sx - scooter.x) < 48 && Math.abs(bs.y - scooter.y) < 42) {
+          bs.got = true;
+          scooter.boostTimer = 1.6;
+          sfxDing();
+          spawnFloating(scooter.x, scooter.y - 42, "TURBO! ⚡", "#40c4ff", 1.25);
+        }
+      }
+
+      if (scooter.progress >= scooter.goal) finishScooterDelivery();
+    }
+
+    function updateEffects(dt) {
+      for (let i = floaters.length - 1; i >= 0; i--) {
+        floaters[i].y -= 34 * dt;
+        floaters[i].life -= dt;
+        if (floaters[i].life <= 0) floaters.splice(i, 1);
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 170 * dt; p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    // ================= DRAWING =================
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+    }
+
+    function drawPizza(x, y, size, kind) {
+      ctx.save(); ctx.translate(x, y);
+      ctx.fillStyle = "#d4a373";
+      ctx.beginPath(); ctx.ellipse(0, 0, size, size * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = kind === "rainbow" ? "#ff4081" : kind === "golden" ? "#ffd54f" : "#ffca28";
+      ctx.beginPath(); ctx.ellipse(0, -1, size * 0.8, size * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = kind === "supreme" ? "#2e7d32" : kind === "rainbow" ? "#40c4ff" : kind === "golden" ? "#fff" : "#d32f2f";
+      ctx.beginPath();
+      ctx.arc(-size * 0.3, -2, size * 0.14, 0, Math.PI * 2);
+      ctx.arc(size * 0.25, -3, size * 0.14, 0, Math.PI * 2);
+      ctx.arc(0, size * 0.12, size * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFlourBag(x, y, s = 1) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.fillStyle = "#fff8e1"; ctx.strokeStyle = "#8d6e63"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(-14, -10, 28, 20, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#5d4037"; ctx.font = "900 9px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("FLOUR", 0, 3);
+      ctx.restore();
+    }
+
+    function drawHat(hatStyle) {
+      if (hatStyle === "crown") {
+        ctx.fillStyle = "#ffd600"; ctx.strokeStyle = "#ff6f00"; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-14, -29); ctx.lineTo(-14, -44); ctx.lineTo(-5, -36); ctx.lineTo(0, -47);
+        ctx.lineTo(5, -36); ctx.lineTo(14, -44); ctx.lineTo(14, -29); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      } else if (hatStyle === "rainbow") {
+        ["#ff5252", "#ffca28", "#00e676", "#40c4ff"].forEach((c, i) => {
+          ctx.fillStyle = c;
+          ctx.beginPath(); ctx.arc(-9 + i * 6, -34 - (i === 1 || i === 2 ? 4 : 0), 8, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (hatStyle === "astro") {
+        ctx.strokeStyle = "#80deea"; ctx.lineWidth = 3;
+        ctx.fillStyle = "rgba(179,229,252,0.35)";
+        ctx.beginPath(); ctx.arc(0, -18, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = hatStyle || "#fff";
+        ctx.beginPath();
+        ctx.arc(-7, -33, 7.5, 0, Math.PI * 2); ctx.arc(0, -38, 9, 0, Math.PI * 2); ctx.arc(7, -33, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-13, -33, 26, 7);
+      }
+    }
+
+    function drawCharacter(x, y, shirt, hatStyle, facing, bob, isChef, carrying, count, skin = "#ffdbac", isVIP = false) {
+      const cfg = getMachineCfg();
+      ctx.save(); ctx.translate(x, y);
+      ctx.fillStyle = "rgba(0,0,0,0.2)";
+      ctx.beginPath(); ctx.ellipse(0, 18, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(0, Math.sin(bob) * 3);
+      ctx.fillStyle = shirt; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(-15, -6, 30, 24, 9); ctx.fill(); ctx.stroke();
+      if (isChef) { ctx.fillStyle = "#fff"; drawRoundRect(-9, -2, 18, 18, 4); }
+      ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0, -18, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#2b1b12";
+      const ex = facing * 3;
+      ctx.beginPath(); ctx.arc(-4.5 + ex, -19, 2.3, 0, Math.PI * 2); ctx.arc(4.5 + ex, -19, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#2b1b12"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(ex, -15, 4, 0.15, Math.PI - 0.15); ctx.stroke();
+      if (isChef) drawHat(hatStyle);
+      else if (isVIP) drawHat("crown");
+      if (carrying && count > 0) {
+        for (let i = 0; i < count; i++) {
+          if (carrying === "flour") drawFlourBag(0, -52 - i * 10, 0.85);
+          else drawPizza(0, -52 - i * 8, 15, cfg.pizzaKind);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawOven(ov, label) {
+      const cfg = getMachineCfg();
+      const s = cfg.size;
+      const mw = 104 * s, mh = 78 * s;
+      ctx.save(); ctx.translate(ov.x, ov.y);
+      ctx.fillStyle = "rgba(255,112,67,0.2)";
+      ctx.beginPath(); ctx.arc(0, 0, 68 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = save.machineLvl >= 5 ? "#7b1fa2" : save.machineLvl >= 4 ? "#f9a825" : save.machineLvl >= 3 ? "#1565c0" : "#d84315";
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 4;
+      drawRoundRect(-mw / 2, -mh / 2, mw, mh, 16);
+      ctx.strokeRect(-mw / 2, -mh / 2, mw, mh);
+      ctx.fillStyle = "#2b1b12"; drawRoundRect(-mw * 0.34, -mh * 0.08, mw * 0.68, mh * 0.45, 10);
+      if (ov.flour > 0) {
+        ctx.fillStyle = `rgba(255,152,0,${0.75 + Math.sin(performance.now() * 0.015) * 0.25})`;
+        drawRoundRect(-mw * 0.28, -mh * 0.01, mw * 0.56, mh * 0.32, 8);
+        const pct = Math.min(1, ov.timer / cfg.bakeTime);
+        ctx.fillStyle = "#3e2723"; drawRoundRect(-mw * 0.36, -mh / 2 + 10, mw * 0.72, 10, 5);
+        ctx.fillStyle = "#00e676"; drawRoundRect(-mw * 0.36, -mh / 2 + 10, mw * 0.72 * pct, 10, 5);
+      }
+      ctx.fillStyle = "#fff"; ctx.font = "900 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`LV.${save.machineLvl} ${label}`, 0, -mh / 2 + 33);
+      ctx.fillStyle = "#fff9c4"; ctx.font = "900 13px sans-serif";
+      ctx.fillText(`Flour ${ov.flour}/${cfg.maxIn}`, 0, mh / 2 - 7);
+      ctx.restore();
+
+      const tx = ov.x + 56 * s + 24, ty = ov.y + 8;
+      ctx.fillStyle = "#bcaaa4"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(tx, ty, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      for (let i = 0; i < Math.min(ov.pizzas, 6); i++) drawPizza(tx, ty + 10 - i * 6, 17, cfg.pizzaKind);
+      ctx.fillStyle = "#4e342e"; ctx.font = "900 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`${ov.pizzas} HOT`, tx, ty + 44);
+    }
+
+    function drawShopView() {
+      // Checkered floor
+      for (let gx = 0; gx < 660; gx += 55) {
+        for (let gy = 0; gy < WORLD_H; gy += 55) {
+          ctx.fillStyle = ((gx / 55 + gy / 55) % 2 === 0) ? "#fff3e0" : "#ffe0b2";
+          ctx.fillRect(gx, gy, 55, 55);
+        }
+      }
+      // Outside grass + patio
+      ctx.fillStyle = "#8bc34a"; ctx.fillRect(660, 0, WORLD_W - 660, WORLD_H);
+      ctx.fillStyle = "#e0e0e0"; ctx.fillRect(660, 175, 420, 390);
+      // Drive-thru asphalt lane
+      ctx.fillStyle = save.ownedExp.drivethru ? "#455a64" : "#90a4ae";
+      ctx.fillRect(660, 82, WORLD_W - 660, 82);
+      ctx.strokeStyle = "#ffca28"; ctx.setLineDash([18, 14]); ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(660, 123); ctx.lineTo(WORLD_W, 123); ctx.stroke(); ctx.setLineDash([]);
+
+      // Top awning
+      ctx.fillStyle = "#5d4037"; ctx.fillRect(0, 0, 665, 76);
+      for (let sx = 0; sx < 660; sx += 55) {
+        ctx.fillStyle = (sx / 55) % 2 === 0 ? "#e53935" : "#fff";
+        ctx.beginPath(); ctx.roundRect(sx, 58, 55, 24, [0, 0, 12, 12]); ctx.fill();
+      }
+      ctx.fillStyle = "#fff8e1"; ctx.font = "900 24px Fredoka, Comic Sans MS, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("🍕 THEERAN'S PIZZA SHOP 🍕", 330, 44);
+
+      // Flour station
+      ctx.fillStyle = "rgba(255,245,157,0.45)";
+      ctx.beginPath(); ctx.arc(flourStation.x, flourStation.y, 60, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#8d6e63"; drawRoundRect(flourStation.x - 46, flourStation.y - 36, 92, 72, 12);
+      drawFlourBag(flourStation.x - 20, flourStation.y - 12, 1.1);
+      drawFlourBag(flourStation.x + 20, flourStation.y - 12, 1.1);
+      drawFlourBag(flourStation.x, flourStation.y + 16, 1.1);
+      ctx.fillStyle = "#4e342e"; ctx.font = "900 15px sans-serif"; ctx.fillText("1. FLOUR", flourStation.x, flourStation.y + 56);
+
+      // Cheese & Toppings station
+      if (save.ownedExp.toppings) {
+        ctx.fillStyle = "rgba(255,213,79,0.5)";
+        ctx.beginPath(); ctx.arc(toppingStation.x, toppingStation.y, 50, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffb300"; drawRoundRect(toppingStation.x - 42, toppingStation.y - 26, 84, 52, 12);
+        ctx.fillStyle = "#4e342e"; ctx.font = "900 14px sans-serif";
+        ctx.fillText("🧀 +$10", toppingStation.x, toppingStation.y + 5);
+        ctx.fillText("TOPPINGS", toppingStation.x, toppingStation.y + 44);
+      }
+
+      // Scooter dock
+      ctx.fillStyle = "rgba(255,82,82,0.28)";
+      ctx.beginPath(); ctx.arc(scooterDock.x, scooterDock.y, 46, 0, Math.PI * 2); ctx.fill();
+      ctx.font = "38px serif"; ctx.textAlign = "center";
+      ctx.fillText("🛵", scooterDock.x, scooterDock.y + 12);
+      ctx.fillStyle = "#b71c1c"; ctx.font = "900 13px sans-serif";
+      ctx.fillText("SCOOTER 2×", scooterDock.x, scooterDock.y + 44);
+
+      // Ovens
+      drawOven(oven1, "OVEN 1");
+      if (save.ownedExp.oven2) drawOven(oven2, "OVEN 2");
+      else {
+        ctx.strokeStyle = "rgba(93,64,55,0.45)"; ctx.setLineDash([8, 6]); ctx.lineWidth = 3;
+        ctx.strokeRect(oven2.x - 60, oven2.y - 40, 120, 80); ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(93,64,55,0.7)"; ctx.font = "900 13px sans-serif";
+        ctx.fillText("🔒 2nd Oven ($220)", oven2.x, oven2.y + 5);
+      }
+
+      // Counters
+      ctx.fillStyle = "#6d4c41"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 4;
+      drawRoundRect(counter.x - 26, 215, 52, 195, 12); ctx.strokeRect(counter.x - 26, 215, 52, 195);
+      const cfg = getMachineCfg();
+      for (let i = 0; i < Math.min(counter.pizzas, 10); i++) drawPizza(counter.x, 385 - i * 15, 16, cfg.pizzaKind);
+      ctx.fillStyle = "#4e342e"; ctx.font = "900 14px sans-serif"; ctx.fillText("3. SELL", counter.x, 206);
+
+      if (save.ownedExp.drivethru) {
+        ctx.fillStyle = "#00897b"; drawRoundRect(driveCounter.x - 26, 118, 52, 72, 10);
+        for (let i = 0; i < Math.min(driveCounter.pizzas, 5); i++) drawPizza(driveCounter.x, 175 - i * 10, 14, cfg.pizzaKind);
+        ctx.fillStyle = "#004d40"; ctx.font = "900 12px sans-serif"; ctx.fillText("🚗 DRIVE", driveCounter.x, 110);
+      }
+
+      // Cash Pile
+      ctx.fillStyle = "rgba(0,230,118,0.3)"; ctx.beginPath(); ctx.arc(cashPile.x - 10, cashPile.y, 44, 0, Math.PI * 2); ctx.fill();
+      const stacks = Math.min(10, Math.ceil(cashPile.bills / 10));
+      for (let i = 0; i < stacks; i++) {
+        ctx.fillStyle = "#2e7d32"; ctx.fillRect(cashPile.x - 30, cashPile.y + 8 - i * 6, 40, 15);
+        ctx.strokeStyle = "#a5d6a7"; ctx.strokeRect(cashPile.x - 30, cashPile.y + 8 - i * 6, 40, 15);
+      }
+      ctx.fillStyle = "#1b5e20"; ctx.font = "900 14px sans-serif";
+      ctx.fillText(cashPile.bills > 0 ? `$${cashPile.bills}` : "4. CASH", cashPile.x - 10, cashPile.y + 56);
+
+      // Dine-In Tables
+      if (save.ownedExp.tables) {
+        for (const t of tables) {
+          ctx.fillStyle = "#fff"; ctx.strokeStyle = "#e53935"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(t.x, t.y, 32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          if (t.dirty) { ctx.font = "22px serif"; ctx.fillText("📦", t.x, t.y + 8); ctx.fillStyle = "#d84315"; ctx.font = "900 11px sans-serif"; ctx.fillText("CLEAN +$8", t.x, t.y + 44); }
+        }
+      }
+
+      // Cars
+      for (const car of cars) {
+        ctx.fillStyle = car.color; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+        drawRoundRect(car.x - 42, car.y - 22, 84, 44, 14);
+        ctx.fillStyle = "#b3e5fc"; drawRoundRect(car.x - 20, car.y - 16, 40, 18, 6);
+        ctx.fillStyle = "#263238"; ctx.beginPath(); ctx.arc(car.x - 24, car.y + 22, 10, 0, Math.PI * 2); ctx.arc(car.x + 24, car.y + 22, 10, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Party Bus
+      if (partyBus) {
+        ctx.fillStyle = "#ffea00"; ctx.strokeStyle = "#ff4081"; ctx.lineWidth = 5;
+        drawRoundRect(partyBus.x - 80, partyBus.y - 36, 160, 72, 18);
+        ctx.fillStyle = "#4a148c"; ctx.font = "900 20px sans-serif";
+        ctx.fillText("🎉 PARTY BUS!", partyBus.x, partyBus.y + 7);
+      }
+
+      // Customers
+      for (const c of customers) {
+        drawCharacter(c.x, c.y, c.shirt, null, -1, c.bob, false, null, 0, c.skin, c.isVIP);
+        if (c.state === "entering" || c.state === "waiting") {
+          ctx.fillStyle = "#fff"; drawRoundRect(c.x + 18, c.y - 42, 46, 26, 10);
+          ctx.fillStyle = "#1e293b"; ctx.font = "900 13px sans-serif"; ctx.fillText(`🍕×${c.want - c.got}`, c.x + 41, c.y - 24);
+        }
+      }
+
+      // Workers
+      for (const wk of workers) drawCharacter(wk.x, wk.y, wk.color, "#fff", wk.facing, wk.bob, true, wk.carrying, wk.count);
+
+      // Player
+      const hat = getEquippedHat();
+      drawCharacter(player.x, player.y, hat.shirt, hat.hat, player.facing, player.bob, true, player.carrying, player.count);
+      ctx.fillStyle = "#ffd600"; ctx.font = "900 13px sans-serif"; ctx.fillText("YOU", player.x, player.y + 32);
+
+      if (player.target) {
+        ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(player.target.x, player.target.y, 13, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
+    function drawScooterView() {
+      // Sunny sky + grass + road
+      ctx.fillStyle = "#4fc3f7"; ctx.fillRect(0, 0, WORLD_W, 130);
+      ctx.fillStyle = "#8bc34a"; ctx.fillRect(0, 130, WORLD_W, WORLD_H - 130);
+      ctx.fillStyle = "#37474f"; ctx.fillRect(0, 155, WORLD_W, 330);
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(0, 155); ctx.lineTo(WORLD_W, 155); ctx.moveTo(0, 485); ctx.lineTo(WORLD_W, 485); ctx.stroke();
+
+      // Scrolling dashed lane stripes
+      ctx.strokeStyle = "#ffca28"; ctx.lineWidth = 6; ctx.setLineDash([42, 38]);
+      ctx.lineDashOffset = scooter.scrollX % 80;
+      ctx.beginPath();
+      ctx.moveTo(0, 265); ctx.lineTo(WORLD_W, 265);
+      ctx.moveTo(0, 375); ctx.lineTo(WORLD_W, 375);
+      ctx.stroke(); ctx.setLineDash([]);
+
+      // Progress bar at top
+      const pct = Math.min(1, scooter.progress / scooter.goal);
+      ctx.fillStyle = "rgba(0,0,0,0.45)"; drawRoundRect(260, 74, 600, 26, 13);
+      ctx.fillStyle = "#00e676"; drawRoundRect(264, 78, 592 * pct, 18, 9);
+      ctx.fillStyle = "#fff"; ctx.font = "900 14px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`🛵 DELIVERY! Bonus Coins: $${scooter.bonusCoins}`, 560, 92);
+
+      // Delivery House at goal
+      const hx = scooter.x + (scooter.goal - scooter.progress);
+      if (hx < WORLD_W + 160) {
+        ctx.font = "95px serif"; ctx.fillText("🏠", hx, 345);
+        ctx.fillStyle = "#ffea00"; ctx.font = "900 22px sans-serif"; ctx.fillText("FINISH 2×!", hx, 255);
+      }
+
+      // Cones, Coins, Boosts
+      for (const ob of scooter.obstacles) {
+        if (ob.hit) continue;
+        const sx = scooter.x + (ob.dist - scooter.progress);
+        if (sx > -60 && sx < WORLD_W + 60) { ctx.font = "44px serif"; ctx.fillText("🚧", sx, ob.y + 14); }
+      }
+      for (const cn of scooter.coins) {
+        if (cn.got) continue;
+        const sx = scooter.x + (cn.dist - scooter.progress);
+        if (sx > -60 && sx < WORLD_W + 60) { ctx.font = "36px serif"; ctx.fillText("💰", sx, cn.y + 10); }
+      }
+      for (const bs of scooter.boosts) {
+        if (bs.got) continue;
+        const sx = scooter.x + (bs.dist - scooter.progress);
+        if (sx > -60 && sx < WORLD_W + 60) { ctx.font = "42px serif"; ctx.fillText("⚡", sx, bs.y + 12); }
+      }
+
+      // Player on Scooter (flipped horizontally so facing right!)
+      ctx.save(); ctx.translate(scooter.x, scooter.y);
+      if (scooter.boostTimer > 0) {
+        ctx.fillStyle = "rgba(64,196,255,0.45)";
+        ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.scale(-1, 1);
+      ctx.font = "68px serif"; ctx.textAlign = "center"; ctx.fillText("🛵", 0, 22);
+      ctx.restore();
+      ctx.fillStyle = "#fff9c4"; ctx.font = "900 18px sans-serif";
+      ctx.fillText("Tap / ↑ ↓ to steer!", WORLD_W / 2, 545);
+    }
+
+    function draw() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      ctx.fillStyle = "#3e2723"; ctx.fillRect(0, 0, w, h);
+      ctx.save(); ctx.translate(offsetX, offsetY); ctx.scale(viewScale, viewScale);
+
+      if (mode === "scooter") drawScooterView();
+      else drawShopView();
+
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      for (const f of floaters) {
+        ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+        ctx.font = `900 ${Math.round(20 * f.scale)}px Fredoka, Comic Sans MS, sans-serif`;
+        ctx.textAlign = "center"; ctx.lineWidth = 5; ctx.strokeStyle = "#2b1b12";
+        ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (mode === "scooter") updateScooter(dt);
+      else updateShop(dt);
+      updateEffects(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    updateHUD();
+    spawnCustomer(false);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
