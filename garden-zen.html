@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blossom Garden — Relax & Brain Games</title>
+<style>
+  :root {
+    --bg1: #fdf6ec;
+    --bg2: #e8f3ea;
+    --card: #ffffff;
+    --sage: #3b6e52;
+    --sage-dark: #284e39;
+    --rose: #b85c6e;
+    --gold: #c9973e;
+    --text: #2a332e;
+    --muted: #647069;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    font-family: Georgia, 'Segoe UI', system-ui, serif;
+    min-height: 100vh;
+    background: linear-gradient(155deg, var(--bg1) 0%, #f7ece4 48%, var(--bg2) 100%);
+    color: var(--text);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 16px 36px;
+  }
+  header {
+    text-align: center; max-width: 720px; width: 100%; margin-bottom: 16px;
+  }
+  .tag {
+    display: inline-block; background: var(--sage); color: #fff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 999px; margin-bottom: 8px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.5vw, 42px); color: var(--sage-dark); font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px; color: var(--muted); margin-top: 4px;
+  }
+
+  .tabs {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 14px; font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  .btn {
+    border: 2px solid var(--sage); background: #fff; color: var(--sage-dark);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-weight: 700; font-size: 15px; padding: 10px 20px;
+    border-radius: 999px; cursor: pointer; transition: all 0.16s ease;
+    box-shadow: 0 3px 10px rgba(40, 78, 57, 0.1);
+  }
+  .btn:hover { transform: translateY(-2px); background: #f2f8f3; }
+  .btn.active { background: var(--sage); color: #fff; }
+  .btn.rose { border-color: var(--rose); background: var(--rose); color: #fff; }
+  .btn.rose:hover { filter: brightness(1.06); }
+  .btn.small { font-size: 13px; padding: 7px 14px; }
+
+  .panel {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(59, 110, 82, 0.18);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 12px 32px rgba(42, 51, 46, 0.08);
+    max-width: 720px; width: 100%;
+    text-align: center;
+  }
+  .hidden { display: none !important; }
+
+  .stats {
+    display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+    margin-bottom: 14px; font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px; color: var(--muted); font-weight: 600;
+  }
+  .stats b { color: var(--sage-dark); font-size: 18px; }
+
+  /* Memory Match Grid */
+  .grid {
+    display: grid; gap: 12px; justify-content: center; margin: 0 auto 16px;
+  }
+  .grid.easy { grid-template-columns: repeat(4, minmax(68px, 110px)); }
+  .grid.medium { grid-template-columns: repeat(4, minmax(68px, 108px)); }
+  .grid.hard { grid-template-columns: repeat(6, minmax(54px, 92px)); }
+
+  .tile {
+    aspect-ratio: 1 / 1;
+    border-radius: 16px;
+    border: 2px solid #cfe0d3;
+    background: linear-gradient(145deg, #4f8566, #356349);
+    color: #fff;
+    font-size: clamp(28px, 5vw, 44px);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(40, 78, 57, 0.16);
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .tile:hover { transform: translateY(-2px); }
+  .tile .back { font-size: 24px; opacity: 0.7; }
+  .tile.flipped, .tile.matched {
+    background: #fffdf9; border-color: var(--gold); color: var(--text);
+  }
+  .tile.matched {
+    background: #f0f9f2; border-color: var(--sage);
+    box-shadow: 0 0 0 2px rgba(59, 110, 82, 0.18);
+  }
+
+  .win-banner {
+    background: linear-gradient(135deg, #f3faf4, #fff8eb);
+    border: 2px solid var(--gold); border-radius: 18px;
+    padding: 16px; margin-top: 12px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  .win-banner h2 { color: var(--sage-dark); font-size: 22px; margin-bottom: 4px; }
+
+  /* Word Scramble */
+  .scramble-word {
+    font-size: clamp(30px, 6vw, 46px);
+    font-weight: 700; letter-spacing: 0.22em;
+    color: var(--sage-dark);
+    background: #f5f9f6; border: 2px dashed #b9d1c0;
+    border-radius: 18px; padding: 16px 14px; margin: 12px 0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  .hint-box {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 16px; color: var(--rose); font-weight: 600;
+    min-height: 26px; margin-bottom: 12px;
+  }
+  .word-input {
+    width: min(320px, 90%); padding: 12px 16px;
+    font-size: 20px; text-align: center; font-weight: 700;
+    border: 2.5px solid #b9d1c0; border-radius: 14px;
+    color: var(--text); text-transform: uppercase;
+    letter-spacing: 0.08em; outline: none; margin-bottom: 12px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  .word-input:focus { border-color: var(--sage); }
+  .msg {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 16px; font-weight: 700; min-height: 26px; margin-top: 8px;
+  }
+  .msg.ok { color: #2e7d32; }
+  .msg.no { color: var(--rose); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">Relaxing • Calm • No Ads • Free</div>
+  <h1>🌸 Blossom Garden</h1>
+  <div class="sub">Gentle memory &amp; word games to unwind and keep your mind bright</div>
+</header>
+
+<div class="tabs">
+  <button class="btn active" id="tabMatch">🌺 Flower Memory</button>
+  <button class="btn" id="tabWord">☕ Cozy Word Puzzle</button>
+  <button class="btn small" id="muteBtn">🔊 Chimes On</button>
+</div>
+
+<!-- GAME 1: FLOWER MEMORY -->
+<section class="panel" id="matchPanel">
+  <div class="tabs" style="margin-bottom:12px;">
+    <button class="btn small active" data-size="easy">Gentle (4×3)</button>
+    <button class="btn small" data-size="medium">Classic (4×4)</button>
+    <button class="btn small" data-size="hard">Challenge (6×4)</button>
+  </div>
+
+  <div class="stats">
+    <span>Moves: <b id="moves">0</b></span>
+    <span>Pairs: <b id="pairs">0 / 6</b></span>
+    <span>Best: <b id="best">—</b></span>
+  </div>
+
+  <div class="grid easy" id="grid"></div>
+  <button class="btn rose" id="newMatchBtn">↻ New Garden</button>
+  <div class="win-banner hidden" id="winBanner">
+    <h2>🌷 Beautifully Done!</h2>
+    <p id="winText" style="color:#4b5a52;margin-bottom:10px;"></p>
+    <button class="btn active" id="playAgainBtn">Play Again</button>
+  </div>
+</section>
+
+<!-- GAME 2: COZY WORD SCRAMBLE -->
+<section class="panel hidden" id="wordPanel">
+  <div class="stats">
+    <span>Solved: <b id="solvedCount">0</b></span>
+    <span>Category: <b id="wordCat">Garden</b></span>
+  </div>
+  <div class="scramble-word" id="scrambleWord">L A V E N D E R</div>
+  <div class="hint-box" id="hintBox">Tap "Hint" if you'd like a gentle clue</div>
+  <div>
+    <input type="text" class="word-input" id="wordInput" placeholder="TYPE ANSWER" autocomplete="off">
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+    <button class="btn active" id="checkWordBtn">✓ Check</button>
+    <button class="btn" id="hintBtn">💡 Hint</button>
+    <button class="btn rose" id="nextWordBtn">Next Word →</button>
+  </div>
+  <div class="msg" id="wordMsg"></div>
+</section>
+
+<script>
+(() => {
+  // Soft harp/chime audio
+  const AudioFX = {
+    ctx: null, muted: false,
+    chime(freq = 523.25, dur = 0.28, vol = 0.08) {
+      if (this.muted) return;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (!this.ctx) return;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      g.gain.setValueAtTime(vol, this.ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(); o.stop(this.ctx.currentTime + dur);
+    },
+    match() { this.chime(523.25, 0.22); setTimeout(() => this.chime(659.25, 0.28), 90); },
+    win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.chime(f, 0.35, 0.09), i * 110)); }
+  };
+
+  // Tabs
+  const tabMatch = document.getElementById('tabMatch');
+  const tabWord = document.getElementById('tabWord');
+  const matchPanel = document.getElementById('matchPanel');
+  const wordPanel = document.getElementById('wordPanel');
+
+  tabMatch.onclick = () => {
+    tabMatch.classList.add('active'); tabWord.classList.remove('active');
+    matchPanel.classList.remove('hidden'); wordPanel.classList.add('hidden');
+  };
+  tabWord.onclick = () => {
+    tabWord.classList.add('active'); tabMatch.classList.remove('active');
+    wordPanel.classList.remove('hidden'); matchPanel.classList.add('hidden');
+  };
+  document.getElementById('muteBtn').onclick = (e) => {
+    AudioFX.muted = !AudioFX.muted;
+    e.target.textContent = AudioFX.muted ? '🔇 Muted' : '🔊 Chimes On';
+  };
+
+  // =========================================================
+  // GAME 1: FLOWER MEMORY MATCH
+  // =========================================================
+  const ICONS = ['🌹','🌻','🌷','🪷','🌺','🦋','🍵','🌿','🌸','🍋','🐝','🕊️'];
+  let mode = 'easy', totalPairs = 6, moves = 0, matched = 0, first = null, lock = false;
+
+  function loadBest() {
+    const v = localStorage.getItem('blossomBest_' + mode);
+    document.getElementById('best').textContent = v ? `${v} moves` : '—';
+  }
+  function setupMatch() {
+    totalPairs = mode === 'easy' ? 6 : mode === 'medium' ? 8 : 12;
+    moves = 0; matched = 0; first = null; lock = false;
+    document.getElementById('moves').textContent = '0';
+    document.getElementById('pairs').textContent = `0 / ${totalPairs}`;
+    document.getElementById('winBanner').classList.add('hidden');
+    loadBest();
+
+    const picks = ICONS.slice(0, totalPairs);
+    const deck = [...picks, ...picks].sort(() => Math.random() - 0.5);
+    const grid = document.getElementById('grid');
+    grid.className = `grid ${mode}`;
+    grid.innerHTML = '';
+
+    deck.forEach(sym => {
+      const btn = document.createElement('button');
+      btn.className = 'tile';
+      btn.dataset.sym = sym;
+      btn.innerHTML = '<span class="back">🌿</span>';
+      btn.onclick = () => flipTile(btn);
+      grid.appendChild(btn);
+    });
+  }
+
+  function flipTile(tile) {
+    if (lock || tile.classList.contains('flipped') || tile.classList.contains('matched')) return;
+    AudioFX.chime(440, 0.12, 0.05);
+    tile.classList.add('flipped');
+    tile.textContent = tile.dataset.sym;
+
+    if (!first) { first = tile; return; }
+    moves++;
+    document.getElementById('moves').textContent = moves;
+
+    if (first.dataset.sym === tile.dataset.sym) {
+      first.classList.add('matched'); tile.classList.add('matched');
+      first = null; matched++;
+      document.getElementById('pairs').textContent = `${matched} / ${totalPairs}`;
+      AudioFX.match();
+      if (matched === totalPairs) {
+        AudioFX.win();
+        const key = 'blossomBest_' + mode;
+        const prev = parseInt(localStorage.getItem(key) || '9999', 10);
+        if (moves < prev) localStorage.setItem(key, String(moves));
+        loadBest();
+        document.getElementById('winText').textContent = `You matched all ${totalPairs} pairs in ${moves} moves.`;
+        document.getElementById('winBanner').classList.remove('hidden');
+      }
+    } else {
+      lock = true;
+      const a = first, b = tile;
+      first = null;
+      setTimeout(() => {
+        a.classList.remove('flipped'); b.classList.remove('flipped');
+        a.innerHTML = '<span class="back">🌿</span>';
+        b.innerHTML = '<span class="back">🌿</span>';
+        lock = false;
+      }, 820);
+    }
+  }
+
+  document.querySelectorAll('[data-size]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.size;
+      setupMatch();
+    };
+  });
+  document.getElementById('newMatchBtn').onclick = setupMatch;
+  document.getElementById('playAgainBtn').onclick = setupMatch;
+  setupMatch();
+
+  // =========================================================
+  // GAME 2: COZY WORD SCRAMBLE
+  // =========================================================
+  const WORDS = [
+    { word: 'JASMINE', cat: 'Garden', hint: 'Fragrant white flower often used in tea' },
+    { word: 'SUNRISE', cat: 'Nature', hint: 'Warm golden light that starts the morning' },
+    { word: 'LAVENDER', cat: 'Garden', hint: 'Calming purple flower with a lovely scent' },
+    { word: 'CINNAMON', cat: 'Kitchen', hint: 'Warm sweet spice used in baking & chai' },
+    { word: 'HARMONY', cat: 'Peace', hint: 'When everything feels balanced and calm' },
+    { word: 'ORCHID', cat: 'Garden', hint: 'Elegant long-lasting flowering houseplant' },
+    { word: 'CARDAMOM', cat: 'Kitchen', hint: 'Aromatic green pod loved in masala tea' },
+    { word: 'JOURNEY', cat: 'Travel', hint: 'A wonderful trip or adventure' },
+    { word: 'BLOSSOM', cat: 'Garden', hint: 'When a tree or bush opens its flowers' },
+    { word: 'LIBRARY', cat: 'Cozy', hint: 'A quiet peaceful place full of books' },
+    { word: 'BREEZE', cat: 'Nature', hint: 'A gentle, cool wind on a warm day' },
+    { word: 'COMFORT', cat: 'Cozy', hint: 'That warm, relaxed, at-home feeling' },
+    { word: 'MELODY', cat: 'Music', hint: 'A sweet, memorable tune you love to hum' },
+    { word: 'SERENITY', cat: 'Peace', hint: 'Deep calmness and peace of mind' }
+  ];
+  let wIdx = 0, solved = 0;
+
+  function scramble(str) {
+    let arr = str.split('');
+    do { arr.sort(() => Math.random() - 0.5); } while (arr.join('') === str && str.length > 2);
+    return arr.join(' ');
+  }
+  function loadWord() {
+    const item = WORDS[wIdx % WORDS.length];
+    document.getElementById('wordCat').textContent = item.cat;
+    document.getElementById('scrambleWord').textContent = scramble(item.word);
+    document.getElementById('hintBox').textContent = 'Tap "Hint" if you\'d like a gentle clue';
+    document.getElementById('wordInput').value = '';
+    document.getElementById('wordMsg').textContent = '';
+    document.getElementById('wordMsg').className = 'msg';
+  }
+  function checkWord() {
+    const item = WORDS[wIdx % WORDS.length];
+    const val = document.getElementById('wordInput').value.trim().toUpperCase();
+    const msg = document.getElementById('wordMsg');
+    if (val === item.word) {
+      solved++;
+      document.getElementById('solvedCount').textContent = solved;
+      msg.textContent = `🌸 Lovely! The word is ${item.word}!`;
+      msg.className = 'msg ok';
+      AudioFX.match();
+      setTimeout(() => { wIdx++; loadWord(); }, 1300);
+    } else {
+      msg.textContent = 'Not quite — try again or tap Hint.';
+      msg.className = 'msg no';
+      AudioFX.chime(290, 0.16, 0.05);
+    }
+  }
+  document.getElementById('checkWordBtn').onclick = checkWord;
+  document.getElementById('wordInput').addEventListener('keydown', e => { if (e.key === 'Enter') checkWord(); });
+  document.getElementById('hintBtn').onclick = () => {
+    const item = WORDS[wIdx % WORDS.length];
+    document.getElementById('hintBox').textContent = `💡 ${item.hint}`;
+    AudioFX.chime(660, 0.14, 0.04);
+  };
+  document.getElementById('nextWordBtn').onclick = () => { wIdx++; loadWord(); };
+  loadWord();
+})();
+</script>
+</body>
+</html>
